@@ -1374,20 +1374,21 @@
         </div>
         <div class="form-row">
           <label>실 구매가 (원, 부담금)</label>
-          <input type="number" id="fReal" placeholder="0" value="0" />
+          <input type="number" id="fReal" placeholder="0" value="0" oninput="updateEffectivePreview()" />
         </div>
       </div>
 
       <div class="form-grid">
-        <div class="form-row">
+        <div class="form-row" style="margin-bottom:6px;">
           <label>쿠폰 할인 (원)</label>
-          <input type="number" id="fCoupon" inputmode="numeric" placeholder="0" value="0" />
+          <input type="number" id="fCoupon" inputmode="numeric" placeholder="0" value="0" oninput="updateEffectivePreview()" />
         </div>
-        <div class="form-row">
+        <div class="form-row" style="margin-bottom:6px;">
           <label>경유 할인 (원)</label>
-          <input type="number" id="fRoute" inputmode="numeric" placeholder="0" value="0" />
+          <input type="number" id="fRoute" inputmode="numeric" placeholder="0" value="0" oninput="updateEffectivePreview()" />
         </div>
       </div>
+      <div id="fEffectivePreview" style="font-size:12px; font-weight:700; color:var(--accent-dark); margin:0 2px 14px; text-align:right;">최종 실부담금: 0원</div>
 
       <div class="form-row">
         <label>진행 상태</label>
@@ -1455,6 +1456,14 @@
     return (Number(n) || 0).toLocaleString('ko-KR') + '원';
   }
 
+  function getItemDiscount(it) {
+    const c = Number(it.coupon) || 0;
+    const r = Number(it.routeDiscount) || 0;
+    return (c || r) ? (c + r) : (Number(it.discount) || 0);
+  }
+  function calcEffectiveReal(it) {
+    return (Number(it.real) || 0) - getItemDiscount(it);
+  }
   function calcTax33(price, real, isTax) {
     if (!isTax) return 0;
     const base = Math.max(0, (Number(price) || 0) - (Number(real) || 0));
@@ -2205,9 +2214,10 @@
     baseItems.forEach(it => {
       const price = Number(it.price) || 0;
       const real = Number(it.real) || 0;
-      const disc = Number(it.discount) || 0;
+      const disc = getItemDiscount(it);
+      const effReal = real - disc;
       sumValue += price;
-      sumPaid += real;
+      sumPaid += effReal;
       sumDiscount += disc;
       sumTax += calcTax33(price, real, it.tax);
     });
@@ -2289,7 +2299,7 @@
           <div class="item-nums">
             <div class="num-group">
               <span>상품가 <strong>${won(it.price)}</strong></span>
-              <span>실구매 <strong>${won(it.real)}</strong></span>
+              <span>실구매 <strong>${won(calcEffectiveReal(it))}</strong></span>
               ${Number(it.coupon) ? `<span>쿠폰 <strong>${won(it.coupon)}</strong></span>` : ''}
               ${Number(it.routeDiscount) ? `<span>경유 <strong>${won(it.routeDiscount)}</strong></span>` : ''}
               ${(!Number(it.coupon) && !Number(it.routeDiscount) && Number(it.discount)) ? `<span>할인 <strong>${won(it.discount)}</strong></span>` : ''}
@@ -2353,6 +2363,14 @@
     renderList();
   }
 
+  function updateEffectivePreview() {
+    const r = Number(document.getElementById('fReal').value) || 0;
+    const c = Number(document.getElementById('fCoupon').value) || 0;
+    const rt = Number(document.getElementById('fRoute').value) || 0;
+    const eff = r - c - rt;
+    const el = document.getElementById('fEffectivePreview');
+    if (el) el.textContent = `최종 실부담금: ${won(eff)} (쿠폰·경유 자동 차감)`;
+  }
   function openModal() {
     document.getElementById('editId').value = '';
     document.getElementById('modalTitle').textContent = '새 체험단 기록';
@@ -2372,6 +2390,7 @@
     formReview = REVIEW_TYPES[0];
     formStatus = 'pending';
     formReturnNone = false;
+    updateEffectivePreview();
     renderModalSelectors();
     pushModalState('item');
     document.getElementById('modalBackdrop').classList.add('open');
@@ -2403,6 +2422,7 @@
     document.getElementById('fRoute').value = it.routeDiscount ?? 0;
     document.getElementById('fTax').checked = !!it.tax;
 
+    updateEffectivePreview();
     renderModalSelectors();
     pushModalState('item');
     document.getElementById('modalBackdrop').classList.add('open');
