@@ -1187,7 +1187,7 @@
       <div class="sum-val" id="sumPaid">0원</div>
     </div>
     <div class="sum-card c-lavender">
-      <div class="sum-label">할인·적립</div>
+      <div class="sum-label">쿠폰 · 경유 할인</div>
       <div class="sum-val" id="sumDiscount">0원</div>
     </div>
     <div class="sum-card c-rose">
@@ -1269,7 +1269,7 @@
     </div>
     <div class="admin-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span style="font-size:12.5px; font-weight:800; color:var(--accent-dark);">✏️ 새 공지 올리기 (관리자)</span>
+        <span style="font-size:12.5px; font-weight:800; color:var(--accent-dark);">✏️ 새 오픈 일정 올리기</span>
       </div>
       <form onsubmit="submitNotice(event)">
         <div class="form-row" style="margin-bottom:9px;">
@@ -1370,9 +1370,15 @@
         </div>
       </div>
 
-      <div class="form-row">
-        <label>할인/적립금 (원)</label>
-        <input type="number" id="fDiscount" placeholder="0" value="0" />
+      <div class="form-grid">
+        <div class="form-row">
+          <label>쿠폰 할인 (원)</label>
+          <input type="number" id="fCoupon" inputmode="numeric" placeholder="0" value="0" />
+        </div>
+        <div class="form-row">
+          <label>경유 할인 (원)</label>
+          <input type="number" id="fRoute" inputmode="numeric" placeholder="0" value="0" />
+        </div>
       </div>
 
       <div class="form-row">
@@ -2209,7 +2215,9 @@
             <div class="num-group">
               <span>상품가 <strong>${won(it.price)}</strong></span>
               <span>실구매 <strong>${won(it.real)}</strong></span>
-              ${Number(it.discount) ? `<span>할인 <strong>${won(it.discount)}</strong></span>` : ''}
+              ${Number(it.coupon) ? `<span>쿠폰 <strong>${won(it.coupon)}</strong></span>` : ''}
+              ${Number(it.routeDiscount) ? `<span>경유 <strong>${won(it.routeDiscount)}</strong></span>` : ''}
+              ${(!Number(it.coupon) && !Number(it.routeDiscount) && Number(it.discount)) ? `<span>할인 <strong>${won(it.discount)}</strong></span>` : ''}
               ${it.tax ? `<span class="tax-txt">3.3% <strong>-${won(taxAmt)}</strong></span>` : ''}
             </div>
             <div class="card-actions">
@@ -2280,7 +2288,8 @@
     document.getElementById('fReturnDate').value = '';
     document.getElementById('fPrice').value = '';
     document.getElementById('fReal').value = '0';
-    document.getElementById('fDiscount').value = '0';
+    document.getElementById('fCoupon').value = '0';
+    document.getElementById('fRoute').value = '0';
     document.getElementById('fTax').checked = false;
 
     formPlat = (filterPlat !== '전체' && platforms.includes(filterPlat)) ? filterPlat : (platforms[0] || '솔리샵');
@@ -2315,7 +2324,8 @@
     document.getElementById('fReturnDate').value = it.returnDate || '';
     document.getElementById('fPrice').value = it.price ?? 0;
     document.getElementById('fReal').value = it.real ?? 0;
-    document.getElementById('fDiscount').value = it.discount ?? 0;
+    document.getElementById('fCoupon').value = it.coupon ?? it.discount ?? 0;
+    document.getElementById('fRoute').value = it.routeDiscount ?? 0;
     document.getElementById('fTax').checked = !!it.tax;
 
     renderModalSelectors();
@@ -2342,7 +2352,9 @@
       title: document.getElementById('fTitle').value.trim(),
       price: Number(document.getElementById('fPrice').value) || 0,
       real: Number(document.getElementById('fReal').value) || 0,
-      discount: Number(document.getElementById('fDiscount').value) || 0,
+      coupon: Number(document.getElementById('fCoupon').value) || 0,
+      routeDiscount: Number(document.getElementById('fRoute').value) || 0,
+      discount: (Number(document.getElementById('fCoupon').value) || 0) + (Number(document.getElementById('fRoute').value) || 0),
       status: formStatus,
       tax: document.getElementById('fTax').checked
     };
