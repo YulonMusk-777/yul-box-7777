@@ -1378,17 +1378,20 @@
         </div>
       </div>
 
-      <div class="form-grid">
-        <div class="form-row" style="margin-bottom:6px;">
-          <label>쿠폰 할인 (원)</label>
+      <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px;">
+        <div class="form-row" style="margin-bottom:0;">
+          <label>쿠폰 할인</label>
           <input type="number" id="fCoupon" inputmode="numeric" placeholder="0" value="0" oninput="updateEffectivePreview()" />
         </div>
-        <div class="form-row" style="margin-bottom:6px;">
-          <label>경유 할인 (원)</label>
+        <div class="form-row" style="margin-bottom:0;">
+          <label>경유 할인</label>
           <input type="number" id="fRoute" inputmode="numeric" placeholder="0" value="0" oninput="updateEffectivePreview()" />
         </div>
+        <div class="form-row" style="margin-bottom:0;">
+          <label>차액 (실부담)</label>
+          <input type="text" id="fEffectivePreview" readonly tabindex="-1" value="0원" style="background: rgba(240, 235, 230, 0.78); font-weight: 800; color: var(--accent-dark);" />
+        </div>
       </div>
-      <div id="fEffectivePreview" style="font-size:12px; font-weight:700; color:var(--accent-dark); margin:0 2px 14px; text-align:right;">최종 실부담금: 0원</div>
 
       <div class="form-row">
         <label>진행 상태</label>
@@ -2382,7 +2385,7 @@
     const rt = Number(document.getElementById('fRoute').value) || 0;
     const eff = r - c - rt;
     const el = document.getElementById('fEffectivePreview');
-    if (el) el.textContent = `최종 실부담금: ${won(eff)} (쿠폰·경유 자동 차감)`;
+    if (el) el.value = won(eff);
   }
   function openModal() {
     document.getElementById('editId').value = '';
