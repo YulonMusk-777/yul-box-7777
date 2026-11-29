@@ -1140,8 +1140,8 @@
     <div class="header-actions">
       <button class="sync-btn" id="syncBtn" onclick="openSyncModal()">☁️ 동기화</button>
       <button class="glass-pill-btn" onclick="exportData()">백업</button>
-      <button class="glass-pill-btn" onclick="document.getElementById('importFile').click()">불러오기</button>
-      <input id="importFile" type="file" accept=".json" style="display:none" onchange="importData(event)" />
+      <label for="importFile" class="glass-pill-btn" style="cursor:pointer; display:inline-flex; align-items:center;">불러오기</label>
+      <input id="importFile" type="file" accept=".json,application/json,text/plain,*/*" style="position:fixed; left:-9999px; opacity:0; width:1px; height:1px;" onchange="importData(event)" />
     </div>
   </div>
 </header>
@@ -2482,8 +2482,11 @@
         } else {
           throw new Error('invalid');
         }
+        // 백업에 든 다른 달 기록도 바로 보이도록 전체 기간으로 전환
+        showAllMonths = true;
         persist();
         renderChips();
+        renderMonthBar();
         renderList();
         alert('불러오기 완료!');
       } catch {
