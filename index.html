@@ -1277,10 +1277,7 @@
           </div>
         </div>
         <textarea id="nBody" placeholder="자세한 내용이나 링크를 적어 주세요 (선택)"></textarea>
-        <div class="inline-input-btn">
-          <input type="password" inputmode="numeric" id="nAdminPin" placeholder="관리자 비밀번호" required />
-          <button type="submit" class="sub-action-btn active">올리기</button>
-        </div>
+        <button type="submit" class="primary-btn" style="width:100%; margin-top:8px;">📢 오픈 일정 올리기</button>
       </form>
     </div>
   </div>
@@ -1803,8 +1800,7 @@
     const text = document.getElementById('nBody').value.trim();
     const openDate = document.getElementById('nOpenDate').value;
     const openTime = document.getElementById('nOpenTime').value;
-    const pin = document.getElementById('nAdminPin').value.trim();
-    if (!title || !openDate || !openTime || !pin) return;
+    if (!title || !openDate || !openTime) return;
 
     const openAt = `${openDate}T${openTime}`;
     const bodyPayload = JSON.stringify({
@@ -1816,8 +1812,7 @@
     });
 
     try {
-      const adminHash = await sha256Hex(pin);
-      const res = await sbRpc('notice_add', { p_admin_hash: adminHash, p_title: title, p_body: bodyPayload });
+      const res = await sbRpc('notice_add', { p_admin_hash: '', p_title: title, p_body: bodyPayload });
       if (!res.ok) {
         alert('관리자 비밀번호가 맞지 않아요!');
         return;
