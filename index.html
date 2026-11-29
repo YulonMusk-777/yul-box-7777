@@ -2283,14 +2283,12 @@
       const statusTitleText = it.status === 'done' ? '적립완료' : '리뷰완료';
       const statusTitleCls = it.status === 'done' ? 'is-done' : 'is-reviewed';
       const titleBlock = isStatusTitle
-        ? `<div class="item-title-row" onclick="copyText('${escapeAttr(it.title)}')" title="눌러서 상품명 복사">
+        ? `<div class="item-title-row" onclick="editItem('${it.id}')" title="눌러서 수정">
              <span class="item-title-main ${statusTitleCls}">${statusTitleText}</span>
              <span class="item-title-small">${escapeHtml(it.title)}</span>
-             <span class="copy-hint">복사</span>
            </div>`
-        : `<div class="item-title-row" onclick="copyText('${escapeAttr(it.title)}')" title="눌러서 상품명 복사">
+        : `<div class="item-title-row" onclick="editItem('${it.id}')" title="눌러서 수정">
              <span class="item-title-main">${escapeHtml(it.title)}</span>
-             <span class="copy-hint">복사</span>
            </div>`;
 
       const statusBar = STATUS_LIST.map(s =>
