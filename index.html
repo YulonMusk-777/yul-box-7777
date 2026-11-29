@@ -1374,23 +1374,13 @@
         </div>
         <div class="form-row">
           <label>실 구매가 (원, 부담금)</label>
-          <input type="number" id="fReal" onfocus="if(this.value==='0')this.value=''" placeholder="0" oninput="updateEffectivePreview()" />
+          <input type="number" id="fReal" onfocus="if(this.value==='0')this.value=''" placeholder="0" />
         </div>
       </div>
 
-      <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px;">
-        <div class="form-row" style="margin-bottom:0;">
-          <label>쿠폰 할인</label>
-          <input type="number" id="fCoupon" onfocus="if(this.value==='0')this.value=''" inputmode="numeric" placeholder="0" oninput="updateEffectivePreview()" />
-        </div>
-        <div class="form-row" style="margin-bottom:0;">
-          <label>경유 할인</label>
-          <input type="number" id="fRoute" onfocus="if(this.value==='0')this.value=''" inputmode="numeric" placeholder="0" oninput="updateEffectivePreview()" />
-        </div>
-        <div class="form-row" style="margin-bottom:0;">
-          <label>차액 (실부담)</label>
-          <input type="text" id="fEffectivePreview" readonly tabindex="-1" value="0원" style="background: rgba(240, 235, 230, 0.78); font-weight: 800; color: var(--accent-dark);" />
-        </div>
+      <div class="form-row">
+        <label>쿠폰 / 경유 / 차액 (원)</label>
+        <input type="number" id="fDiscount" onfocus="if(this.value==='0')this.value=''" inputmode="numeric" placeholder="0" />
       </div>
 
       <div class="form-row">
@@ -2314,9 +2304,7 @@
             <div class="num-group">
               <span>상품가 <strong>${won(it.price)}</strong></span>
               <span>실구매 <strong>${won(calcEffectiveReal(it))}</strong></span>
-              ${Number(it.coupon) ? `<span>쿠폰 <strong>${won(it.coupon)}</strong></span>` : ''}
-              ${Number(it.routeDiscount) ? `<span>경유 <strong>${won(it.routeDiscount)}</strong></span>` : ''}
-              ${(!Number(it.coupon) && !Number(it.routeDiscount) && Number(it.discount)) ? `<span>할인 <strong>${won(it.discount)}</strong></span>` : ''}
+              ${getItemDiscount(it) ? `<span>할인 <strong>${won(getItemDiscount(it))}</strong></span>` : ''}
               ${it.tax ? `<span class="tax-txt">3.3% <strong>-${won(taxAmt)}</strong></span>` : ''}
             </div>
             <div class="card-actions">
@@ -2377,14 +2365,6 @@
     renderList();
   }
 
-  function updateEffectivePreview() {
-    const r = Number(document.getElementById('fReal').value) || 0;
-    const c = Number(document.getElementById('fCoupon').value) || 0;
-    const rt = Number(document.getElementById('fRoute').value) || 0;
-    const eff = r - c - rt;
-    const el = document.getElementById('fEffectivePreview');
-    if (el) el.value = won(eff);
-  }
   function openModal() {
     document.getElementById('editId').value = '';
     document.getElementById('modalTitle').textContent = '새 체험단 기록';
@@ -2395,8 +2375,7 @@
     document.getElementById('fReturnDate').value = '';
     document.getElementById('fPrice').value = '';
     document.getElementById('fReal').value = '';
-    document.getElementById('fCoupon').value = '';
-    document.getElementById('fRoute').value = '';
+    document.getElementById('fDiscount').value = '';
     document.getElementById('fTax').checked = false;
 
     formPlat = (filterPlat !== '전체' && platforms.includes(filterPlat)) ? filterPlat : (platforms[0] || '솔리샵');
@@ -2404,7 +2383,6 @@
     formReview = REVIEW_TYPES[0];
     formStatus = 'pending';
     formReturnNone = false;
-    updateEffectivePreview();
     renderModalSelectors();
     pushModalState('item');
     document.getElementById('modalBackdrop').classList.add('open');
@@ -2432,12 +2410,10 @@
     document.getElementById('fReturnDate').value = it.returnDate || '';
     document.getElementById('fPrice').value = it.price ? it.price : '';
     document.getElementById('fReal').value = it.real ? it.real : '';
-    const _c = it.coupon ?? it.discount ?? 0;
-    document.getElementById('fCoupon').value = _c ? _c : '';
-    document.getElementById('fRoute').value = it.routeDiscount ? it.routeDiscount : '';
+    const _d = getItemDiscount(it);
+    document.getElementById('fDiscount').value = _d ? _d : '';
     document.getElementById('fTax').checked = !!it.tax;
 
-    updateEffectivePreview();
     renderModalSelectors();
     pushModalState('item');
     document.getElementById('modalBackdrop').classList.add('open');
@@ -2463,9 +2439,7 @@
       title: document.getElementById('fTitle').value.trim(),
       price: Number(document.getElementById('fPrice').value) || 0,
       real: Number(document.getElementById('fReal').value) || 0,
-      coupon: Number(document.getElementById('fCoupon').value) || 0,
-      routeDiscount: Number(document.getElementById('fRoute').value) || 0,
-      discount: (Number(document.getElementById('fCoupon').value) || 0) + (Number(document.getElementById('fRoute').value) || 0),
+      discount: Number(document.getElementById('fDiscount').value) || 0,
       status: formStatus,
       tax: document.getElementById('fTax').checked
     };
