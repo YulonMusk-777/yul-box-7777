@@ -1619,11 +1619,13 @@
 
 
 
-  // 다른 앱/창 갔다 돌아왔을 때 모달 스크롤 위치 유지
+  // 다른 앱/창 갔다 돌아왔을 때 모달 스크롤 위치 유지 (키보드 접힘/뷰포트 리사이즈 대응)
   let lastModalScrollTop = 0;
+  let restoringScroll = false;
   (function initModalScrollPreserve() {
     const getModalEl = () => document.querySelector('#modalBackdrop .modal');
     document.addEventListener('scroll', (e) => {
+      if (restoringScroll) return;
       const ms = getModalEl();
       if (ms && e.target === ms && document.getElementById('modalBackdrop')?.classList.contains('open')) {
         lastModalScrollTop = ms.scrollTop;
@@ -1632,13 +1634,31 @@
     const restore = () => {
       const mb = document.getElementById('modalBackdrop');
       const ms = getModalEl();
-      if (mb && mb.classList.contains('open') && ms && lastModalScrollTop > 0) {
-        ms.scrollTop = lastModalScrollTop;
-        requestAnimationFrame(() => { ms.scrollTop = lastModalScrollTop; });
-      }
+      if (!(mb && mb.classList.contains('open') && ms && lastModalScrollTop > 0)) return;
+      const target = lastModalScrollTop;
+      restoringScroll = true;
+      const apply = () => { ms.scrollTop = target; };
+      apply();
+      requestAnimationFrame(apply);
+      setTimeout(apply, 60);
+      setTimeout(apply, 160);
+      setTimeout(() => { apply(); restoringScroll = false; }, 320);
     };
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) restore(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        const ms = getModalEl();
+        if (ms && document.getElementById('modalBackdrop')?.classList.contains('open')) {
+          lastModalScrollTop = ms.scrollTop;
+          if (document.activeElement && ms.contains(document.activeElement)) {
+            try { document.activeElement.blur(); } catch {}
+          }
+        }
+      } else {
+        restore();
+      }
+    });
     window.addEventListener('focus', restore);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', restore);
   })();
 
   let itemInitialSnap = '';
