@@ -2354,9 +2354,9 @@
       }
     });
 
-    // 상태 + 검색 필터
+    // 상태 + 검색 필터 (검색어 입력 시 진행중·리뷰완료·적립완료 전체에서 검색)
     const filtered = baseItems.filter(it => {
-      if (filterStatus !== 'all' && it.status !== filterStatus) return false;
+      if (!searchQuery && it.status !== filterStatus) return false;
       if (searchQuery && !(it.title || '').toLowerCase().includes(searchQuery)) return false;
       return true;
     }).sort((a, b) => {
