@@ -1618,6 +1618,29 @@
   }
 
 
+
+  // 다른 앱/창 갔다 돌아왔을 때 모달 스크롤 위치 유지
+  let lastModalScrollTop = 0;
+  (function initModalScrollPreserve() {
+    const getModalEl = () => document.querySelector('#modalBackdrop .modal');
+    document.addEventListener('scroll', (e) => {
+      const ms = getModalEl();
+      if (ms && e.target === ms && document.getElementById('modalBackdrop')?.classList.contains('open')) {
+        lastModalScrollTop = ms.scrollTop;
+      }
+    }, true);
+    const restore = () => {
+      const mb = document.getElementById('modalBackdrop');
+      const ms = getModalEl();
+      if (mb && mb.classList.contains('open') && ms && lastModalScrollTop > 0) {
+        ms.scrollTop = lastModalScrollTop;
+        requestAnimationFrame(() => { ms.scrollTop = lastModalScrollTop; });
+      }
+    };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) restore(); });
+    window.addEventListener('focus', restore);
+  })();
+
   let itemInitialSnap = '';
   function getItemFormSnap() {
     return JSON.stringify({
@@ -2423,7 +2446,7 @@
     const _mb = document.getElementById('modalBackdrop');
     _mb.classList.add('open');
     const _ms = _mb.querySelector('.modal');
-    if (_ms) { _ms.scrollTop = 0; requestAnimationFrame(() => { _ms.scrollTop = 0; }); }
+    lastModalScrollTop = 0; if (_ms) { _ms.scrollTop = 0; requestAnimationFrame(() => { _ms.scrollTop = 0; }); }
     itemInitialSnap = getItemFormSnap();
   }
 
@@ -2457,7 +2480,7 @@
     const _mb = document.getElementById('modalBackdrop');
     _mb.classList.add('open');
     const _ms = _mb.querySelector('.modal');
-    if (_ms) { _ms.scrollTop = 0; requestAnimationFrame(() => { _ms.scrollTop = 0; }); }
+    lastModalScrollTop = 0; if (_ms) { _ms.scrollTop = 0; requestAnimationFrame(() => { _ms.scrollTop = 0; }); }
     itemInitialSnap = getItemFormSnap();
   }
 
