@@ -642,18 +642,7 @@
       font-weight: 700;
     }
     .num-group .tax-txt strong { color: #b94a55; }
-    .card-actions { display: flex; gap: 5px; flex-shrink: 0; }
-    .mini-btn {
-      background: rgba(255, 255, 255, 0.8);
-      border: 1px solid rgba(140, 122, 107, 0.15);
-      color: var(--sub);
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 4px 8px;
-      border-radius: 8px;
-    }
-    .mini-btn.del:active { color: var(--urgent-text); }
+    .item-nums { cursor: pointer; }
 
     .empty {
       text-align: center;
@@ -887,6 +876,20 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .modal-btn-row {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .modal-btn-row .submit-btn { width: auto; flex: 1 1 0; min-width: 0; }
+    .modal-btn-row #submitBtnText { flex: 7 1 0; }
+    .modal-btn-row #modalDeleteBtn {
+      flex: 3 1 0;
+      background: linear-gradient(145deg, #c97069, #a8504a);
+      display: none;
+    }
+    .modal-btn-row #modalDeleteBtn.show { display: block; }
 
     /* 입장 잠금 화면 */
     .lock-overlay {
@@ -1489,7 +1492,10 @@
         </label>
       </div>
 
-      <button type="submit" class="submit-btn" id="submitBtnText">저장하기</button>
+      <div class="modal-btn-row">
+        <button type="button" class="submit-btn" id="modalDeleteBtn" onclick="deleteFromModal()">삭제</button>
+        <button type="submit" class="submit-btn" id="submitBtnText">저장하기</button>
+      </div>
     </form>
   </div>
 </div>
@@ -2576,16 +2582,12 @@
           ${titleBlock}
           ${pillsBlock}
           <div class="card-status-bar">${statusBar}</div>
-          <div class="item-nums">
+          <div class="item-nums" onclick="editItem('${it.id}')" title="눌러서 수정">
             <div class="num-group">
               <span>상품가 <strong>${won(it.price)}</strong></span>
               <span>실구매 <strong>${won(calcEffectiveReal(it))}</strong></span>
               ${getItemDiscount(it) ? `<span>할인 <strong>${won(getItemDiscount(it))}</strong></span>` : ''}
               ${it.tax ? `<span class="tax-txt">3.3% <strong>-${won(taxAmt)}</strong></span>` : ''}
-            </div>
-            <div class="card-actions">
-              <button class="mini-btn" onclick="editItem('${it.id}')">수정</button>
-              <button class="mini-btn del" onclick="deleteItem('${it.id}')">삭제</button>
             </div>
           </div>
         </div>
@@ -2641,10 +2643,23 @@
     renderList();
   }
 
+  async function deleteFromModal() {
+    const id = document.getElementById('editId').value;
+    if (!id) return;
+    if (!(await appConfirm('이 기록을 삭제할까요?', '삭제', true))) return;
+    items = items.filter(x => x.id !== id);
+    document.getElementById('editId').value = '';
+    persist();
+    closeAllModals(false, true);
+    renderChips();
+    renderList();
+  }
+
   function openModal() {
     document.getElementById('editId').value = '';
     document.getElementById('modalTitle').textContent = '새 체험단 기록';
     document.getElementById('submitBtnText').textContent = '저장하기';
+    document.getElementById('modalDeleteBtn').classList.remove('show');
     document.getElementById('fTitle').value = '';
     document.getElementById('fDate').value = todayStr();
     document.getElementById('fReviewDueDate').value = '';
@@ -2674,6 +2689,7 @@
     document.getElementById('editId').value = it.id;
     document.getElementById('modalTitle').textContent = '체험단 기록 수정';
     document.getElementById('submitBtnText').textContent = '수정 완료';
+    document.getElementById('modalDeleteBtn').classList.add('show');
 
     if (it.platform && !platforms.includes(it.platform)) platforms.push(it.platform);
     if (it.mall && !malls.includes(it.mall)) malls.push(it.mall);
