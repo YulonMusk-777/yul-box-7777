@@ -1299,7 +1299,7 @@
             <input type="text" id="nTitle" placeholder="상품명 또는 공지 제목" required />
           </div>
           <div class="form-row" style="margin-bottom:0;">
-            <input type="number" id="nRealPrice" inputmode="numeric" placeholder="실구매가 (원, 선택)" />
+            <input type="text" id="nRealPrice" inputmode="numeric" placeholder="실구매가 (원, 선택)" oninput="formatMoneyInput(this)" />
           </div>
         </div>
         <textarea id="nBody" placeholder="자세한 내용이나 링크를 적어 주세요 (선택)"></textarea>
@@ -1370,17 +1370,17 @@
       <div class="form-grid">
         <div class="form-row">
           <label>상품가격 (원)</label>
-          <input type="number" id="fPrice" onfocus="if(this.value==='0')this.value=''" placeholder="20000" required />
+          <input type="text" id="fPrice" inputmode="numeric" onfocus="if(this.value==='0')this.value=''" oninput="formatMoneyInput(this)" placeholder="20,000" required />
         </div>
         <div class="form-row">
           <label>실 구매가 (원, 부담금)</label>
-          <input type="number" id="fReal" onfocus="if(this.value==='0')this.value=''" placeholder="0" />
+          <input type="text" id="fReal" inputmode="numeric" onfocus="if(this.value==='0')this.value=''" oninput="formatMoneyInput(this)" placeholder="0" />
         </div>
       </div>
 
       <div class="form-row">
         <label>쿠폰 / 경유 / 차액 (원)</label>
-        <input type="number" id="fDiscount" onfocus="if(this.value==='0')this.value=''" inputmode="numeric" placeholder="0" />
+        <input type="text" id="fDiscount" inputmode="numeric" onfocus="if(this.value==='0')this.value=''" oninput="formatMoneyInput(this)" placeholder="0" />
       </div>
 
       <div class="form-row">
@@ -1449,6 +1449,18 @@
     return (Number(n) || 0).toLocaleString('ko-KR') + '원';
   }
 
+  function formatMoneyInput(el) {
+    const raw = String(el.value || '').replace(/[^0-9]/g, '');
+    el.value = raw ? Number(raw).toLocaleString('ko-KR') : '';
+  }
+  function parseMoney(v) {
+    const raw = String(v ?? '').replace(/[^0-9-]/g, '');
+    return raw ? (Number(raw) || 0) : 0;
+  }
+  function fmtMoneyVal(n) {
+    const num = Number(n) || 0;
+    return num ? num.toLocaleString('ko-KR') : '';
+  }
   function getItemDiscount(it) {
     const c = Number(it.coupon) || 0;
     const r = Number(it.routeDiscount) || 0;
@@ -1894,7 +1906,7 @@
     e.preventDefault();
     const title = document.getElementById('nTitle').value.trim();
     const realPriceRaw = document.getElementById('nRealPrice').value.trim();
-    const realPrice = realPriceRaw !== '' ? Number(realPriceRaw) : '';
+    const realPrice = realPriceRaw !== '' ? parseMoney(realPriceRaw) : '';
     const text = document.getElementById('nBody').value.trim();
     const openDate = document.getElementById('nOpenDate').value;
     const openTime = document.getElementById('nOpenTime').value;
@@ -2409,10 +2421,9 @@
     document.getElementById('fDate').value = it.date || todayStr();
     document.getElementById('fReviewDueDate').value = it.reviewDueDate || '';
     document.getElementById('fReturnDate').value = it.returnDate || '';
-    document.getElementById('fPrice').value = it.price ? it.price : '';
-    document.getElementById('fReal').value = it.real ? it.real : '';
-    const _d = getItemDiscount(it);
-    document.getElementById('fDiscount').value = _d ? _d : '';
+    document.getElementById('fPrice').value = fmtMoneyVal(it.price);
+    document.getElementById('fReal').value = fmtMoneyVal(it.real);
+    document.getElementById('fDiscount').value = fmtMoneyVal(getItemDiscount(it));
     document.getElementById('fTax').checked = !!it.tax;
 
     renderModalSelectors();
@@ -2438,9 +2449,9 @@
       returnDate: isPug && !formReturnNone ? document.getElementById('fReturnDate').value : '',
       returnNone: isPug ? formReturnNone : false,
       title: document.getElementById('fTitle').value.trim(),
-      price: Number(document.getElementById('fPrice').value) || 0,
-      real: Number(document.getElementById('fReal').value) || 0,
-      discount: Number(document.getElementById('fDiscount').value) || 0,
+      price: parseMoney(document.getElementById('fPrice').value),
+      real: parseMoney(document.getElementById('fReal').value),
+      discount: parseMoney(document.getElementById('fDiscount').value),
       status: formStatus,
       tax: document.getElementById('fTax').checked
     };
