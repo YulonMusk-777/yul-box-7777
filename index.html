@@ -1455,7 +1455,7 @@
     return (c || r) ? (c + r) : (Number(it.discount) || 0);
   }
   function calcEffectiveReal(it) {
-    return (Number(it.real) || 0) - getItemDiscount(it);
+    return (Number(it.real) || 0) - getItemDiscount(it) + calcTax33(it.price, it.real, it.tax);
   }
   function calcTax33(price, real, isTax) {
     if (!isTax) return 0;
@@ -2208,11 +2208,12 @@
       const price = Number(it.price) || 0;
       const real = Number(it.real) || 0;
       const disc = getItemDiscount(it);
-      const effReal = real - disc;
+      const tax = calcTax33(price, real, it.tax);
+      const effReal = real - disc + tax;
       sumValue += price;
       sumPaid += effReal;
       sumDiscount += disc;
-      sumTax += calcTax33(price, real, it.tax);
+      sumTax += tax;
     });
 
     updateMascotHero(sumPaid);
