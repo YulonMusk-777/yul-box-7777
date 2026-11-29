@@ -459,6 +459,29 @@
       gap: 5px;
       flex-wrap: wrap;
     }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+    .brand-logo svg {
+      width: 15px;
+      height: 15px;
+      display: block;
+      border-radius: 4px;
+    }
+    .sel-btn, .plat-badge, .mall-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
     .plat-badge {
       font-size: 11px;
       font-weight: 700;
@@ -1352,7 +1375,7 @@
 
 <script>
   const DEFAULT_PLATFORMS = ['솔리샵', '퍼그샵', '리워딩스', '투잡커넥트', '위리뷰', '챌린저스', '스타일씨'];
-  const DEFAULT_MALLS = ['쿠팡', '네이버', '11번가', '올리브영', '지마켓', '카카오'];
+  const DEFAULT_MALLS = ['쿠팡', '네이버', '11번가', 'G마켓', '올리브영', '카카오', '무신사', '29cm'];
   const REVIEW_TYPES = ['포토리뷰', '텍스트리뷰', '구매만', '별점만'];
   const STATUS_LIST = [
     { key: 'pending', label: '진행중' },
@@ -1361,7 +1384,10 @@
   ];
 
   let platforms = JSON.parse(localStorage.getItem('nayul_exp_platforms_v1') || 'null') || [...DEFAULT_PLATFORMS];
-  let malls = JSON.parse(localStorage.getItem('nayul_exp_malls_v1') || 'null') || [...DEFAULT_MALLS];
+  let rawMalls = JSON.parse(localStorage.getItem('nayul_exp_malls_v1') || 'null');
+  let malls = rawMalls ? rawMalls.map(m => m === '지마켓' ? 'G마켓' : m) : [...DEFAULT_MALLS];
+  DEFAULT_MALLS.forEach(dm => { if (!malls.includes(dm)) malls.push(dm); });
+  malls = [...new Set(malls)];
   let items = JSON.parse(localStorage.getItem('nayul_exp_tracker_v1') || '[]');
   let monthlyGoal = Number(localStorage.getItem('nayul_exp_goal_v1') || '150000');
 
@@ -1640,7 +1666,7 @@
     const list = [...platforms, '기타'];
     if (!list.includes(noticeFormPlat)) noticeFormPlat = list[0];
     el.innerHTML = list.map(p =>
-      `<button type="button" class="sel-btn ${noticeFormPlat === p ? 'active' : ''}" onclick="selectNoticePlat('${escapeAttr(p)}')">${escapeHtml(p)}</button>`
+      `<button type="button" class="sel-btn ${noticeFormPlat === p ? 'active' : ''}" onclick="selectNoticePlat('${escapeAttr(p)}')">${getBrandLogo(p)}${escapeHtml(p)}</button>`
     ).join('');
   }
 
@@ -1734,7 +1760,7 @@
       return `
         <div class="notice-item ${isPast ? 'past' : ''}">
           <div class="notice-meta-row">
-            ${n.platform ? `<span class="plat-badge">${escapeHtml(n.platform)}</span>` : ''}
+            ${n.platform ? `<span class="plat-badge">${getBrandLogo(n.platform)}${escapeHtml(n.platform)}</span>` : ''}
             ${timeLabel ? `<span class="notice-time-pill ${timeCls}">${timeLabel}</span>` : ''}
           </div>
           <div class="notice-item-head">
@@ -1936,12 +1962,12 @@
   function renderModalSelectors() {
     const pEl = document.getElementById('fPlatformGroup');
     pEl.innerHTML = platforms.map(p =>
-      `<button type="button" class="sel-btn ${formPlat === p ? 'active' : ''}" onclick="selectFormPlat('${escapeAttr(p)}')">${escapeHtml(p)}</button>`
+      `<button type="button" class="sel-btn ${formPlat === p ? 'active' : ''}" onclick="selectFormPlat('${escapeAttr(p)}')">${getBrandLogo(p)}${escapeHtml(p)}</button>`
     ).join('') + `<button type="button" class="sel-btn add-new" onclick="addPlatform(true)">+ 추가</button>`;
 
     const mEl = document.getElementById('fMallGroup');
     mEl.innerHTML = malls.map(m =>
-      `<button type="button" class="sel-btn ${formMall === m ? 'active' : ''}" onclick="selectFormMall('${escapeAttr(m)}')">${escapeHtml(m)}</button>`
+      `<button type="button" class="sel-btn ${formMall === m ? 'active' : ''}" onclick="selectFormMall('${escapeAttr(m)}')">${getBrandLogo(m)}${escapeHtml(m)}</button>`
     ).join('') + `<button type="button" class="sel-btn add-new" onclick="addMall()">+ 추가</button>`;
 
     const rEl = document.getElementById('fReviewGroup');
@@ -2118,7 +2144,7 @@
     }
 
     listEl.innerHTML = filtered.map(it => {
-      const mallBadge = it.mall ? `<span class="mall-badge">${escapeHtml(it.mall)}</span>` : '';
+      const mallBadge = it.mall ? `<span class="mall-badge">${getBrandLogo(it.mall)}${escapeHtml(it.mall)}</span>` : '';
       const revBadge = it.reviewType ? `<span class="review-badge">${escapeHtml(it.reviewType)}</span>` : '';
       const dueHtml = getDueBadge(it.reviewDueDate, it.status);
       const returnHtml = getReturnBadge(it);
@@ -2147,7 +2173,7 @@
         <div class="item-card ${urgentCls}">
           <div class="item-top">
             <div class="badge-row">
-              <span class="plat-badge">${escapeHtml(it.platform)}</span>
+              <span class="plat-badge">${getBrandLogo(it.platform)}${escapeHtml(it.platform)}</span>
               ${mallBadge}
               ${revBadge}
               <span class="date-text">${it.date || ''}</span>
@@ -2171,6 +2197,31 @@
         </div>
       `;
     }).join('');
+  }
+
+
+  function getBrandLogo(name) {
+    const k = name === '지마켓' ? 'G마켓' : name;
+    const svgs = {
+      // 쇼핑몰 8종
+      '쿠팡': '<svg viewBox="0 0 20 20"><rect width="20" height="20" rx="5" fill="#E42322"/><text x="10" y="14" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="sans-serif">C</text></svg>',
+      '네이버': '<svg viewBox="0 0 20 20"><rect width="20" height="20" rx="5" fill="#03C75A"/><path d="M12.3 10.4L7.5 4.2H4.8v11.6h2.9V9.6l4.8 6.2h2.7V4.2h-2.9v6.2z" fill="#fff"/></svg>',
+      '11번가': '<svg viewBox="0 0 20 20"><rect width="20" height="20" rx="5" fill="#F43142"/><text x="10" y="13.8" text-anchor="middle" font-size="9.5" font-weight="900" fill="#fff" font-family="sans-serif">11</text></svg>',
+      'G마켓': '<svg viewBox="0 0 20 20"><rect width="20" height="20" rx="5" fill="#00B050"/><text x="10" y="14" text-anchor="middle" font-size="11.5" font-weight="900" fill="#fff" font-family="sans-serif">G</text></svg>',
+      '올리브영': '<svg viewBox="0 0 20 20"><rect width="20" height="20" rx="5" fill="#9BCE26"/><text x="10" y="13.5" text-anchor="middle" font-size="8.2" font-weight="900" fill="#fff" font-family="sans-serif">OY</text></svg>',
+      '카카오': '<svg viewBox="0 0 20 20"><rect width="20" height="20" rx="5" fill="#FEE500"/><ellipse cx="10" cy="9.5" rx="6" ry="4.7" fill="#3C1E1E"/><polygon points="7,13 6,16 10,13.5" fill="#3C1E1E"/></svg>',
+      '무신사': '<svg viewBox="0 0 20 20"><rect width="20" height="20" rx="5" fill="#111111"/><text x="10" y="13.8" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fff" font-family="sans-serif">M</text></svg>',
+      '29cm': '<svg viewBox="0 0 20 20"><rect width="20" height="20" rx="5" fill="#222222"/><text x="10" y="13.5" text-anchor="middle" font-size="9" font-weight="900" fill="#fff" font-family="sans-serif">29</text></svg>',
+      // 기본 체험단 플랫폼 7종
+      '솔리샵': '<svg viewBox="0 0 20 20"><rect width="20" height="20" rx="5" fill="#FF6B8B"/><text x="10" y="14" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="sans-serif">S</text></svg>',
+      '퍼그샵': '<svg viewBox="0 0 20 20"><rect width="20" height="20" rx="5" fill="#E08E45"/><circle cx="7" cy="7.5" r="1.4" fill="#fff"/><circle cx="13" cy="7.5" r="1.4" fill="#fff"/><circle cx="10" cy="5.8" r="1.4" fill="#fff"/><ellipse cx="10" cy="12.2" rx="3.4" ry="2.7" fill="#fff"/></svg>',
+      '리워딩스': '<svg viewBox="0 0 20 20"><rect width="20" height="20" rx="5" fill="#4C6EF5"/><text x="10" y="14" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="sans-serif">R</text></svg>',
+      '투잡커넥트': '<svg viewBox="0 0 20 20"><rect width="20" height="20" rx="5" fill="#FF7A00"/><text x="10" y="13.8" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fff" font-family="sans-serif">2</text></svg>',
+      '위리뷰': '<svg viewBox="0 0 20 20"><rect width="20" height="20" rx="5" fill="#12B886"/><text x="10" y="13.8" text-anchor="middle" font-size="9.5" font-weight="900" fill="#fff" font-family="sans-serif">W</text></svg>',
+      '챌린저스': '<svg viewBox="0 0 20 20"><rect width="20" height="20" rx="5" fill="#FA5252"/><text x="10" y="14" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="sans-serif">C</text></svg>',
+      '스타일씨': '<svg viewBox="0 0 20 20"><rect width="20" height="20" rx="5" fill="#845EF7"/><text x="10" y="13.6" text-anchor="middle" font-size="9" font-weight="900" fill="#fff" font-family="sans-serif">SC</text></svg>'
+    };
+    return svgs[k] ? `<span class="brand-logo">${svgs[k]}</span>` : '';
   }
 
   function escapeHtml(s) {
