@@ -2191,7 +2191,14 @@
     noneBtn.classList.toggle('active', formReturnNone);
   }
 
-  function selectFormPlat(p) { formPlat = p; renderModalSelectors(); }
+  const TAX_AUTO_PLATS = new Set(['솔리샵', '퍼그샵', '투잡커넥트', '리워딩스', '스타일씨']);
+  function selectFormPlat(p) {
+    formPlat = p;
+    if (!document.getElementById('editId').value) {
+      document.getElementById('fTax').checked = TAX_AUTO_PLATS.has(p);
+    }
+    renderModalSelectors();
+  }
   function selectFormMall(m) { formMall = m; renderModalSelectors(); }
   function selectFormReview(r) { formReview = r; renderModalSelectors(); }
   function selectFormStatus(s) { formStatus = s; renderModalSelectors(); }
