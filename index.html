@@ -1268,8 +1268,13 @@
             <input type="time" id="nOpenTime" required />
           </div>
         </div>
-        <div class="form-row" style="margin-bottom:8px;">
-          <input type="text" id="nTitle" placeholder="상품명 또는 공지 제목" required />
+        <div class="form-grid" style="margin-bottom:8px;">
+          <div class="form-row" style="margin-bottom:0;">
+            <input type="text" id="nTitle" placeholder="상품명 또는 공지 제목" required />
+          </div>
+          <div class="form-row" style="margin-bottom:0;">
+            <input type="number" id="nRealPrice" inputmode="numeric" placeholder="실구매가 (원, 선택)" />
+          </div>
         </div>
         <textarea id="nBody" placeholder="자세한 내용이나 링크를 적어 주세요 (선택)"></textarea>
         <div class="inline-input-btn">
@@ -1678,17 +1683,19 @@
   function parseNotice(n) {
     let platform = '';
     let openAt = '';
+    let realPrice = '';
     let text = n.body || '';
     try {
       const obj = JSON.parse(n.body);
       if (obj && obj.__v === 1) {
         platform = obj.platform || '';
         openAt = obj.openAt || '';
+        realPrice = obj.realPrice || '';
         text = obj.text || '';
       }
     } catch {}
     const ts = openAt ? new Date(openAt).getTime() : NaN;
-    return { ...n, platform, openAt, text, ts };
+    return { ...n, platform, openAt, realPrice, text, ts };
   }
 
   function formatOpenAt(openAt) {
@@ -1712,26 +1719,24 @@
       if (!res.ok) throw new Error('load notices failed');
       const raw = await res.json();
       const now = Date.now();
-      noticesCache = raw.map(parseNotice).sort((a, b) => {
-        const aHas = !isNaN(a.ts);
-        const bHas = !isNaN(b.ts);
-        const aUp = aHas && a.ts >= now;
-        const bUp = bHas && b.ts >= now;
-        if (aUp && !bUp) return -1;
-        if (!aUp && bUp) return 1;
-        if (aUp && bUp) return a.ts - b.ts; // 임박한 순서
-        if (aHas && !bHas) return -1;
-        if (!aHas && bHas) return 1;
-        if (aHas && bHas) return b.ts - a.ts; // 지난 건 최근순
-        return (b.created_at || '').localeCompare(a.created_at || '');
-      });
+      noticesCache = raw.map(parseNotice)
+        .filter(n => isNaN(n.ts) || n.ts >= now) // 날짜·시간 지난 오픈일정 자동 제외
+        .sort((a, b) => {
+          const aHas = !isNaN(a.ts);
+          const bHas = !isNaN(b.ts);
+          if (aHas && !bHas) return -1;
+          if (!aHas && bHas) return 1;
+          if (aHas && bHas) return a.ts - b.ts; // 임박한 순서
+          return (b.created_at || '').localeCompare(a.created_at || '');
+        });
 
       const preview = document.getElementById('noticePreview');
       if (noticesCache.length > 0) {
         const top = noticesCache[0];
         const pTag = top.platform ? `[${top.platform}] ` : '';
         const tTag = top.openAt ? `${formatOpenAt(top.openAt)} · ` : '';
-        preview.textContent = `${pTag}${tTag}${top.title}`;
+        const rTag = top.realPrice !== '' && top.realPrice !== null && top.realPrice !== undefined ? ` (${won(top.realPrice)})` : '';
+        preview.textContent = `${pTag}${tTag}${top.title}${rTag}`;
       } else {
         preview.textContent = '등록된 오픈 일정이 없어요 (눌러서 작성)';
       }
@@ -1762,6 +1767,7 @@
           <div class="notice-meta-row">
             ${n.platform ? `<span class="plat-badge">${getBrandLogo(n.platform)}${escapeHtml(n.platform)}</span>` : ''}
             ${timeLabel ? `<span class="notice-time-pill ${timeCls}">${timeLabel}</span>` : ''}
+            ${(n.realPrice !== '' && n.realPrice !== null && n.realPrice !== undefined) ? `<span class="mall-badge">실구매 ${won(n.realPrice)}</span>` : ''}
           </div>
           <div class="notice-item-head">
             <div class="notice-item-title">${escapeHtml(n.title)}</div>
@@ -1792,6 +1798,8 @@
   async function submitNotice(e) {
     e.preventDefault();
     const title = document.getElementById('nTitle').value.trim();
+    const realPriceRaw = document.getElementById('nRealPrice').value.trim();
+    const realPrice = realPriceRaw !== '' ? Number(realPriceRaw) : '';
     const text = document.getElementById('nBody').value.trim();
     const openDate = document.getElementById('nOpenDate').value;
     const openTime = document.getElementById('nOpenTime').value;
@@ -1803,6 +1811,7 @@
       __v: 1,
       platform: noticeFormPlat,
       openAt,
+      realPrice,
       text
     });
 
@@ -1814,6 +1823,7 @@
         return;
       }
       document.getElementById('nTitle').value = '';
+      document.getElementById('nRealPrice').value = '';
       document.getElementById('nBody').value = '';
       showToast('📢 오픈 일정을 올렸어요!');
       await loadNotices();
