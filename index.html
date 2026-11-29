@@ -1213,10 +1213,9 @@
 
   <div class="chips" id="platformChips"></div>
 
-  <!-- 메인 탭: 전체, 진행중, 리뷰완료, 적립완료 -->
+  <!-- 메인 탭: 진행중, 리뷰완료, 적립완료 -->
   <div class="status-tabs" id="statusTabs">
-    <div class="status-tab active" data-st="all">전체</div>
-    <div class="status-tab" data-st="pending">진행중</div>
+    <div class="status-tab active" data-st="pending">진행중</div>
     <div class="status-tab" data-st="reviewed">리뷰완료</div>
     <div class="status-tab" data-st="done">적립완료</div>
   </div>
@@ -1436,7 +1435,7 @@
   let filterMonth = todayStr().slice(0, 7);
   let showAllMonths = false;
   let filterPlat = '전체';
-  let filterStatus = 'all';
+  let filterStatus = 'pending';
   let searchQuery = '';
 
   let formPlat = platforms[0] || '솔리샵';
@@ -2325,11 +2324,11 @@
     document.getElementById('sumTax').textContent = won(sumTax);
 
     // 상태 탭별 갯수 업데이트
-    const tabCounts = { all: baseItems.length, pending: 0, reviewed: 0, done: 0 };
+    const tabCounts = { pending: 0, reviewed: 0, done: 0 };
     baseItems.forEach(it => {
       if (tabCounts[it.status] !== undefined) tabCounts[it.status]++;
     });
-    const tabLabels = { all: '전체', pending: '진행중', reviewed: '리뷰완료', done: '적립완료' };
+    const tabLabels = { pending: '진행중', reviewed: '리뷰완료', done: '적립완료' };
     document.querySelectorAll('#statusTabs .status-tab').forEach(tab => {
       const st = tab.dataset.st;
       if (tabLabels[st]) {
