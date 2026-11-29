@@ -1370,22 +1370,22 @@
       <div class="form-grid">
         <div class="form-row">
           <label>상품가격 (원)</label>
-          <input type="number" id="fPrice" placeholder="20000" required />
+          <input type="number" id="fPrice" onfocus="if(this.value==='0')this.value=''" placeholder="20000" required />
         </div>
         <div class="form-row">
           <label>실 구매가 (원, 부담금)</label>
-          <input type="number" id="fReal" placeholder="0" value="0" oninput="updateEffectivePreview()" />
+          <input type="number" id="fReal" onfocus="if(this.value==='0')this.value=''" placeholder="0" oninput="updateEffectivePreview()" />
         </div>
       </div>
 
       <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px;">
         <div class="form-row" style="margin-bottom:0;">
           <label>쿠폰 할인</label>
-          <input type="number" id="fCoupon" inputmode="numeric" placeholder="0" value="0" oninput="updateEffectivePreview()" />
+          <input type="number" id="fCoupon" onfocus="if(this.value==='0')this.value=''" inputmode="numeric" placeholder="0" oninput="updateEffectivePreview()" />
         </div>
         <div class="form-row" style="margin-bottom:0;">
           <label>경유 할인</label>
-          <input type="number" id="fRoute" inputmode="numeric" placeholder="0" value="0" oninput="updateEffectivePreview()" />
+          <input type="number" id="fRoute" onfocus="if(this.value==='0')this.value=''" inputmode="numeric" placeholder="0" oninput="updateEffectivePreview()" />
         </div>
         <div class="form-row" style="margin-bottom:0;">
           <label>차액 (실부담)</label>
@@ -2396,9 +2396,9 @@
     document.getElementById('fReviewDueDate').value = '';
     document.getElementById('fReturnDate').value = '';
     document.getElementById('fPrice').value = '';
-    document.getElementById('fReal').value = '0';
-    document.getElementById('fCoupon').value = '0';
-    document.getElementById('fRoute').value = '0';
+    document.getElementById('fReal').value = '';
+    document.getElementById('fCoupon').value = '';
+    document.getElementById('fRoute').value = '';
     document.getElementById('fTax').checked = false;
 
     formPlat = (filterPlat !== '전체' && platforms.includes(filterPlat)) ? filterPlat : (platforms[0] || '솔리샵');
@@ -2432,10 +2432,11 @@
     document.getElementById('fDate').value = it.date || todayStr();
     document.getElementById('fReviewDueDate').value = it.reviewDueDate || '';
     document.getElementById('fReturnDate').value = it.returnDate || '';
-    document.getElementById('fPrice').value = it.price ?? 0;
-    document.getElementById('fReal').value = it.real ?? 0;
-    document.getElementById('fCoupon').value = it.coupon ?? it.discount ?? 0;
-    document.getElementById('fRoute').value = it.routeDiscount ?? 0;
+    document.getElementById('fPrice').value = it.price ? it.price : '';
+    document.getElementById('fReal').value = it.real ? it.real : '';
+    const _c = it.coupon ?? it.discount ?? 0;
+    document.getElementById('fCoupon').value = _c ? _c : '';
+    document.getElementById('fRoute').value = it.routeDiscount ? it.routeDiscount : '';
     document.getElementById('fTax').checked = !!it.tax;
 
     updateEffectivePreview();
