@@ -1367,6 +1367,15 @@
         </div>
       </div>
 
+      <!-- 챌린저스 선택 시에만 노출되는 환급일 -->
+      <div class="form-row" id="challengerRefundRow" style="display:none;">
+        <label>
+          <span>환급일</span>
+          <span class="hint-tag">챌린저스 고시 환급일</span>
+        </label>
+        <input type="date" id="fRefundDate" />
+      </div>
+
       <div class="form-grid">
         <div class="form-row">
           <label>상품가격 (원)</label>
@@ -1669,6 +1678,7 @@
       d: document.getElementById('fDate')?.value || '',
       rd: document.getElementById('fReviewDueDate')?.value || '',
       ret: document.getElementById('fReturnDate')?.value || '',
+      ref: document.getElementById('fRefundDate')?.value || '',
       p: document.getElementById('fPrice')?.value || '',
       r: document.getElementById('fReal')?.value || '',
       disc: document.getElementById('fDiscount')?.value || '',
@@ -2162,6 +2172,8 @@
 
     const pugRow = document.getElementById('pugReturnRow');
     pugRow.style.display = formPlat === '퍼그샵' ? 'block' : 'none';
+    const chalRow = document.getElementById('challengerRefundRow');
+    if (chalRow) chalRow.style.display = formPlat === '챌린저스' ? 'block' : 'none';
 
     const rInput = document.getElementById('fReturnDate');
     const noneBtn = document.getElementById('returnNoneBtn');
@@ -2177,6 +2189,7 @@
   function toggleReturnNone() {
     formReturnNone = !formReturnNone;
     if (formReturnNone) document.getElementById('fReturnDate').value = '';
+    document.getElementById('fRefundDate').value = '';
     renderModalSelectors();
   }
 
@@ -2233,6 +2246,18 @@
     if (diffDays > 0) return `<span class="info-pill pill-warn">⏳ 반품불가 ${shortDate} (D-${diffDays})</span>`;
     if (diffDays === 0) return `<span class="info-pill pill-blue">🔔 반품불가 오늘 (${shortDate})</span>`;
     return `<span class="info-pill pill-ready">✅ 포인트 수령가능 (${shortDate})</span>`;
+  }
+
+  function getRefundBadge(it) {
+    if (it.platform !== '챌린저스' || !it.refundDate) return '';
+    const shortDate = it.refundDate.slice(5).replace('-', '/');
+    if (it.status === 'done') return `<span class="info-pill pill-muted">환급일 ${shortDate}</span>`;
+    const today = new Date(todayStr() + 'T00:00:00');
+    const target = new Date(it.refundDate + 'T00:00:00');
+    const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+    if (diffDays > 0) return `<span class="info-pill pill-warn">💰 환급일 ${shortDate} (D-${diffDays})</span>`;
+    if (diffDays === 0) return `<span class="info-pill pill-blue">🔔 오늘 환급일! (${shortDate})</span>`;
+    return `<span class="info-pill pill-ready">✅ 환급일 지남 (${shortDate})</span>`;
   }
 
   function updateMascotHero(sumPaid) {
@@ -2343,7 +2368,8 @@
       const revBadge = it.reviewType ? `<span class="review-badge">${escapeHtml(it.reviewType)}</span>` : '';
       const dueHtml = getDueBadge(it.reviewDueDate, it.status);
       const returnHtml = getReturnBadge(it);
-      const pillsBlock = (dueHtml || returnHtml) ? `<div class="date-pills">${dueHtml}${returnHtml}</div>` : '';
+      const refundHtml = getRefundBadge(it);
+      const pillsBlock = (dueHtml || returnHtml || refundHtml) ? `<div class="date-pills">${dueHtml}${returnHtml}${refundHtml}</div>` : '';
       const urgentCls = isDueSoon(it.reviewDueDate, it.status) ? 'due-soon' : '';
 
       // 고정 1줄 높이 제목: 리뷰완료·적립완료면 상태가 크게, 상품명은 옆에 작게
@@ -2490,6 +2516,7 @@
     document.getElementById('fDate').value = it.date || todayStr();
     document.getElementById('fReviewDueDate').value = it.reviewDueDate || '';
     document.getElementById('fReturnDate').value = it.returnDate || '';
+    document.getElementById('fRefundDate').value = it.refundDate || '';
     document.getElementById('fPrice').value = fmtMoneyVal(it.price);
     document.getElementById('fReal').value = fmtMoneyVal(it.real);
     document.getElementById('fDiscount').value = fmtMoneyVal(getItemDiscount(it));
@@ -2524,6 +2551,7 @@
       reviewDueDate: document.getElementById('fReviewDueDate').value,
       returnDate: isPug && !formReturnNone ? document.getElementById('fReturnDate').value : '',
       returnNone: isPug ? formReturnNone : false,
+      refundDate: formPlat === '챌린저스' ? document.getElementById('fRefundDate').value : '',
       title: document.getElementById('fTitle').value.trim(),
       price: parseMoney(document.getElementById('fPrice').value),
       real: parseMoney(document.getElementById('fReal').value),
