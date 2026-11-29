@@ -1006,6 +1006,34 @@
       white-space: pre-wrap;
       word-break: break-word;
     }
+
+    .notice-item.past {
+      opacity: 0.58;
+    }
+    .notice-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .notice-time-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(255, 226, 229, 0.9);
+      color: #b93845;
+    }
+    .notice-time-pill.soon {
+      background: rgba(255, 200, 205, 0.95);
+      color: #c92032;
+    }
+    .notice-time-pill.past {
+      background: rgba(220, 215, 210, 0.6);
+      color: var(--sub);
+    }
+
     .notice-del-btn {
       margin-top: 8px;
       background: none;
@@ -1203,8 +1231,22 @@
         <span style="font-size:12.5px; font-weight:800; color:var(--accent-dark);">✏️ 새 공지 올리기 (관리자)</span>
       </div>
       <form onsubmit="submitNotice(event)">
+        <div class="form-row" style="margin-bottom:9px;">
+          <label>플랫폼</label>
+          <div class="btn-select-group" id="nPlatformGroup"></div>
+        </div>
+        <div class="form-grid" style="margin-bottom:9px;">
+          <div class="form-row" style="margin-bottom:0;">
+            <label>오픈 날짜</label>
+            <input type="date" id="nOpenDate" required />
+          </div>
+          <div class="form-row" style="margin-bottom:0;">
+            <label>오픈 시간</label>
+            <input type="time" id="nOpenTime" required />
+          </div>
+        </div>
         <div class="form-row" style="margin-bottom:8px;">
-          <input type="text" id="nTitle" placeholder="제목 (예: 11/30 오후 2시 솔리샵 오픈!)" required />
+          <input type="text" id="nTitle" placeholder="상품명 또는 공지 제목" required />
         </div>
         <textarea id="nBody" placeholder="자세한 내용이나 링크를 적어 주세요 (선택)"></textarea>
         <div class="inline-input-btn">
@@ -1590,16 +1632,80 @@
   }
 
   // 공지 불러오기 / 올리기 / 삭제
+  let noticeFormPlat = platforms[0] || '솔리샵';
+
+  function renderNoticePlatforms() {
+    const el = document.getElementById('nPlatformGroup');
+    if (!el) return;
+    const list = [...platforms, '기타'];
+    if (!list.includes(noticeFormPlat)) noticeFormPlat = list[0];
+    el.innerHTML = list.map(p =>
+      `<button type="button" class="sel-btn ${noticeFormPlat === p ? 'active' : ''}" onclick="selectNoticePlat('${escapeAttr(p)}')">${escapeHtml(p)}</button>`
+    ).join('');
+  }
+
+  function selectNoticePlat(p) {
+    noticeFormPlat = p;
+    renderNoticePlatforms();
+  }
+
+  function parseNotice(n) {
+    let platform = '';
+    let openAt = '';
+    let text = n.body || '';
+    try {
+      const obj = JSON.parse(n.body);
+      if (obj && obj.__v === 1) {
+        platform = obj.platform || '';
+        openAt = obj.openAt || '';
+        text = obj.text || '';
+      }
+    } catch {}
+    const ts = openAt ? new Date(openAt).getTime() : NaN;
+    return { ...n, platform, openAt, text, ts };
+  }
+
+  function formatOpenAt(openAt) {
+    if (!openAt) return '';
+    const d = new Date(openAt);
+    if (isNaN(d.getTime())) return openAt;
+    const m = d.getMonth() + 1;
+    const day = d.getDate();
+    const days = ['일', '월', '화', '수', '목', '금', '토'];
+    const w = days[d.getDay()];
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return `${m}/${day}(${w}) ${hh}:${mm}`;
+  }
+
   async function loadNotices() {
     try {
-      const res = await fetch(`${SB_URL}/rest/v1/notices?select=id,title,body,created_at&order=created_at.desc&limit=30`, {
+      const res = await fetch(`${SB_URL}/rest/v1/notices?select=id,title,body,created_at&order=created_at.desc&limit=50`, {
         headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` }
       });
       if (!res.ok) throw new Error('load notices failed');
-      noticesCache = await res.json();
+      const raw = await res.json();
+      const now = Date.now();
+      noticesCache = raw.map(parseNotice).sort((a, b) => {
+        const aHas = !isNaN(a.ts);
+        const bHas = !isNaN(b.ts);
+        const aUp = aHas && a.ts >= now;
+        const bUp = bHas && b.ts >= now;
+        if (aUp && !bUp) return -1;
+        if (!aUp && bUp) return 1;
+        if (aUp && bUp) return a.ts - b.ts; // 임박한 순서
+        if (aHas && !bHas) return -1;
+        if (!aHas && bHas) return 1;
+        if (aHas && bHas) return b.ts - a.ts; // 지난 건 최근순
+        return (b.created_at || '').localeCompare(a.created_at || '');
+      });
+
       const preview = document.getElementById('noticePreview');
       if (noticesCache.length > 0) {
-        preview.textContent = noticesCache[0].title;
+        const top = noticesCache[0];
+        const pTag = top.platform ? `[${top.platform}] ` : '';
+        const tTag = top.openAt ? `${formatOpenAt(top.openAt)} · ` : '';
+        preview.textContent = `${pTag}${tTag}${top.title}`;
       } else {
         preview.textContent = '등록된 오픈 일정이 없어요 (눌러서 작성)';
       }
@@ -1615,15 +1721,26 @@
       el.innerHTML = `<div style="text-align:center; color:var(--sub); font-size:13px; padding:20px;">아직 올라온 공지가 없어요.<br/>아래에서 새 오픈 일정을 올려 보세요!</div>`;
       return;
     }
+    const now = Date.now();
     el.innerHTML = noticesCache.map(n => {
-      const dt = (n.created_at || '').slice(5, 10).replace('-', '/');
+      const hasTs = !isNaN(n.ts);
+      const isPast = hasTs && n.ts < now;
+      const diffHours = hasTs ? (n.ts - now) / (1000 * 60 * 60) : 999;
+      const timeCls = isPast ? 'past' : (diffHours <= 24 ? 'soon' : '');
+      const timeLabel = n.openAt
+        ? (isPast ? `종료 · ${formatOpenAt(n.openAt)}` : `⏰ ${formatOpenAt(n.openAt)} 오픈`)
+        : (n.created_at || '').slice(5, 10).replace('-', '/');
+
       return `
-        <div class="notice-item">
+        <div class="notice-item ${isPast ? 'past' : ''}">
+          <div class="notice-meta-row">
+            ${n.platform ? `<span class="plat-badge">${escapeHtml(n.platform)}</span>` : ''}
+            ${timeLabel ? `<span class="notice-time-pill ${timeCls}">${timeLabel}</span>` : ''}
+          </div>
           <div class="notice-item-head">
             <div class="notice-item-title">${escapeHtml(n.title)}</div>
-            <div class="notice-item-date">${dt}</div>
           </div>
-          ${n.body ? `<div class="notice-item-body">${escapeHtml(n.body)}</div>` : ''}
+          ${n.text ? `<div class="notice-item-body">${escapeHtml(n.text)}</div>` : ''}
           <button type="button" class="notice-del-btn" onclick="deleteNotice(${n.id})">삭제</button>
         </div>
       `;
@@ -1631,6 +1748,13 @@
   }
 
   function openNoticeModal() {
+    if (!document.getElementById('nOpenDate').value) {
+      document.getElementById('nOpenDate').value = todayStr();
+    }
+    if (!document.getElementById('nOpenTime').value) {
+      document.getElementById('nOpenTime').value = '14:00';
+    }
+    renderNoticePlatforms();
     document.getElementById('noticeModalBackdrop').classList.add('open');
     loadNotices();
   }
@@ -1642,19 +1766,30 @@
   async function submitNotice(e) {
     e.preventDefault();
     const title = document.getElementById('nTitle').value.trim();
-    const body = document.getElementById('nBody').value.trim();
+    const text = document.getElementById('nBody').value.trim();
+    const openDate = document.getElementById('nOpenDate').value;
+    const openTime = document.getElementById('nOpenTime').value;
     const pin = document.getElementById('nAdminPin').value.trim();
-    if (!title || !pin) return;
+    if (!title || !openDate || !openTime || !pin) return;
+
+    const openAt = `${openDate}T${openTime}`;
+    const bodyPayload = JSON.stringify({
+      __v: 1,
+      platform: noticeFormPlat,
+      openAt,
+      text
+    });
+
     try {
       const adminHash = await sha256Hex(pin);
-      const res = await sbRpc('notice_add', { p_admin_hash: adminHash, p_title: title, p_body: body });
+      const res = await sbRpc('notice_add', { p_admin_hash: adminHash, p_title: title, p_body: bodyPayload });
       if (!res.ok) {
         alert('관리자 비밀번호가 맞지 않아요!');
         return;
       }
       document.getElementById('nTitle').value = '';
       document.getElementById('nBody').value = '';
-      showToast('📢 공지를 올렸어요!');
+      showToast('📢 오픈 일정을 올렸어요!');
       await loadNotices();
     } catch {
       alert('공지 등록에 실패했어요.');
