@@ -2228,6 +2228,19 @@
     document.getElementById('sumDiscount').textContent = won(sumDiscount);
     document.getElementById('sumTax').textContent = won(sumTax);
 
+    // 상태 탭별 갯수 업데이트
+    const tabCounts = { all: baseItems.length, pending: 0, reviewed: 0, done: 0 };
+    baseItems.forEach(it => {
+      if (tabCounts[it.status] !== undefined) tabCounts[it.status]++;
+    });
+    const tabLabels = { all: '전체', pending: '진행중', reviewed: '리뷰완료', done: '적립완료' };
+    document.querySelectorAll('#statusTabs .status-tab').forEach(tab => {
+      const st = tab.dataset.st;
+      if (tabLabels[st]) {
+        tab.textContent = `${tabLabels[st]} ${tabCounts[st] ?? 0}`;
+      }
+    });
+
     // 상태 + 검색 필터
     const filtered = baseItems.filter(it => {
       if (filterStatus !== 'all' && it.status !== filterStatus) return false;
