@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#f5efe9" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>체험단 트래커</title>
   <style>
     :root {
@@ -819,9 +820,97 @@
       font-weight: 700;
       cursor: pointer;
     }
+
+    /* 입장 잠금 화면 */
+    .lock-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: var(--bg-grad);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .lock-overlay.hidden { display: none; }
+    .lock-card {
+      width: 100%;
+      max-width: 340px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      padding: 28px 22px 24px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .lock-mascot {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 18px rgba(140, 122, 107, 0.14);
+    }
+    .lock-title {
+      font-size: 19px;
+      font-weight: 800;
+      margin: 0 0 6px;
+      color: var(--text);
+    }
+    .lock-sub {
+      font-size: 12.5px;
+      color: var(--sub);
+      margin: 0 0 18px;
+    }
+    .lock-input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 15px;
+      border: 1px solid rgba(140, 122, 107, 0.22);
+      background: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 4px;
+      color: var(--text);
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .lock-err {
+      font-size: 12px;
+      color: var(--urgent-text);
+      font-weight: 600;
+      min-height: 18px;
+      margin-bottom: 10px;
+    }
+    .lock-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 15px;
+      border: none;
+      background: linear-gradient(145deg, #6e5f53, #4c4037);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
+<div class="lock-overlay" id="lockOverlay">
+  <div class="lock-card">
+    <img class="lock-mascot" src="data:image/webp;base64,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" alt="잠금 캐릭터" />
+    <h2 class="lock-title">비밀번호를 입력해 주세요</h2>
+    <p class="lock-sub">공유받은 분만 들어올 수 있어요 🔒</p>
+    <form onsubmit="unlockApp(event)">
+      <input type="password" inputmode="numeric" class="lock-input" id="lockInput" placeholder="••••" autocomplete="off" autofocus />
+      <div class="lock-err" id="lockErr"></div>
+      <button type="submit" class="lock-btn">들어가기</button>
+    </form>
+  </div>
+</div>
 
 <header>
   <div class="header-top">
@@ -1123,7 +1212,48 @@
     const [y, m] = filterMonth.split('-').map(Number);
     const d = new Date(y, m - 1 + delta, 1);
     filterMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-    renderMonthBar();
+  
+  const LOCK_HASH = '131e27b7715c43825f14696b907812d34fb86a529dd8c98fedbf87016f5d9149';
+  const LOCK_KEY = 'nayul_exp_unlocked_v1';
+
+  async function sha256Hex(str) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function checkAlreadyUnlocked() {
+    const saved = localStorage.getItem(LOCK_KEY);
+    if (saved === LOCK_HASH) {
+      document.getElementById('lockOverlay').classList.add('hidden');
+    }
+  }
+
+  async function unlockApp(e) {
+    e.preventDefault();
+    const val = document.getElementById('lockInput').value.trim();
+    if (!val) return;
+    let ok = false;
+    if (window.crypto && crypto.subtle) {
+      const h = await sha256Hex(val);
+      ok = (h === LOCK_HASH);
+    } else {
+      // http(non-secure) fallback
+      ok = (val === '0505');
+    }
+    if (ok) {
+      localStorage.setItem(LOCK_KEY, LOCK_HASH);
+      document.getElementById('lockOverlay').classList.add('hidden');
+      document.getElementById('lockErr').textContent = '';
+    } else {
+      document.getElementById('lockErr').textContent = '비밀번호가 맞지 않아요!';
+      document.getElementById('lockInput').value = '';
+      document.getElementById('lockInput').focus();
+    }
+  }
+
+  checkAlreadyUnlocked();
+
+  renderMonthBar();
     renderList();
   }
 
