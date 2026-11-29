@@ -394,7 +394,7 @@
       font-weight: 700;
     }
 
-    /* 메인 상태 탭 (전체, 진행중, 리뷰완료, 수령완료) */
+    /* 메인 상태 탭 (전체, 진행중, 리뷰완료, 적립완료) */
     .status-tabs {
       display: flex;
       background: rgba(255, 255, 255, 0.52);
@@ -444,6 +444,13 @@
     .item-card.due-soon {
       background: var(--urgent-bg);
       border-color: var(--urgent-border);
+    }
+    /* 적립완료(최종 완료) 시 회색으로 덮어진 느낌 */
+    .item-card.is-done {
+      background: rgba(226, 224, 221, 0.8);
+      border-color: rgba(155, 150, 145, 0.28);
+      opacity: 0.64;
+      filter: grayscale(0.55);
     }
 
     .item-top {
@@ -535,6 +542,10 @@
     }
     .item-title-main.is-reviewed {
       color: #4f6d9a;
+      flex-shrink: 0;
+    }
+    .item-title-main.is-done {
+      color: #77736e;
       flex-shrink: 0;
     }
     .item-title-small {
@@ -1205,12 +1216,12 @@
 
   <div class="chips" id="platformChips"></div>
 
-  <!-- 메인 탭: 전체, 진행중, 리뷰완료, 수령완료 -->
+  <!-- 메인 탭: 전체, 진행중, 리뷰완료, 적립완료 -->
   <div class="status-tabs" id="statusTabs">
     <div class="status-tab active" data-st="all">전체</div>
     <div class="status-tab" data-st="pending">진행중</div>
     <div class="status-tab" data-st="reviewed">리뷰완료</div>
-    <div class="status-tab" data-st="done">수령완료</div>
+    <div class="status-tab" data-st="done">적립완료</div>
   </div>
 
   <div class="item-list" id="itemList"></div>
@@ -1406,7 +1417,7 @@
   const STATUS_LIST = [
     { key: 'pending', label: '진행중' },
     { key: 'reviewed', label: '리뷰완료' },
-    { key: 'done', label: '수령완료' }
+    { key: 'done', label: '적립완료' }
   ];
 
   let platforms = JSON.parse(localStorage.getItem('nayul_exp_platforms_v1') || 'null') || [...DEFAULT_PLATFORMS];
@@ -2180,10 +2191,13 @@
       const pillsBlock = (dueHtml || returnHtml) ? `<div class="date-pills">${dueHtml}${returnHtml}</div>` : '';
       const urgentCls = isDueSoon(it.reviewDueDate, it.status) ? 'due-soon' : '';
 
-      // 고정 1줄 높이 제목: 리뷰완료면 '리뷰완료'가 크게, 상품명은 옆에 작게
-      const titleBlock = it.status === 'reviewed'
+      // 고정 1줄 높이 제목: 리뷰완료·적립완료면 상태가 크게, 상품명은 옆에 작게
+      const isStatusTitle = it.status === 'reviewed' || it.status === 'done';
+      const statusTitleText = it.status === 'done' ? '적립완료' : '리뷰완료';
+      const statusTitleCls = it.status === 'done' ? 'is-done' : 'is-reviewed';
+      const titleBlock = isStatusTitle
         ? `<div class="item-title-row" onclick="copyText('${escapeAttr(it.title)}')" title="눌러서 상품명 복사">
-             <span class="item-title-main is-reviewed">리뷰완료</span>
+             <span class="item-title-main ${statusTitleCls}">${statusTitleText}</span>
              <span class="item-title-small">${escapeHtml(it.title)}</span>
              <span class="copy-hint">복사</span>
            </div>`
@@ -2199,7 +2213,7 @@
       const taxAmt = calcTax33(it.price, it.real, it.tax);
 
       return `
-        <div class="item-card ${urgentCls}">
+        <div class="item-card ${urgentCls} ${it.status === 'done' ? 'is-done' : ''}">
           <div class="item-top">
             <div class="badge-row">
               <span class="plat-badge">${getBrandLogo(it.platform)}${escapeHtml(it.platform)}</span>
