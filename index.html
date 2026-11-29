@@ -2378,12 +2378,35 @@
     });
 
     // 상태 + 검색 필터 (검색어 입력 시 진행중·리뷰완료·적립완료 전체에서 검색)
+    const getWaitDate = (it) => {
+      if (it.platform === '퍼그샵' && !it.returnNone && it.returnDate) return it.returnDate;
+      if (it.platform === '챌린저스' && it.refundDate) return it.refundDate;
+      return (!it.returnNone && it.returnDate) || it.refundDate || '';
+    };
+
     const filtered = baseItems.filter(it => {
       if (!searchQuery && it.status !== filterStatus) return false;
       if (searchQuery && !(it.title || '').toLowerCase().includes(searchQuery)) return false;
       return true;
     }).sort((a, b) => {
-      // 1순위: 리뷰 마감일 가까운 순 (마감일 있는 항목 우선)
+      if (filterStatus === 'done' && !searchQuery) {
+        // 적립 완료: 진행일 순
+        return (b.date || '').localeCompare(a.date || '');
+      }
+      if (filterStatus === 'reviewed' && !searchQuery) {
+        // 리뷰 완료: 반품불가일·환급일 임박순 (미입력 시 진행일 순)
+        const wa = getWaitDate(a);
+        const wb = getWaitDate(b);
+        if (wa && wb) {
+          if (wa !== wb) return wa.localeCompare(wb);
+        } else if (wa && !wb) {
+          return -1;
+        } else if (!wa && wb) {
+          return 1;
+        }
+        return (b.date || '').localeCompare(a.date || '');
+      }
+      // 진행 중(또는 통합 검색): 리뷰 마감일 가까운 순 → 진행일 순
       const da = a.reviewDueDate || '';
       const db = b.reviewDueDate || '';
       if (da && db) {
@@ -2393,7 +2416,6 @@
       } else if (!da && db) {
         return 1;
       }
-      // 2순위: 진행 날짜 최신 순
       return (b.date || '').localeCompare(a.date || '');
     });
 
