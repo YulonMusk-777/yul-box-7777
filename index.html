@@ -1661,17 +1661,19 @@
       setTimeout(apply, 160);
       setTimeout(() => { apply(); restoringScroll = false; }, 320);
     };
+    let lastFocusedEl = null;
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         const ms = getModalEl();
         if (ms && document.getElementById('modalBackdrop')?.classList.contains('open')) {
           lastModalScrollTop = ms.scrollTop;
-          if (document.activeElement && ms.contains(document.activeElement)) {
-            try { document.activeElement.blur(); } catch {}
-          }
+          lastFocusedEl = (document.activeElement && ms.contains(document.activeElement)) ? document.activeElement : null;
         }
       } else {
         restore();
+        if (lastFocusedEl && document.body.contains(lastFocusedEl)) {
+          try { lastFocusedEl.focus({ preventScroll: true }); } catch {}
+        }
       }
     });
     window.addEventListener('focus', restore);
