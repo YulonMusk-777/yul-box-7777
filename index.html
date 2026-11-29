@@ -479,6 +479,7 @@
     .sel-btn, .plat-badge, .mall-badge {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
     }
 
@@ -754,27 +755,44 @@
     .hint-tag { font-size: 11px; color: #c26a1b; }
     .form-row input {
       width: 100%;
-      padding: 11px 13px;
+      height: 44px;
+      min-height: 44px;
+      box-sizing: border-box;
+      padding: 0 13px;
       border-radius: 13px;
       border: 1px solid rgba(140, 122, 107, 0.18);
       font-size: 14.5px;
+      line-height: 20px;
       font-family: inherit;
       background: rgba(255, 255, 255, 0.85);
       color: var(--text);
       outline: none;
+      text-align: left;
+    }
+    .form-row input[type="date"],
+    .form-row input[type="time"] {
+      -webkit-appearance: none;
+      appearance: none;
+      display: flex;
+      align-items: center;
     }
     .form-row input:disabled { opacity: 0.45; }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; align-items: end; }
+    .form-grid > * { min-width: 0; }
 
     .inline-input-btn {
       display: flex;
       gap: 8px;
       align-items: center;
     }
-    .inline-input-btn input { flex: 1; }
+    .inline-input-btn input { flex: 1; min-width: 0; }
     .sub-action-btn {
       flex-shrink: 0;
-      padding: 11px 13px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 14px;
       border-radius: 13px;
       border: 1px solid rgba(140, 122, 107, 0.22);
       background: rgba(255, 255, 255, 0.85);
