@@ -2391,14 +2391,17 @@
     document.getElementById('fDiscount').value = '';
     document.getElementById('fTax').checked = false;
 
-    formPlat = (filterPlat !== '전체' && platforms.includes(filterPlat)) ? filterPlat : (platforms[0] || '솔리샵');
-    formMall = malls[0] || '쿠팡';
-    formReview = REVIEW_TYPES[0];
+    formPlat = '';
+    formMall = '';
+    formReview = '';
     formStatus = 'pending';
     formReturnNone = false;
     renderModalSelectors();
     pushModalState('item');
-    document.getElementById('modalBackdrop').classList.add('open');
+    const _mb = document.getElementById('modalBackdrop');
+    _mb.classList.add('open');
+    const _ms = _mb.querySelector('.modal');
+    if (_ms) { _ms.scrollTop = 0; requestAnimationFrame(() => { _ms.scrollTop = 0; }); }
   }
 
   function editItem(id) {
@@ -2428,7 +2431,10 @@
 
     renderModalSelectors();
     pushModalState('item');
-    document.getElementById('modalBackdrop').classList.add('open');
+    const _mb = document.getElementById('modalBackdrop');
+    _mb.classList.add('open');
+    const _ms = _mb.querySelector('.modal');
+    if (_ms) { _ms.scrollTop = 0; requestAnimationFrame(() => { _ms.scrollTop = 0; }); }
   }
 
   function closeModal() {
@@ -2437,6 +2443,9 @@
 
   function saveItem(e) {
     e.preventDefault();
+    if (!formPlat) { alert('플랫폼을 선택해 주세요!'); return; }
+    if (!formMall) { alert('구매한 쇼핑몰을 선택해 주세요!'); return; }
+    if (!formReview) { alert('리뷰 유형을 선택해 주세요!'); return; }
     const editId = document.getElementById('editId').value;
     const isPug = formPlat === '퍼그샵';
     const payload = {
