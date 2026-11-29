@@ -2322,7 +2322,7 @@
       return true;
     });
 
-    let sumValue = 0, sumPaid = 0, sumDiscount = 0, sumTax = 0;
+    let sumValue = 0, sumRawReal = 0, sumPaid = 0, sumDiscount = 0, sumTax = 0;
     baseItems.forEach(it => {
       const price = Number(it.price) || 0;
       const real = Number(it.real) || 0;
@@ -2330,6 +2330,7 @@
       const tax = calcTax33(price, real, it.tax);
       const effReal = real - disc + tax;
       sumValue += price;
+      sumRawReal += real;
       sumPaid += effReal;
       sumDiscount += disc;
       sumTax += tax;
@@ -2337,7 +2338,7 @@
 
     updateMascotHero(sumPaid);
     document.getElementById('sumValue').textContent = won(sumValue);
-    document.getElementById('sumPaid').textContent = won(sumPaid);
+    document.getElementById('sumPaid').textContent = won(sumRawReal);
     document.getElementById('sumDiscount').textContent = won(sumDiscount);
     document.getElementById('sumTax').textContent = won(sumTax);
 
