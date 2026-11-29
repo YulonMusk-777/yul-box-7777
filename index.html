@@ -429,14 +429,14 @@
     .item-list {
       display: flex;
       flex-direction: column;
-      gap: 13px;
+      gap: 15px;
     }
     .item-card {
-      background: rgba(255, 255, 255, 0.90);
+      background: rgba(255, 255, 255, 0.92);
       transform: translateZ(0);
       will-change: transform;
       border-radius: var(--radius);
-      padding: 16px 17px;
+      padding: 18px 18px 16px;
       box-shadow: var(--shadow-sm);
       border: 1px solid var(--glass-border);
       transition: background 0.2s ease, border-color 0.2s ease;
@@ -528,16 +528,16 @@
 
     /* 고정 높이 1줄 제목 (리뷰완료 눌러도 높이 변동 없음 + 터치 시 복사) */
     .item-title-row {
-      height: 28px;
+      height: 30px;
       display: flex;
       align-items: center;
-      gap: 7px;
-      margin: 2px 0 8px;
+      gap: 8px;
+      margin: 4px 0 11px;
       cursor: pointer;
       overflow: hidden;
     }
     .item-title-main {
-      font-size: 17px;
+      font-size: 17.5px;
       font-weight: 800;
       letter-spacing: -0.4px;
       color: var(--text);
@@ -554,7 +554,7 @@
       flex-shrink: 0;
     }
     .item-title-small {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--sub);
       white-space: nowrap;
@@ -572,17 +572,17 @@
     .date-pills {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
+      gap: 7px;
+      margin-bottom: 12px;
     }
     .info-pill {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 8px;
+      padding: 5px 10px;
+      border-radius: 9px;
     }
     .pill-warn { color: #b45309; background: rgba(254, 243, 199, 0.9); }
     .pill-urgent { color: var(--urgent-text); background: rgba(255, 214, 219, 0.95); }
@@ -598,14 +598,14 @@
       padding: 4px;
       border-radius: 13px;
       background: rgba(140, 122, 107, 0.08);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .cs-btn {
       border: none;
       background: transparent;
       border-radius: 9px;
-      padding: 7px 4px;
-      font-size: 11.5px;
+      padding: 8px 4px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--sub);
       cursor: pointer;
@@ -624,16 +624,17 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11.5px;
+      font-size: 12.5px;
       color: var(--sub);
-      padding-top: 9px;
+      padding-top: 11px;
       border-top: 1px solid rgba(140, 122, 107, 0.14);
       gap: 8px;
     }
     .num-group {
       display: flex;
-      gap: 9px;
+      gap: 10px;
       flex-wrap: wrap;
+      line-height: 1.45;
     }
     .num-group span strong {
       color: var(--text);
