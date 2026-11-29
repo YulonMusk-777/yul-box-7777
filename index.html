@@ -1606,7 +1606,70 @@
     }, 500);
   }
 
+
+  // 아이폰/모바일 뒤로가기(popstate) 및 스와이프 닫기 지원
+  function closeAllModals(fromPop = false) {
+    ['modalBackdrop', 'noticeModalBackdrop', 'syncModalBackdrop'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.classList.contains('open')) el.classList.remove('open');
+    });
+    // 닫기 버튼·배경 탭·저장으로 닫아도 쌓인 히스토리 항목을 함께 비워서,
+    // 다음 뒤로가기가 '아무 일도 없는 한 번'이 되지 않게 한다.
+    if (!fromPop && history.state && history.state.modal) {
+      try { history.back(); } catch {}
+    }
+  }
+
+  function pushModalState(name) {
+    try {
+      if (!history.state || history.state.modal !== name) {
+        history.pushState({ modal: name }, '');
+      }
+    } catch {}
+  }
+
+  window.addEventListener('popstate', () => {
+    const anyOpen = ['modalBackdrop', 'noticeModalBackdrop', 'syncModalBackdrop'].some(id => {
+      const el = document.getElementById(id);
+      return el && el.classList.contains('open');
+    });
+    if (anyOpen) closeAllModals(true);
+  });
+
+  // 모달 왼쪽->오른쪽 스와이프 & 상단 아래로 스와이프 닫기
+  (function initModalSwipe() {
+    let sx = 0, sy = 0, st = 0, activeModal = null;
+    document.addEventListener('touchstart', e => {
+      if (e.touches.length !== 1) return;
+      const modal = e.target.closest('.modal');
+      if (!modal) { activeModal = null; return; }
+      activeModal = modal;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+      st = modal.scrollTop;
+    }, { passive: true });
+
+    document.addEventListener('touchend', e => {
+      if (!activeModal || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
+      const modal = activeModal;
+      activeModal = null;
+
+      // 1) 오른쪽으로 스와이프 (아이폰 뒤로가기 제스처)
+      if (dx > 85 && Math.abs(dy) < 60 && sx < 80) {
+        closeAllModals();
+        return;
+      }
+      // 2) 스크롤 맨 위에서 아래로 당겨 닫기
+      if (dy > 100 && st <= 2 && Math.abs(dx) < 60) {
+        closeAllModals();
+      }
+    }, { passive: true });
+  })();
+
   function openSyncModal() {
+    pushModalState('sync');
     if (cloudCred) {
       document.getElementById('syncLoggedOutView').style.display = 'none';
       document.getElementById('syncLoggedInView').style.display = 'block';
@@ -1619,7 +1682,7 @@
   }
 
   function closeSyncModal() {
-    document.getElementById('syncModalBackdrop').classList.remove('open');
+    closeAllModals();
   }
 
   async function doCloudLogin(e) {
@@ -1812,6 +1875,7 @@
   }
 
   function openNoticeModal() {
+    pushModalState('notice');
     if (!document.getElementById('nOpenDate').value) {
       document.getElementById('nOpenDate').value = todayStr();
     }
@@ -1824,7 +1888,7 @@
   }
 
   function closeNoticeModal() {
-    document.getElementById('noticeModalBackdrop').classList.remove('open');
+    closeAllModals();
   }
 
   async function submitNotice(e) {
@@ -2249,7 +2313,7 @@
     const k = name === '지마켓' ? 'G마켓' : name;
     const svgs = {
       // 쇼핑몰 8종 (실제 앱 아이콘 스타일)
-      '쿠팡': '<svg viewBox="0 0 20 20"><rect x="0.5" y="0.5" width="19" height="19" rx="4.5" fill="#fff" stroke="#e2e5ea"/><text x="7.8" y="14" text-anchor="middle" font-size="12.5" font-weight="900" fill="#E42322" font-family="sans-serif">c</text><circle cx="13.5" cy="9.2" r="1.4" fill="#F9A825"/><circle cx="15.8" cy="11.2" r="1.3" fill="#00B050"/><circle cx="13.5" cy="13.2" r="1.4" fill="#1E88E5"/></svg>',
+      '쿠팡': '<svg viewBox="0 0 20 20"><rect x="0.5" y="0.5" width="19" height="19" rx="4.5" fill="#fff" stroke="#e2e5ea"/><polygon points="10.0,2.2 11.2,4.0 13.0,2.8 13.4,4.9 15.5,4.5 15.1,6.6 17.2,7.0 16.0,8.8 17.8,10.0 16.0,11.2 17.2,13.0 15.1,13.4 15.5,15.5 13.4,15.1 13.0,17.2 11.2,16.0 10.0,17.8 8.8,16.0 7.0,17.2 6.6,15.1 4.5,15.5 4.9,13.4 2.8,13.0 4.0,11.2 2.2,10.0 4.0,8.8 2.8,7.0 4.9,6.6 4.5,4.5 6.6,4.9 7.0,2.8 8.8,4.0" fill="#E42322"/><text x="10" y="11.1" text-anchor="middle" font-size="3.45" font-weight="900" fill="#fff" font-family="sans-serif" letter-spacing="-0.2">coupang</text></svg>',
       '네이버': '<svg viewBox="0 0 20 20"><rect width="20" height="20" rx="5" fill="#03C75A"/><path d="M12.3 10.4L7.5 4.2H4.8v11.6h2.9V9.6l4.8 6.2h2.7V4.2h-2.9v6.2z" fill="#fff"/></svg>',
       '11번가': '<svg viewBox="0 0 20 20"><rect width="20" height="20" rx="5" fill="#F43142"/><text x="10" y="13.8" text-anchor="middle" font-size="9.5" font-weight="900" fill="#fff" font-family="sans-serif">11</text></svg>',
       'G마켓': '<svg viewBox="0 0 20 20"><rect x="0.5" y="0.5" width="19" height="19" rx="4.5" fill="#fff" stroke="#e2e5ea"/><text x="10" y="14" text-anchor="middle" font-size="12" font-weight="900" fill="#00B050" font-family="sans-serif">G</text></svg>',
@@ -2343,11 +2407,12 @@
     document.getElementById('fTax').checked = !!it.tax;
 
     renderModalSelectors();
+    pushModalState('item');
     document.getElementById('modalBackdrop').classList.add('open');
   }
 
   function closeModal() {
-    document.getElementById('modalBackdrop').classList.remove('open');
+    closeAllModals();
   }
 
   function saveItem(e) {
