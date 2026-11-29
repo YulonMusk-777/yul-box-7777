@@ -1618,8 +1618,30 @@
   }
 
 
+  let itemInitialSnap = '';
+  function getItemFormSnap() {
+    return JSON.stringify({
+      plat: formPlat, mall: formMall, rev: formReview, st: formStatus, rn: formReturnNone,
+      t: document.getElementById('fTitle')?.value || '',
+      d: document.getElementById('fDate')?.value || '',
+      rd: document.getElementById('fReviewDueDate')?.value || '',
+      ret: document.getElementById('fReturnDate')?.value || '',
+      p: document.getElementById('fPrice')?.value || '',
+      r: document.getElementById('fReal')?.value || '',
+      disc: document.getElementById('fDiscount')?.value || '',
+      tax: !!document.getElementById('fTax')?.checked
+    });
+  }
+
   // 아이폰/모바일 뒤로가기(popstate) 및 스와이프 닫기 지원
-  function closeAllModals(fromPop = false) {
+  function closeAllModals(fromPop = false, force = false) {
+    const itemModal = document.getElementById('modalBackdrop');
+    if (!force && itemModal && itemModal.classList.contains('open') && getItemFormSnap() !== itemInitialSnap) {
+      if (!confirm('작성 중인 내용이 사라집니다. 닫을까요?')) {
+        if (fromPop) pushModalState('item');
+        return;
+      }
+    }
     ['modalBackdrop', 'noticeModalBackdrop', 'syncModalBackdrop'].forEach(id => {
       const el = document.getElementById(id);
       if (el && el.classList.contains('open')) el.classList.remove('open');
@@ -2402,6 +2424,7 @@
     _mb.classList.add('open');
     const _ms = _mb.querySelector('.modal');
     if (_ms) { _ms.scrollTop = 0; requestAnimationFrame(() => { _ms.scrollTop = 0; }); }
+    itemInitialSnap = getItemFormSnap();
   }
 
   function editItem(id) {
@@ -2435,6 +2458,7 @@
     _mb.classList.add('open');
     const _ms = _mb.querySelector('.modal');
     if (_ms) { _ms.scrollTop = 0; requestAnimationFrame(() => { _ms.scrollTop = 0; }); }
+    itemInitialSnap = getItemFormSnap();
   }
 
   function closeModal() {
@@ -2478,7 +2502,7 @@
     }
 
     persist();
-    closeModal();
+    closeAllModals(false, true);
     renderChips();
     renderList();
   }
