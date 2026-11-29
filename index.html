@@ -1125,6 +1125,70 @@
       margin-bottom: 9px;
       outline: none;
     }
+
+    /* 커스텀 앱 알림/확인 팝업 (브라우저 기본 주소창 제거) */
+    .app-dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(58, 49, 44, 0.36);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .app-dialog-backdrop.open { display: flex; }
+    .app-dialog {
+      width: 100%;
+      max-width: 320px;
+      background: #fffdfb;
+      border-radius: 22px;
+      padding: 24px 20px 18px;
+      box-shadow: 0 20px 44px rgba(72, 56, 46, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      text-align: center;
+      animation: appDialogPop 0.16s ease-out;
+    }
+    @keyframes appDialogPop {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .app-dialog-msg {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.5;
+      margin-bottom: 18px;
+      word-break: keep-all;
+      white-space: pre-line;
+    }
+    .app-dialog-btns {
+      display: flex;
+      gap: 8px;
+    }
+    .app-dialog-btn {
+      flex: 1;
+      height: 44px;
+      border-radius: 13px;
+      border: none;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .app-dialog-btn.cancel {
+      background: rgba(140, 122, 107, 0.12);
+      color: var(--sub);
+    }
+    .app-dialog-btn.confirm {
+      background: var(--text);
+      color: #fff;
+    }
+    .app-dialog-btn.confirm.danger {
+      background: #e05363;
+      color: #fff;
+    }
   </style>
 </head>
 <body>
@@ -1319,6 +1383,16 @@
 </div>
 
 <div class="toast" id="toast">복사되었어요!</div>
+
+<div class="app-dialog-backdrop" id="appDialogBackdrop" onclick="if(event.target===this) resolveAppDialog(false)">
+  <div class="app-dialog">
+    <div class="app-dialog-msg" id="appDialogMsg"></div>
+    <div class="app-dialog-btns">
+      <button type="button" class="app-dialog-btn cancel" id="appDialogCancel" onclick="resolveAppDialog(false)">취소</button>
+      <button type="button" class="app-dialog-btn confirm" id="appDialogOk" onclick="resolveAppDialog(true)">확인</button>
+    </div>
+  </div>
+</div>
 
 <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
   <div class="modal">
@@ -1560,7 +1634,7 @@
     if (input === null) return;
     const num = Number(input.replace(/[^0-9]/g, ''));
     if (!num || num <= 0) {
-      alert('올바른 금액을 입력해 주세요.');
+      appAlert('올바른 금액을 입력해 주세요.');
       return;
     }
     monthlyGoal = num;
@@ -1708,11 +1782,44 @@
     });
   }
 
+  // 커스텀 앱 알림/확인 팝업
+  let appDialogResolver = null;
+  function resolveAppDialog(val) {
+    document.getElementById('appDialogBackdrop').classList.remove('open');
+    if (appDialogResolver) {
+      const fn = appDialogResolver;
+      appDialogResolver = null;
+      fn(val);
+    }
+  }
+  function appConfirm(msg, okText = '확인', isDanger = false) {
+    return new Promise(resolve => {
+      appDialogResolver = resolve;
+      document.getElementById('appDialogMsg').textContent = msg;
+      document.getElementById('appDialogCancel').style.display = '';
+      const okBtn = document.getElementById('appDialogOk');
+      okBtn.textContent = okText;
+      okBtn.className = 'app-dialog-btn confirm' + (isDanger ? ' danger' : '');
+      document.getElementById('appDialogBackdrop').classList.add('open');
+    });
+  }
+  function appAlert(msg) {
+    return new Promise(resolve => {
+      appDialogResolver = resolve;
+      document.getElementById('appDialogMsg').textContent = msg;
+      document.getElementById('appDialogCancel').style.display = 'none';
+      const okBtn = document.getElementById('appDialogOk');
+      okBtn.textContent = '확인';
+      okBtn.className = 'app-dialog-btn confirm';
+      document.getElementById('appDialogBackdrop').classList.add('open');
+    });
+  }
+
   // 아이폰/모바일 뒤로가기(popstate) 및 스와이프 닫기 지원
-  function closeAllModals(fromPop = false, force = false) {
+  async function closeAllModals(fromPop = false, force = false) {
     const itemModal = document.getElementById('modalBackdrop');
     if (!force && itemModal && itemModal.classList.contains('open') && getItemFormSnap() !== itemInitialSnap) {
-      if (!confirm('작성 중인 내용이 사라집니다. 닫을까요?')) {
+      if (!(await appConfirm('작성 중인 내용이 사라집니다. 닫을까요?', '닫기', true))) {
         if (fromPop) pushModalState('item');
         return;
       }
@@ -1809,7 +1916,7 @@
         p_init_data: currentVaultPayload()
       });
       if (!res.ok) {
-        alert('이미 있는 아이디인데 PIN 번호가 달라요!');
+        appAlert('이미 있는 아이디인데 PIN 번호가 달라요!');
         return;
       }
       cloudCred = { user, pinHash };
@@ -1832,7 +1939,7 @@
       }
       closeSyncModal();
     } catch (err) {
-      alert('연결에 실패했어요. 잠시 후 다시 시도해 주세요.');
+      appAlert('연결에 실패했어요. 잠시 후 다시 시도해 주세요.');
     } finally {
       btn.disabled = false;
       btn.textContent = '연결하고 동기화하기';
@@ -1856,8 +1963,8 @@
     }
   }
 
-  function doCloudLogout() {
-    if (!confirm('클라우드 연결을 해제할까요? (폰에 있는 기록은 지워지지 않아요)')) return;
+  async function doCloudLogout() {
+    if (!(await appConfirm('클라우드 연결을 해제할까요?\n(폰에 있는 기록은 지워지지 않아요)', '해제하기'))) return;
     cloudCred = null;
     localStorage.removeItem(SYNC_CRED_KEY);
     updateSyncBadge();
@@ -2021,7 +2128,7 @@
     try {
       const res = await sbRpc('notice_add', { p_admin_hash: '', p_title: title, p_body: bodyPayload });
       if (!res.ok) {
-        alert('관리자 비밀번호가 맞지 않아요!');
+        appAlert('관리자 비밀번호가 맞지 않아요!');
         return;
       }
       document.getElementById('nTitle').value = '';
@@ -2030,7 +2137,7 @@
       showToast('📢 오픈 일정을 올렸어요!');
       await loadNotices();
     } catch {
-      alert('공지 등록에 실패했어요.');
+      appAlert('공지 등록에 실패했어요.');
     }
   }
 
@@ -2041,13 +2148,13 @@
       const adminHash = await sha256Hex(pin.trim());
       const res = await sbRpc('notice_delete', { p_admin_hash: adminHash, p_id: id });
       if (!res.ok) {
-        alert('관리자 비밀번호가 맞지 않아요!');
+        appAlert('관리자 비밀번호가 맞지 않아요!');
         return;
       }
       showToast('공지를 삭제했어요');
       await loadNotices();
     } catch {
-      alert('삭제에 실패했어요.');
+      appAlert('삭제에 실패했어요.');
     }
   }
 
@@ -2526,8 +2633,8 @@
     renderList();
   }
 
-  function deleteItem(id) {
-    if (!confirm('이 기록을 삭제할까요?')) return;
+  async function deleteItem(id) {
+    if (!(await appConfirm('이 기록을 삭제할까요?', '삭제', true))) return;
     items = items.filter(x => x.id !== id);
     persist();
     renderList();
@@ -2601,9 +2708,9 @@
 
   function saveItem(e) {
     e.preventDefault();
-    if (!formPlat) { alert('플랫폼을 선택해 주세요!'); return; }
-    if (!formMall) { alert('구매한 쇼핑몰을 선택해 주세요!'); return; }
-    if (!formReview) { alert('리뷰 유형을 선택해 주세요!'); return; }
+    if (!formPlat) { appAlert('플랫폼을 선택해 주세요!'); return; }
+    if (!formMall) { appAlert('구매한 쇼핑몰을 선택해 주세요!'); return; }
+    if (!formReview) { appAlert('리뷰 유형을 선택해 주세요!'); return; }
     const editId = document.getElementById('editId').value;
     const isPug = formPlat === '퍼그샵';
     const payload = {
@@ -2674,9 +2781,9 @@
         renderChips();
         renderMonthBar();
         renderList();
-        alert('불러오기 완료!');
+        appAlert('불러오기 완료!');
       } catch {
-        alert('올바른 백업 파일이 아니에요.');
+        appAlert('올바른 백업 파일이 아니에요.');
       }
     };
     reader.readAsText(file);
