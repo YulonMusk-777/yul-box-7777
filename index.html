@@ -1212,7 +1212,11 @@
     const [y, m] = filterMonth.split('-').map(Number);
     const d = new Date(y, m - 1 + delta, 1);
     filterMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-  
+    renderMonthBar();
+    renderList();
+  }
+
+  /* ── 입장 잠금 (비밀번호) ── */
   const LOCK_HASH = '131e27b7715c43825f14696b907812d34fb86a529dd8c98fedbf87016f5d9149';
   const LOCK_KEY = 'nayul_exp_unlocked_v1';
 
@@ -1252,10 +1256,6 @@
   }
 
   checkAlreadyUnlocked();
-
-  renderMonthBar();
-    renderList();
-  }
 
   function toggleAllMonths() {
     showAllMonths = !showAllMonths;
