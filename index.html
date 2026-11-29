@@ -900,6 +900,141 @@
       font-weight: 700;
       cursor: pointer;
     }
+
+    /* 클라우드 동기화 상태 버튼 */
+    .sync-btn {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .sync-btn.connected {
+      background: rgba(216, 243, 220, 0.85);
+      color: #2d6a4f;
+      border-color: rgba(127, 160, 135, 0.45);
+    }
+
+    /* 상단 공지 / 오픈 일정 배너 */
+    .notice-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+    }
+    .notice-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .notice-pill {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(248, 220, 220, 0.9);
+      color: #a83844;
+    }
+    .notice-preview {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .notice-arrow {
+      font-size: 12px;
+      color: var(--sub);
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+
+    /* 공지 리스트 */
+    .notice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+      max-height: 45vh;
+      overflow-y: auto;
+    }
+    .notice-item {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(140, 122, 107, 0.16);
+      border-radius: 16px;
+      padding: 13px 14px;
+    }
+    .notice-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .notice-item-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .notice-item-date {
+      font-size: 11px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .notice-item-body {
+      font-size: 13px;
+      color: var(--sub);
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .notice-del-btn {
+      margin-top: 8px;
+      background: none;
+      border: none;
+      color: var(--urgent-text);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 0;
+      cursor: pointer;
+    }
+    .admin-box {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px dashed rgba(140, 122, 107, 0.35);
+      border-radius: 16px;
+      padding: 13px;
+    }
+    .admin-box textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(140, 122, 107, 0.18);
+      background: #fff;
+      font-size: 13.5px;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 68px;
+      margin-bottom: 9px;
+      outline: none;
+    }
   </style>
 </head>
 <body>
@@ -923,6 +1058,7 @@
       <h1>체험단 기록</h1>
     </div>
     <div class="header-actions">
+      <button class="sync-btn" id="syncBtn" onclick="openSyncModal()">☁️ 동기화</button>
       <button class="glass-pill-btn" onclick="exportData()">백업</button>
       <button class="glass-pill-btn" onclick="document.getElementById('importFile').click()">불러오기</button>
       <input id="importFile" type="file" accept=".json" style="display:none" onchange="importData(event)" />
@@ -931,6 +1067,13 @@
 </header>
 
 <div class="container">
+  <div class="notice-banner" onclick="openNoticeModal()">
+    <div class="notice-left">
+      <span class="notice-pill">📢 오픈일정</span>
+      <span class="notice-preview" id="noticePreview">공지 불러오는 중...</span>
+    </div>
+    <span class="notice-arrow">보기 ›</span>
+  </div>
   <div class="month-bar">
     <div class="month-nav-group">
       <button class="month-arrow" onclick="shiftMonth(-1)" aria-label="이전 달">‹</button>
@@ -1005,6 +1148,74 @@
 </div>
 
 <button class="fab" onclick="openModal()" aria-label="새 체험단 추가">+</button>
+
+<!-- 클라우드 동기화 모달 -->
+<div class="modal-backdrop" id="syncModalBackdrop" onclick="if(event.target===this) closeSyncModal()">
+  <div class="modal">
+    <div class="sheet-handle"></div>
+    <div class="modal-head">
+      <h2>☁️ 폰 · PC 자동 동기화</h2>
+      <button class="close-btn" onclick="closeSyncModal()">✕</button>
+    </div>
+    <div id="syncLoggedOutView">
+      <p style="font-size:13px; color:var(--sub); line-height:1.5; margin:0 0 14px;">
+        원하는 <b>닉네임(아이디)</b>과 <b>4자리 숫자 PIN</b>을 입력하면 클라우드에 자동 저장돼요.<br/>
+        다른 폰이나 PC에서 똑같이 입력하면 내 기록이 그대로 불러와집니다!
+      </p>
+      <form onsubmit="doCloudLogin(event)">
+        <div class="form-row">
+          <label>내 아이디 (닉네임)</label>
+          <input type="text" id="syncUser" placeholder="예: nayul" required />
+        </div>
+        <div class="form-row">
+          <label>내 PIN 번호 (4자리 이상)</label>
+          <input type="password" inputmode="numeric" id="syncPin" placeholder="••••" minlength="4" required />
+        </div>
+        <button type="submit" class="submit-btn" id="syncLoginBtn">연결하고 동기화하기</button>
+      </form>
+    </div>
+    <div id="syncLoggedInView" style="display:none;">
+      <div class="admin-box" style="margin-bottom:14px; text-align:center;">
+        <div style="font-size:15px; font-weight:800; margin-bottom:4px;">✅ <span id="syncConnectedName"></span> 연결됨</div>
+        <div style="font-size:12px; color:var(--sub);" id="syncLastTime">추가·수정할 때마다 자동 저장돼요</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="submit-btn" style="flex:1;" onclick="pullFromCloud()">지금 새로고침</button>
+        <button type="button" class="sub-action-btn" onclick="doCloudLogout()">연결 해제</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 공지 / 오픈일정 모달 -->
+<div class="modal-backdrop" id="noticeModalBackdrop" onclick="if(event.target===this) closeNoticeModal()">
+  <div class="modal">
+    <div class="sheet-handle"></div>
+    <div class="modal-head">
+      <h2>📢 체험단 오픈 일정 · 공지</h2>
+      <button class="close-btn" onclick="closeNoticeModal()">✕</button>
+    </div>
+    <div class="notice-list" id="noticeList">
+      <div style="text-align:center; color:var(--sub); font-size:13px; padding:20px;">불러오는 중...</div>
+    </div>
+    <div class="admin-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:12.5px; font-weight:800; color:var(--accent-dark);">✏️ 새 공지 올리기 (관리자)</span>
+      </div>
+      <form onsubmit="submitNotice(event)">
+        <div class="form-row" style="margin-bottom:8px;">
+          <input type="text" id="nTitle" placeholder="제목 (예: 11/30 오후 2시 솔리샵 오픈!)" required />
+        </div>
+        <textarea id="nBody" placeholder="자세한 내용이나 링크를 적어 주세요 (선택)"></textarea>
+        <div class="inline-input-btn">
+          <input type="password" inputmode="numeric" id="nAdminPin" placeholder="관리자 비번 (0505)" required />
+          <button type="submit" class="sub-action-btn active">올리기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast">복사되었어요!</div>
 
 <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
@@ -1130,11 +1341,12 @@
   let formReturnNone = false;
   let toastTimer = null;
 
-  function persist() {
+  function persist(skipCloud = false) {
     localStorage.setItem('nayul_exp_tracker_v1', JSON.stringify(items));
     localStorage.setItem('nayul_exp_platforms_v1', JSON.stringify(platforms));
     localStorage.setItem('nayul_exp_malls_v1', JSON.stringify(malls));
     localStorage.setItem('nayul_exp_goal_v1', String(monthlyGoal));
+    if (!skipCloud) scheduleCloudSave();
   }
 
   function won(n) {
@@ -1219,6 +1431,257 @@
     renderMonthBar();
     renderList();
   }
+
+  // ================= Supabase 클라우드 동기화 & 공지 =================
+  const SB_URL = 'https://vcqugrgscqligeepwpfc.supabase.co';
+  const SB_KEY = 'sb_publishable_qq7YGFGCz93ktywQbkccjw_c5XAOQe4';
+  const SYNC_CRED_KEY = 'nayul_exp_cloud_cred_v1';
+
+  let cloudCred = JSON.parse(localStorage.getItem(SYNC_CRED_KEY) || 'null');
+  let cloudSaveTimer = null;
+  let noticesCache = [];
+
+  async function sbRpc(fn, body) {
+    const res = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {
+      method: 'POST',
+      headers: {
+        'apikey': SB_KEY,
+        'Authorization': `Bearer ${SB_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error('RPC failed');
+    return await res.json();
+  }
+
+  function updateSyncBadge() {
+    const btn = document.getElementById('syncBtn');
+    if (cloudCred && cloudCred.user) {
+      btn.classList.add('connected');
+      btn.textContent = `☁️ ${cloudCred.user}`;
+    } else {
+      btn.classList.remove('connected');
+      btn.textContent = '☁️ 동기화';
+    }
+  }
+
+  function currentVaultPayload() {
+    return { items, platforms, malls, monthlyGoal };
+  }
+
+  function applyVaultPayload(data) {
+    if (!data || typeof data !== 'object') return;
+    if (Array.isArray(data.items)) {
+      items = data.items;
+      items.forEach(it => { if (it.status === 'withdrawing') it.status = 'reviewed'; });
+    }
+    if (Array.isArray(data.platforms)) platforms = data.platforms;
+    if (Array.isArray(data.malls)) malls = data.malls;
+    if (data.monthlyGoal) monthlyGoal = Number(data.monthlyGoal);
+    persist(true);
+    renderMonthBar();
+    renderChips();
+    renderList();
+  }
+
+  function scheduleCloudSave() {
+    if (!cloudCred) return;
+    clearTimeout(cloudSaveTimer);
+    cloudSaveTimer = setTimeout(async () => {
+      try {
+        await sbRpc('vault_save', {
+          p_user: cloudCred.user,
+          p_pin_hash: cloudCred.pinHash,
+          p_data: currentVaultPayload()
+        });
+      } catch (err) {
+        console.error('cloud save error', err);
+      }
+    }, 500);
+  }
+
+  function openSyncModal() {
+    if (cloudCred) {
+      document.getElementById('syncLoggedOutView').style.display = 'none';
+      document.getElementById('syncLoggedInView').style.display = 'block';
+      document.getElementById('syncConnectedName').textContent = cloudCred.user;
+    } else {
+      document.getElementById('syncLoggedOutView').style.display = 'block';
+      document.getElementById('syncLoggedInView').style.display = 'none';
+    }
+    document.getElementById('syncModalBackdrop').classList.add('open');
+  }
+
+  function closeSyncModal() {
+    document.getElementById('syncModalBackdrop').classList.remove('open');
+  }
+
+  async function doCloudLogin(e) {
+    e.preventDefault();
+    const user = document.getElementById('syncUser').value.trim().toLowerCase();
+    const pin = document.getElementById('syncPin').value.trim();
+    if (!user || pin.length < 4) return;
+    const btn = document.getElementById('syncLoginBtn');
+    btn.disabled = true;
+    btn.textContent = '연결 중...';
+    try {
+      const pinHash = await sha256Hex(user + ':' + pin);
+      const res = await sbRpc('vault_sync_login', {
+        p_user: user,
+        p_pin_hash: pinHash,
+        p_init_data: currentVaultPayload()
+      });
+      if (!res.ok) {
+        alert('이미 있는 아이디인데 PIN 번호가 달라요!');
+        return;
+      }
+      cloudCred = { user, pinHash };
+      localStorage.setItem(SYNC_CRED_KEY, JSON.stringify(cloudCred));
+      updateSyncBadge();
+      if (res.created) {
+        showToast('☁️ 새 클라우드 계정에 저장되었어요!');
+      } else {
+        // 기존 클라우드 데이터가 있고 로컬에만 데이터가 새로 추가된 게 없다면 클라우드 데이터 적용
+        if (res.data && Array.isArray(res.data.items) && res.data.items.length > 0) {
+          applyVaultPayload(res.data);
+          showToast('☁️ 클라우드 기록을 불러왔어요!');
+        } else if (items.length > 0) {
+          // 클라우드가 비어있고 로컬에 기록이 있으면 로컬을 클라우드에 업로드
+          scheduleCloudSave();
+          showToast('☁️ 내 기록을 클라우드에 올렸어요!');
+        } else {
+          showToast('☁️ 연결 완료!');
+        }
+      }
+      closeSyncModal();
+    } catch (err) {
+      alert('연결에 실패했어요. 잠시 후 다시 시도해 주세요.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '연결하고 동기화하기';
+    }
+  }
+
+  async function pullFromCloud() {
+    if (!cloudCred) return;
+    try {
+      const res = await sbRpc('vault_sync_login', {
+        p_user: cloudCred.user,
+        p_pin_hash: cloudCred.pinHash,
+        p_init_data: currentVaultPayload()
+      });
+      if (res.ok && res.data) {
+        applyVaultPayload(res.data);
+        showToast('☁️ 최신 상태로 새로고침했어요!');
+      }
+    } catch {
+      showToast('불러오기에 실패했어요');
+    }
+  }
+
+  function doCloudLogout() {
+    if (!confirm('클라우드 연결을 해제할까요? (폰에 있는 기록은 지워지지 않아요)')) return;
+    cloudCred = null;
+    localStorage.removeItem(SYNC_CRED_KEY);
+    updateSyncBadge();
+    closeSyncModal();
+    showToast('연결을 해제했어요');
+  }
+
+  // 공지 불러오기 / 올리기 / 삭제
+  async function loadNotices() {
+    try {
+      const res = await fetch(`${SB_URL}/rest/v1/notices?select=id,title,body,created_at&order=created_at.desc&limit=30`, {
+        headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` }
+      });
+      if (!res.ok) throw new Error('load notices failed');
+      noticesCache = await res.json();
+      const preview = document.getElementById('noticePreview');
+      if (noticesCache.length > 0) {
+        preview.textContent = noticesCache[0].title;
+      } else {
+        preview.textContent = '등록된 오픈 일정이 없어요 (눌러서 작성)';
+      }
+      renderNoticeList();
+    } catch {
+      document.getElementById('noticePreview').textContent = '공지 불러오기 실패';
+    }
+  }
+
+  function renderNoticeList() {
+    const el = document.getElementById('noticeList');
+    if (!noticesCache.length) {
+      el.innerHTML = `<div style="text-align:center; color:var(--sub); font-size:13px; padding:20px;">아직 올라온 공지가 없어요.<br/>아래에서 새 오픈 일정을 올려 보세요!</div>`;
+      return;
+    }
+    el.innerHTML = noticesCache.map(n => {
+      const dt = (n.created_at || '').slice(5, 10).replace('-', '/');
+      return `
+        <div class="notice-item">
+          <div class="notice-item-head">
+            <div class="notice-item-title">${escapeHtml(n.title)}</div>
+            <div class="notice-item-date">${dt}</div>
+          </div>
+          ${n.body ? `<div class="notice-item-body">${escapeHtml(n.body)}</div>` : ''}
+          <button type="button" class="notice-del-btn" onclick="deleteNotice(${n.id})">삭제</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openNoticeModal() {
+    document.getElementById('noticeModalBackdrop').classList.add('open');
+    loadNotices();
+  }
+
+  function closeNoticeModal() {
+    document.getElementById('noticeModalBackdrop').classList.remove('open');
+  }
+
+  async function submitNotice(e) {
+    e.preventDefault();
+    const title = document.getElementById('nTitle').value.trim();
+    const body = document.getElementById('nBody').value.trim();
+    const pin = document.getElementById('nAdminPin').value.trim();
+    if (!title || !pin) return;
+    try {
+      const adminHash = await sha256Hex(pin);
+      const res = await sbRpc('notice_add', { p_admin_hash: adminHash, p_title: title, p_body: body });
+      if (!res.ok) {
+        alert('관리자 비밀번호가 맞지 않아요!');
+        return;
+      }
+      document.getElementById('nTitle').value = '';
+      document.getElementById('nBody').value = '';
+      showToast('📢 공지를 올렸어요!');
+      await loadNotices();
+    } catch {
+      alert('공지 등록에 실패했어요.');
+    }
+  }
+
+  async function deleteNotice(id) {
+    const pin = prompt('삭제하려면 관리자 비밀번호를 입력하세요');
+    if (!pin) return;
+    try {
+      const adminHash = await sha256Hex(pin.trim());
+      const res = await sbRpc('notice_delete', { p_admin_hash: adminHash, p_id: id });
+      if (!res.ok) {
+        alert('관리자 비밀번호가 맞지 않아요!');
+        return;
+      }
+      showToast('공지를 삭제했어요');
+      await loadNotices();
+    } catch {
+      alert('삭제에 실패했어요.');
+    }
+  }
+
+  updateSyncBadge();
+  if (cloudCred) pullFromCloud();
+  loadNotices();
+
 
   /* ── 입장 잠금 (비밀번호) ── */
   const LOCK_HASH = '131e27b7715c43825f14696b907812d34fb86a529dd8c98fedbf87016f5d9149';
