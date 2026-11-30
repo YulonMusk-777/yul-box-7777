@@ -199,8 +199,12 @@
   .cancel.muted{color:#64748B;background:#F1F5FB}
   .cancel .ic{flex:0 0 auto;margin-top:1px;font-size:11px}
   .sub-list{margin:9px 0 0;padding:0;list-style:none;border-top:1px solid #EAF1FB;padding-top:7px}
-  .sub-list li{display:flex;justify-content:space-between;font-size:12.7px;color:var(--ink2);padding:3px 0;font-weight:600}
+  .sub-list li{display:flex;justify-content:space-between;gap:8px;font-size:12.7px;color:var(--ink2);padding:3px 0;font-weight:600}
   .sub-list li b{color:var(--ink);font-weight:800}
+  .sub-list li .nm{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+  .sub-list li .amt{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:1px;text-align:right}
+  .sub-list li .amt b{white-space:nowrap}
+  .sub-list li .amt i{font-style:normal;font-size:11.2px;font-weight:700;color:#8B9AB0;white-space:nowrap}
   .sub-list li.total{border-top:1px solid #EAF1FB;margin-top:4px;padding-top:6px;font-weight:800;color:var(--ink)}
   h2.sec{font-size:13px;font-weight:800;letter-spacing:.02em;color:var(--ink2);margin:20px 0 10px;display:flex;align-items:center;gap:7px}
   h2.sec::after{content:"";flex:1;height:1px;background:var(--line)}
@@ -862,15 +866,53 @@ function renderPlan(trip, dates){
   return html;
 }
 
+/* 비용 상세 내역 한 줄의 외화 표기 (예: 5,000엔) */
+function subFxTxt(s){
+  var a = parseFloat(s && s.a);
+  if (!(a > 0)) return '';
+  return won(String(a)) + fxUnit((s && s.cur) || 'JPY');
+}
 function bookingHtml(b){
   var c = catOf(b.cat);
   var rows = (b.rows || []).map(function(r){
     return '<div class="kv"><dt>' + esc(r.k) + '</dt><dd>' + esc(r.v) +
       (r.copy ? '<button class="copy" data-act="copy" data-copy="' + esc(r.v) + '">복사</button>' : '') + '</dd></div>';
   }).join('');
-  var subs = (b.subs && b.subs.length) ? '<ul class="sub-list">' + b.subs.map(function(s){
-      return '<li><span>' + esc(s.k) + '</span><b>' + esc(s.v) + '</b></li>'; }).join('') +
-      '<li class="total"><span>합계</span><b>' + won(b.price) + '</b></li></ul>' : '';
+  var subs = '';
+  if (b.subs && b.subs.length){
+    var fxSum = {}, fxOrder = [];
+    var subRows = b.subs.map(function(s){
+      var fxTxt = subFxTxt(s);
+      if (fxTxt){
+        var cur = s.cur || 'JPY';
+        if (!fxSum[cur]){ fxSum[cur] = 0; fxOrder.push(cur); }
+        fxSum[cur] += parseFloat(s.a) || 0;
+      }
+      var krw = String(s.v == null ? '' : s.v).trim();
+      var rateTxt = String(s.rate || '').trim();
+      var main, note = '';
+      if (krw){
+        var krwNum = krw.replace(/[^0-9.]/g, '');
+        main = '<b>' + (/^\d+(\.\d+)?$/.test(krwNum) ? esc(won(krwNum)) + '원' : esc(krw)) + '</b>';
+        if (fxTxt) note = fxTxt + (rateTxt ? ' × ' + rateTxt : '');
+      } else if (fxTxt){
+        main = '<b>' + esc(fxTxt) + '</b>';
+        if (rateTxt) note = '× ' + rateTxt;
+      } else {
+        main = '<b style="font-size:11.5px;color:#8B9AB0">금액 미정</b>';
+      }
+      return '<li><span class="nm">' + esc(s.k || '내역') + '</span>' +
+        '<span class="amt">' + main + (note ? '<i>' + esc(note) + '</i>' : '') + '</span></li>';
+    }).join('');
+    var totalTxt = '';
+    if (num(b.price) > 0){
+      totalTxt = won(num(b.price)) + '원';
+    } else if (fxOrder.length){
+      totalTxt = fxOrder.map(function(c){ return won(String(Math.round(fxSum[c] * 100) / 100)) + fxUnit(c); }).join(' · ');
+    }
+    subs = '<ul class="sub-list">' + subRows +
+      (totalTxt ? '<li class="total"><span>합계</span><b>' + esc(totalTxt) + '</b></li>' : '') + '</ul>';
+  }
   var price = num(b.price);
   var kindCls = b.kind === 'warn' ? ' warn' : (b.kind === 'muted' ? ' muted' : '');
   return '<div class="bk">' +
@@ -1622,14 +1664,20 @@ function saveBooking(){
     }
   } else if (!parts.length && old && old.sub) subTxt = old.sub;
 
+  /* 1줄이라도 항목명이나 금액(원화·외화)이 있으면 카드에 표로 보여 줘요.
+     다만 1줄뿐이고 항목명이 없으면 카드 위 외화 표기(sub)와 겹치므로 표를 만들지 않아요. */
   var subsOut = [];
-  if (parts.length > 1){
-    parts.forEach(function(p){
-      if (num(p.krw) > 0) subsOut.push({ k: p.n || '내역 ' + (subsOut.length + 1), v: won(num(p.krw)) });
-    });
-  } else if (parts.length === 1 && parts[0].n && num(parts[0].krw) > 0 && num(parts[0].krw) !== num(priceVal)){
-    subsOut.push({ k: parts[0].n, v: won(num(parts[0].krw)) });
-  }
+  parts.forEach(function(p){
+    var n = String(p.n || '').trim();
+    var krw = num(p.krw);
+    var amt = parseFloat(p.amount) || 0;
+    var rate = String(p.rate || '').trim();
+    if (!n && !krw && !(amt > 0)) return;
+    if (!n && parts.length === 1) return;
+    var s = { k: n || '내역 ' + (subsOut.length + 1), v: krw ? String(krw) : '' };
+    if (amt > 0){ s.a = String(amt); s.cur = p.cur || 'JPY'; if (rate) s.rate = rate; }
+    subsOut.push(s);
+  });
 
   var linkUrl = $('#b_link_url').value.trim();
   var data = {
