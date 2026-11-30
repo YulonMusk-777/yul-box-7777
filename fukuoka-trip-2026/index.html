@@ -33,6 +33,7 @@
     font-variant-numeric:tabular-nums;
   }
   body.locked{overflow:hidden}
+  html{overflow-x:hidden}
   .app{max-width:480px;margin:0 auto;min-height:100vh;background:
       radial-gradient(120% 60% at 0% 0%, #FBEFE4 0%, rgba(251,239,228,0) 55%),
       radial-gradient(100% 50% at 100% 0%, #F3EEE2 0%, rgba(243,238,226,0) 60%),
@@ -197,8 +198,8 @@
     padding:12px 13px;margin-bottom:8px}
   .memo-card h4{margin:0 0 4px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:7px}
   .memo-card h4 .mini{margin-left:auto;font-weight:700}
-  .memo-card p{margin:0;font-size:12.2px;color:var(--ink2);line-height:1.6;word-break:keep-all;font-weight:500;white-space:pre-line}
-  .memo-card a{color:var(--accent);font-weight:700;text-decoration:none}
+  .memo-card p{margin:0;font-size:12.2px;color:var(--ink2);line-height:1.6;word-break:keep-all;font-weight:500;white-space:pre-line;overflow-wrap:anywhere}
+  .memo-card a{color:var(--accent);font-weight:700;text-decoration:none;word-break:break-all}
   details.ref{background:#FDFAF6;border:1px solid var(--line);border-radius:12px;padding:0;margin-top:8px;overflow:hidden}
   details.ref summary{cursor:pointer;padding:11px 13px;font-size:12.2px;font-weight:800;color:var(--ink2);list-style:none;display:flex;align-items:center;gap:8px}
   details.ref summary::-webkit-details-marker{display:none}
@@ -243,7 +244,7 @@
   .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
   .chip{border:1.5px solid var(--line);background:#fff;color:var(--ink2);font:inherit;font-size:12px;font-weight:700;
-    padding:6px 10px;border-radius:999px;cursor:pointer;line-height:1.4}
+    padding:6px 10px;border-radius:999px;cursor:pointer;line-height:1.4;white-space:nowrap}
   .chip.on{font-weight:800}
   .hint{font-size:11px;color:var(--ink3);font-weight:600;margin-top:6px}
   .err{color:#AE3A15;font-size:12px;font-weight:800;min-height:15px;margin-top:8px;line-height:1.4}
