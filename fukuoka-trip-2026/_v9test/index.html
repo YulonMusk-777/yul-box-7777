@@ -915,9 +915,12 @@ function bookingSubTxt(b){
   if (!fx.length) return sub;
   var cur = fx[0].cur;
   if (!fx.every(function(f){ return f.cur === cur; })) return sub;   /* 통화가 섞였으면 저장된 문구 그대로 */
-  var sum = 0, krwSum = 0, rate = fx[0].rate;
+  var sum = 0, krwSum = 0;
   fx.forEach(function(f){ sum += f.a; krwSum += f.krw; });
-  if (!rate && sum > 0 && krwSum > 0) rate = String(Math.round(krwSum / sum * 100) / 100);
+  /* 환율은 한 건이거나 모든 건의 환율이 같을 때만 함께 보여요. */
+  var rate = '';
+  if (fx.length === 1) rate = fx[0].rate || (sum > 0 && krwSum > 0 ? String(Math.round(krwSum / sum * 100) / 100) : '');
+  else if (fx[0].rate && fx.every(function(f){ return f.rate === fx[0].rate; })) rate = fx[0].rate;
   if (sub.indexOf('×') >= 0) return sub;                            /* 이미 환율까지 적혀 있으면 그대로 */
   if (!sub) return fxRateTxt(sum, cur, rate);
   return sub + (rate ? ' · ×' + rate : '');
