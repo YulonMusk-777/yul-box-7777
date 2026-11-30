@@ -43,6 +43,7 @@
     background:linear-gradient(180deg, rgba(251,246,239,.98) 66%, rgba(251,246,239,.9) 100%);
     backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid rgba(230,216,201,.75)}
   .htop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .htools{display:flex;align-items:center;gap:5px;flex:0 0 auto}
   .eyebrow{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--accent);min-width:0}
   .eyebrow span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .eyebrow .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);flex:0 0 auto}
@@ -297,14 +298,16 @@
   <header>
     <div class="htop">
       <div class="eyebrow"><span class="dot"></span><span id="eyebrow">MY TRIP PLANNER</span></div>
-      <button class="sync-btn" id="syncBtn" data-act="sync" aria-label="클라우드 동기화">☁️ 동기화</button>
+      <div class="htools">
+        <button class="addtrip" data-act="trip-new">＋ 새 여행</button>
+        <button class="sync-btn" id="syncBtn" data-act="sync" aria-label="클라우드 동기화">☁️ 동기화</button>
+      </div>
     </div>
     <div class="htitle">
       <button class="tripsel" id="tripSel" data-act="trip-sheet" aria-label="여행 전환">
         <span class="ttl" id="tripTitle">후쿠오카 여행</span>
         <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
-      <button class="addtrip" data-act="trip-new">＋ 새 여행</button>
     </div>
     <div class="sub">
       <span id="tripMeta">2026.12.30 – 2027.01.03</span>
