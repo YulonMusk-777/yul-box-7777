@@ -185,8 +185,17 @@
     .hero-top-row {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
+      gap: 8px;
       margin-bottom: 8px;
+    }
+    .hero-tag-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 6px;
+      min-width: 0;
+      text-align: left;
     }
     .hero-tag {
       font-size: 11px;
@@ -196,6 +205,16 @@
       padding: 5px 11px;
       border-radius: 999px;
       border: 1px solid rgba(255,255,255,0.9);
+      white-space: nowrap;
+    }
+    /* 최종 실구매 지출 계산 설명 (라벨 옆 작은 글씨) */
+    .hero-tag-hint {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: -0.2px;
+      line-height: 1.35;
+      word-break: keep-all;
     }
     .goal-edit-btn {
       font-size: 11px;
@@ -206,6 +225,8 @@
       padding: 5px 10px;
       border-radius: 999px;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .goal-numbers {
       margin: 4px 0 10px;
@@ -1342,7 +1363,10 @@
   <!-- 메인 캐릭터 + 월 목표금액 히어로 카드 -->
   <div class="hero-card">
     <div class="hero-top-row">
-      <span class="hero-tag" id="heroTag">11월 실구매 지출</span>
+      <div class="hero-tag-group">
+        <span class="hero-tag" id="heroTag">최종 실구매 지출</span>
+        <span class="hero-tag-hint">[(실구매가+3.3퍼 떼인금액)-쿠폰.경유 할인금액]</span>
+      </div>
       <button class="goal-edit-btn" onclick="editMonthlyGoal()">목표 설정 ⚙️</button>
     </div>
 
@@ -2323,7 +2347,7 @@
     document.getElementById('monthLabel').textContent = showAllMonths ? '전체 기간' : `${y}년 ${m}월`;
     document.getElementById('monthAllBtn').classList.toggle('active', showAllMonths);
     document.getElementById('sumTotalLabel').textContent = showAllMonths ? '전체 총 상품 구매가' : `${m}월 총 상품 구매가`;
-    document.getElementById('heroTag').textContent = showAllMonths ? '전체 실구매 지출' : `${m}월 실구매 지출`;
+    document.getElementById('heroTag').textContent = showAllMonths ? '전체 최종 실구매 지출' : `${m}월 최종 실구매 지출`;
   }
 
   function onSearchInput() {
