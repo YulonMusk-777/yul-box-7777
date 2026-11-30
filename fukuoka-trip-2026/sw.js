@@ -3,7 +3,7 @@
  * - 비행기 안(오프라인)에서도 앱이 열리고, localStorage 에 저장된 여행 일정·예약·체크리스트가 그대로 보이도록 함
  * - Supabase(.supabase.co) 요청은 캐시하지 않고 그대로 네트워크로 보냄
  */
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.1.0';
 const CACHE = 'fukuoka-trip-' + VERSION;
 
 const SHELL = [
