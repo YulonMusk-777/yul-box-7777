@@ -460,10 +460,8 @@ function loadDB(){
 function normalize(o){
   o.v = 2;
   o.trips.forEach(function(t){
-    if (!Array.isArray(t.itinerary)) t.itinerary = {};
-    if (!t.itinerary) t.itinerary = {};
-    if (typeof t.itinerary !== 'object' || Array.isArray(t.itinerary)) t.itinerary = {};
-    if (!t.heads || typeof t.heads !== 'object') t.heads = {};
+    if (!t.itinerary || typeof t.itinerary !== 'object' || Array.isArray(t.itinerary)) t.itinerary = {};
+    if (!t.heads || typeof t.heads !== 'object' || Array.isArray(t.heads)) t.heads = {};
     ['bookings','costs','checkGroups','memos'].forEach(function(k){ if (!Array.isArray(t[k])) t[k] = []; });
     Object.keys(t.itinerary).forEach(function(date){
       var arr = t.itinerary[date];
