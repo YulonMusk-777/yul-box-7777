@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#F4F8FF" />
-<meta name="description" content="여러 여행의 일정·예약·비용·체크리스트를 한 곳에서 관리하는 나만의 여행 플래너" />
+<meta name="description" content="여러 여행의 일정·예약·지출·체크리스트를 한 곳에서 관리하는 나만의 여행 플래너" />
 <title>나만의 여행 플래너</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <style>
@@ -403,7 +403,7 @@
     <section class="view" id="view-book"></section>
     <section class="view" id="view-check"></section>
   </main>
-  <div class="footnote">✈️ 여행마다 일정 · 예약 · 비용 · 체크리스트를 따로 관리해요</div>
+  <div class="footnote">✈️ 여행마다 일정 · 예약·지출 · 체크리스트를 따로 관리해요</div>
 </div>
 
 <nav>
@@ -413,7 +413,7 @@
   </button>
   <button data-act="tab" data-tab="book">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a2 2 0 0 0 0-4v-2a2 2 0 0 0 0-4Z"/><path d="M13 5v14" stroke-dasharray="2 3"/></svg>
-    예약·티켓
+    예약·지출
   </button>
   <button data-act="tab" data-tab="check">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l2.2 2.2L16 8.5"/><rect x="3.5" y="4" width="17" height="16.5" rx="3"/><path d="M8 3v3M16 3v3"/></svg>
@@ -451,6 +451,9 @@ var ICONS = {
   bus:   ic('<rect x="5" y="3" width="14" height="14" rx="3.6"/><path d="M5 10.6h14"/><path d="M8.2 6.4h7.6"/><circle cx="8.7" cy="13.9" r="1" fill="currentColor" stroke="none"/><circle cx="15.3" cy="13.9" r="1" fill="currentColor" stroke="none"/><path d="M8 17v3"/><path d="M16 17v3"/>'),
   walk:  ic('<circle cx="13" cy="4.2" r="1.9"/><path d="M12.4 8.2 10 12.4l2.6 2.1 1 5"/><path d="M12.4 8.2 16 10l2.2 1"/><path d="M10 12.4 7 14.2"/>'),
   sight: ic('<path d="M4 8.4h2.6L8 5.9h8l1.4 2.5H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.4a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.4"/>'),
+  fx:    ic('<rect x="2.6" y="6.4" width="18.8" height="11.2" rx="2.2"/><path d="M9.6 9.4 12 11.8l2.4-2.4"/><path d="M12 11.8v4.4"/><path d="M9.9 13.6h4.2"/>'),
+  med:   ic('<path d="M10.4 4.6a4.5 4.5 0 0 1 6.4 6.4l-6 6a4.5 4.5 0 0 1-6.4-6.4Z"/><path d="m8.1 7 6.9 6.9"/>'),
+  shop:  ic('<path d="M5.5 8.3h13l1 11.1a1.7 1.7 0 0 1-1.7 1.8H6.2a1.7 1.7 0 0 1-1.7-1.8Z"/><path d="M9.2 8.3V6.5a2.8 2.8 0 0 1 5.6 0v1.8"/>'),
   bar:   ic('<path d="M6 9h8.2v7.4a3.4 3.4 0 0 1-3.4 3.4H9.4A3.4 3.4 0 0 1 6 16.4V9Z"/><path d="M14.2 11h1a2.5 2.5 0 0 1 0 5h-1"/><path d="M6 9c0-1.7 1.3-3 3-3h2.2c1.7 0 3 1.3 3 3"/>'),
   etc:   ic('<circle cx="6.2" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="17.8" cy="12" r="1.4" fill="currentColor" stroke="none"/>')
 };
@@ -466,9 +469,12 @@ var CATS = {
   bus:   {label:'버스',      color:'#0F766E', bg:'#E0F2F0', icon:ICONS.bus},
   walk:  {label:'도보',      color:'#6E8B3D', bg:'#EFF3DE', icon:ICONS.walk},
   sight: {label:'관광·체험', color:'#6D5BD0', bg:'#F0EDFC', icon:ICONS.sight},
+  fx:    {label:'환전',      color:'#0E9F6E', bg:'#E3F8EE', icon:ICONS.fx},
+  med:   {label:'병원·의약품', color:'#DB2777', bg:'#FDE8F2', icon:ICONS.med},
+  shop:  {label:'쇼핑',      color:'#C026D3', bg:'#FAE8FC', icon:ICONS.shop},
   etc:   {label:'기타',      color:'#64748B', bg:'#EEF2F8', icon:ICONS.etc}
 };
-var CAT_ORDER = ['food','cafe','bar','stay','plane','boat','subway','taxi','bus','walk','sight','etc'];
+var CAT_ORDER = ['food','cafe','bar','stay','plane','boat','subway','taxi','bus','walk','sight','fx','med','shop','etc'];
 var FX_CURS = [
   {code:'JPY', unit:'엔',   name:'엔화'},
   {code:'USD', unit:'달러', name:'미국 달러'},
@@ -491,6 +497,10 @@ function fxUnit(code){ for (var i=0;i<FX_CURS.length;i++) if (FX_CURS[i].code ==
 /* 예전 ‘이동’ 카테고리나 알 수 없는 값을 제목·장소에 맞춰 새 카테고리로 옮깁니다 */
 function inferCat(obj){
   var s = String((obj && (obj.title || obj.label || '')) + ' ' + (obj && (obj.place || obj.vendor || '')));
+  /* 새 카테고리 3종 — ‘백화점’의 ‘배’처럼 다른 규칙에 먼저 걸리지 않게 앞에서 판별 */
+  if (/(환전|외화|환율|엔화|지폐|동전|트래블로그|트래블월렛|currency\s?exchange|exchange|money\s?exchange)/i.test(s)) return 'fx';
+  if (/(병원|의원|클리닉|진료|약국|의약품|약사|처방|마운자로|주사|상비약|pharmacy|clinic|hospital|drug\s?store)/i.test(s)) return 'med';
+  if (/(쇼핑|면세점|돈키호테|ドンキ|백화점|파르코|마츠키요|마쓰키요|아울렛|outlet|쇼핑몰|편의점|기념품|굿즈|免税)/.test(s)) return 'shop';
   if (/버스|bus/i.test(s)) return 'bus';
   if (/택시|taxi/i.test(s)) return 'taxi';
   if (/지하철|전철|니시테츠|메트로|지하철역|地下鉄/i.test(s)) return 'subway';
@@ -881,26 +891,26 @@ function bookingHtml(b){
 }
 
 function renderBook(trip){
-  /* 총 경비 = 예약·티켓 카드 금액 자동 합산 */
+  /* 총 경비 = 예약·지출 카드 금액 자동 합산 */
   var total = trip.bookings.reduce(function(s, b){ return s + num(b.price); }, 0);
   var unpriced = trip.bookings.filter(function(b){ return !num(b.price); }).length;
   var html = '<div class="hero">' +
     '<div class="k">' + esc(trip.title) + ' · 총 경비</div>' +
     '<div class="v">' + (total ? won(total) : '—') + '<small>원</small></div>' +
-    '<div class="fx">예약 ' + trip.bookings.length + '건' + (unpriced ? ' · 금액 미정 ' + unpriced + '건' : '') + '</div>' +
+    '<div class="fx">내역 ' + trip.bookings.length + '건' + (unpriced ? ' · 금액 미정 ' + unpriced + '건' : '') + '</div>' +
     '</div>';
 
-  html += '<h2 class="sec">예약 현황<button class="mini" data-act="book-add">＋ 추가</button></h2>';
+  html += '<h2 class="sec">예약·지출 현황<button class="mini" data-act="book-add">＋ 내역 추가</button></h2>';
   if (!trip.bookings.length){
-    html += '<div class="empty"><b>예약이 없어요</b>항공권·숙소·티켓을 추가해 두면 바로 꺼내 볼 수 있어요.</div>';
+    html += '<div class="empty"><b>내역이 없어요</b>항공권·숙소·티켓·쇼핑·환전·병원 내역을 추가해 두면 바로 꺼내 볼 수 있어요.</div>';
   } else {
     html += trip.bookings.map(bookingHtml).join('');
   }
 
-  html += '<p class="note">· 총 경비는 예약·티켓 카드 금액을 모두 더한 값이에요.<br>' +
+  html += '<p class="note">· 총 경비는 예약·지출 카드 금액을 모두 더한 값이에요.<br>' +
     '· 카드를 눌러 <b>비용 상세 내역</b>에 항목·외화를 적으면 합계가 자동으로 반영돼요.<br>' +
     '· 공개 링크라 예약번호·PIN은 일부 가렸어요. 전체 번호는 원본에서 확인해 주세요.<br>' +
-    '· 금액을 비워 둔 예약은 <b>금액 미정</b>으로 표시돼요.</p>';
+    '· 금액을 비워 둔 내역은 <b>금액 미정</b>으로 표시돼요.</p>';
   return html;
 }
 
@@ -1515,7 +1525,7 @@ function openBookModal(id){
   var parts = bookingParts(b);
   if (!parts.length) parts = [{}];
   var rows = (b && b.rows && b.rows.length) ? b.rows : [{ k:'', v:'' }];
-  setSheet(sheetHead(b ? '예약·티켓 수정' : '예약·티켓 추가') +
+  setSheet(sheetHead(b ? '예약·지출 수정' : '예약·지출 추가') +
     '<form id="bookForm">' +
       '<label class="fl" for="b_title">이름</label>' +
       '<input id="b_title" class="in" placeholder="예: 비행기 (2인)" value="' + esc(b ? b.title : '') + '" maxlength="80">' +
@@ -1648,7 +1658,7 @@ function saveBooking(){
     trip.bookings.push(data);
   }
   persist(); render(); closeSheet();
-  toast(old ? '예약을 수정했어요' : '예약을 추가했어요');
+  toast(old ? '내역을 수정했어요' : '내역을 추가했어요');
 }
 
 function deleteBooking(id){
@@ -1659,7 +1669,7 @@ function deleteBooking(id){
     if (!ok) return;
     trip.bookings = trip.bookings.filter(function(x){ return x.id !== id; });
     persist(); render(); closeSheet();
-    toast('예약을 삭제했어요');
+    toast('내역을 삭제했어요');
   });
 }
 
