@@ -904,13 +904,15 @@ function partRowsOf(b){
 function bookingSubTxt(b){
   var sub = String((b && b.sub) || '').trim();
   var fx = [];
-  if (b && b.fx && fxAmt(b.fx.amount) > 0){
-    fx.push({ a: fxAmt(b.fx.amount), cur: b.fx.cur || 'JPY', rate: String(b.fx.rate == null ? '' : b.fx.rate).trim(), krw: num(b.price) });
-  } else if (b && b.parts && b.parts.length){
+  /* 내역(b.parts)이 있으면 그게 가장 정확해요(b.fx는 첫 줄만 담고 있어요). */
+  if (b && b.parts && b.parts.length){
     b.parts.forEach(function(p){
       var a = fxAmt(p.amount);
       if (a > 0) fx.push({ a: a, cur: p.cur || 'JPY', rate: String(p.rate == null ? '' : p.rate).trim(), krw: num(p.krw) });
     });
+  }
+  if (!fx.length && b && b.fx && fxAmt(b.fx.amount) > 0){
+    fx.push({ a: fxAmt(b.fx.amount), cur: b.fx.cur || 'JPY', rate: String(b.fx.rate == null ? '' : b.fx.rate).trim(), krw: num(b.price) });
   }
   if (!fx.length) return sub;
   var cur = fx[0].cur;
