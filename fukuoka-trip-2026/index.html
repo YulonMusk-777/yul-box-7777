@@ -868,9 +868,62 @@ function renderPlan(trip, dates){
 
 /* 비용 상세 내역 한 줄의 외화 표기 (예: 5,000엔) */
 function subFxTxt(s){
-  var a = parseFloat(s && s.a);
+  var a = parseFloat(String((s && s.a) == null ? '' : s.a).replace(/,/g, ''));
   if (!(a > 0)) return '';
   return won(String(a)) + fxUnit((s && s.cur) || 'JPY');
+}
+function fxAmt(v){ var a = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return a > 0 ? a : 0; }
+/* 외화 금액·환율을 '120,078엔 × 8.33'처럼 한 줄로 */
+function fxRateTxt(amount, cur, rate){
+  var a = fxAmt(amount);
+  if (!(a > 0)) return '';
+  var t = won(String(a)) + fxUnit(cur || 'JPY');
+  var r = String(rate == null ? '' : rate).trim();
+  return r ? t + ' × ' + r : t;
+}
+/* 비용 상세 내역(b.parts)을 카드의 세부 표 행으로 만들어요.
+   구버전에 저장된 카드처럼 b.subs에 외화·환율이 없어도 b.parts에 있으면 그걸로 그려요. */
+function partRowsOf(b){
+  var parts = (b && b.parts) || [];
+  var out = [];
+  parts.forEach(function(p){
+    var n = String(p.n || '').trim();
+    var krw = num(p.krw);
+    var amt = fxAmt(p.amount);
+    if (!n && !krw && !(amt > 0)) return;
+    /* 1줄뿐이고 항목명이 없으면 카드 위 외화 표기(sub)와 겹치므로 표를 만들지 않아요. */
+    if (parts.length === 1 && !n) return;
+    var cur = p.cur || 'JPY';
+    var rate = String(p.rate == null ? '' : p.rate).trim();
+    if (amt > 0 && !rate && krw > 0) rate = String(Math.round(krw / amt * 100) / 100);
+    out.push({ k: n || '내역 ' + (out.length + 1), v: krw ? String(krw) : '', a: amt ? String(amt) : '', cur: cur, rate: rate });
+  });
+  return out;
+}
+/* 카드 우측 상단 금액 밑 외화 표기 — 저장된 b.sub에 환율이 없으면 b.fx·b.parts에서 채워요. */
+function bookingSubTxt(b){
+  var sub = String((b && b.sub) || '').trim();
+  var fx = [];
+  if (b && b.fx && fxAmt(b.fx.amount) > 0){
+    fx.push({ a: fxAmt(b.fx.amount), cur: b.fx.cur || 'JPY', rate: String(b.fx.rate == null ? '' : b.fx.rate).trim(), krw: num(b.price) });
+  } else if (b && b.parts && b.parts.length){
+    b.parts.forEach(function(p){
+      var a = fxAmt(p.amount);
+      if (a > 0) fx.push({ a: a, cur: p.cur || 'JPY', rate: String(p.rate == null ? '' : p.rate).trim(), krw: num(p.krw) });
+    });
+  }
+  if (!fx.length) return sub;
+  var cur = fx[0].cur;
+  if (!fx.every(function(f){ return f.cur === cur; })) return sub;   /* 통화가 섞였으면 저장된 문구 그대로 */
+  var sum = 0, krwSum = 0;
+  fx.forEach(function(f){ sum += f.a; krwSum += f.krw; });
+  /* 환율은 한 건이거나 모든 건의 환율이 같을 때만 함께 보여요. */
+  var rate = '';
+  if (fx.length === 1) rate = fx[0].rate || (sum > 0 && krwSum > 0 ? String(Math.round(krwSum / sum * 100) / 100) : '');
+  else if (fx[0].rate && fx.every(function(f){ return f.rate === fx[0].rate; })) rate = fx[0].rate;
+  if (sub.indexOf('×') >= 0) return sub;                            /* 이미 환율까지 적혀 있으면 그대로 */
+  if (!sub) return fxRateTxt(sum, cur, rate);
+  return sub + (rate ? ' · ×' + rate : '');
 }
 function bookingHtml(b){
   var c = catOf(b.cat);
@@ -879,9 +932,11 @@ function bookingHtml(b){
       (r.copy ? '<button class="copy" data-act="copy" data-copy="' + esc(r.v) + '">복사</button>' : '') + '</dd></div>';
   }).join('');
   var subs = '';
-  if (b.subs && b.subs.length){
+  /* 구버전 카드(b.subs에 외화·환율 없음)도 b.parts가 있으면 그걸로 표를 그려요. */
+  var subSrc = (b.parts && b.parts.length) ? partRowsOf(b) : ((b.subs && b.subs.length) ? b.subs : []);
+  if (subSrc.length){
     var fxSum = {}, fxOrder = [];
-    var subRows = b.subs.map(function(s){
+    var subRows = subSrc.map(function(s){
       var fxTxt = subFxTxt(s);
       if (fxTxt){
         var cur = s.cur || 'JPY';
@@ -914,6 +969,7 @@ function bookingHtml(b){
       (totalTxt ? '<li class="total"><span>합계</span><b>' + esc(totalTxt) + '</b></li>' : '') + '</ul>';
   }
   var price = num(b.price);
+  var subTxt = bookingSubTxt(b);
   var kindCls = b.kind === 'warn' ? ' warn' : (b.kind === 'muted' ? ' muted' : '');
   return '<div class="bk">' +
     '<div class="ctop">' +
@@ -922,7 +978,7 @@ function bookingHtml(b){
         '<h3>' + esc(b.title) + '</h3><div class="vend">' + esc(b.vendor || '') + '</div>' +
       '</div>' +
       '<div class="price">' + (price ? '<b>' + won(price) + '<small>' + esc(b.unit || '원') + '</small></b>' : '<b style="font-size:12px;color:#8B9AB0">금액 미정</b>') +
-        (b.sub ? '<s>' + esc(b.sub) + '</s>' : '') + '</div>' +
+        (subTxt ? '<s>' + esc(subTxt) + '</s>' : '') + '</div>' +
     '</div>' +
     (rows ? '<dl class="kvs">' + rows + '</dl>' : '') +
     subs +
