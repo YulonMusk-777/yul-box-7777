@@ -1,4 +1,15 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>390 preview</title>
 <style>html,body{margin:0;padding:0;background:#EEF4FC}iframe{display:block;width:405px;height:844px;border:0;margin:0}</style>
-</head><body><iframe id="p" src="./index.html" title="mobile preview"></iframe></body></html>
+</head><body><iframe id="p" src="./index.html" title="mobile preview"></iframe>
+<script>
+document.getElementById('p').addEventListener('load', function(){
+  try{
+    var d = this.contentDocument;
+    var s = d.createElement('style');
+    s.textContent = '::-webkit-scrollbar{width:0;height:0}';
+    d.head.appendChild(s);
+  }catch(e){}
+});
+</script>
+</body></html>
