@@ -2251,6 +2251,7 @@ function init(){
   updateSyncBadge();
 }
 
+window.__TEST__ = { db: function(){ return db; }, ui: ui, render: render, persist: persist };
 init();
 })();
 </script>
