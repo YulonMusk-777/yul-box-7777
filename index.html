@@ -8,6 +8,8 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="application-name" content="체험단 기록🩷" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="robots" content="noindex, nofollow" />
@@ -2942,6 +2944,15 @@
   renderMonthBar();
   renderChips();
   renderList();
+</script>
+<script>
+  // PWA: 홈 화면에 설치 + 오프라인 실행을 위한 서비스워커 등록
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
+        .catch(function (e) { console.warn('서비스워커 등록 실패:', e); });
+    });
+  }
 </script>
 </body>
 </html>
