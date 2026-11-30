@@ -1040,15 +1040,16 @@ function openItemModal(id){
       '<input id="i_place" class="in" placeholder="예: 후쿠오카 파르코 B1F" value="' + esc(it ? (it.place || '') : '') + '" maxlength="100">' +
       '<label class="fl" for="i_memo">메모 (선택)</label>' +
       '<textarea id="i_memo" class="in" rows="2" placeholder="예: 예약번호 챙기기">' + esc(it ? (it.memo || '') : '') + '</textarea>' +
-      '<label class="fl" for="i_tag">배지 (선택)</label>' +
-      '<input id="i_tag" class="in" placeholder="예: 예약 예정 · 아직 확정 아님" value="' + esc(it ? (it.tag || '') : '') + '" maxlength="40">' +
-      '<label class="fl" for="i_map">지도 검색어 (선택)</label>' +
-      '<input id="i_map" class="in" placeholder="예: 멘야 카네토라 후쿠오카 파르코" value="' + esc(it && it.map ? it.map : '') + '" maxlength="100">' +
-      '<details class="adv"' + (it && it.link && it.link.url ? ' open' : '') + '><summary>🔗 링크 연결 (선택)</summary><div class="advbody">' +
+      '<details class="adv"' + ((it && (it.tag || it.map || it.overnight || (it.link && it.link.url))) ? ' open' : '') + '><summary>＋ 추가 옵션 (배지 · 지도 · 링크 · 숙박)</summary><div class="advbody">' +
+        '<label class="fl" for="i_tag">배지</label>' +
+        '<input id="i_tag" class="in" placeholder="예: 예약 예정 · 아직 확정 아님" value="' + esc(it ? (it.tag || '') : '') + '" maxlength="40">' +
+        '<label class="fl" for="i_map">지도 검색어</label>' +
+        '<input id="i_map" class="in" placeholder="예: 멘야 카네토라 후쿠오카 파르코" value="' + esc(it && it.map ? it.map : '') + '" maxlength="100">' +
+        '<label class="fl" for="i_link_label">링크</label>' +
         '<input id="i_link_label" class="in" placeholder="링크 이름 (예: 티켓 링크)" value="' + esc(it && it.link ? (it.link.label || '') : '') + '" maxlength="30">' +
         '<input id="i_link_url" class="in" style="margin-top:6px" placeholder="https://" value="' + esc(it && it.link ? (it.link.url || '') : '') + '">' +
+        '<label class="ckline"><input type="checkbox" id="i_overnight"' + (it && it.overnight ? ' checked' : '') + '> 숙박 표시로 간단하게 보이기</label>' +
       '</div></details>' +
-      '<label class="ckline"><input type="checkbox" id="i_overnight"' + (it && it.overnight ? ' checked' : '') + '> 숙박 표시로 간단하게 보이기</label>' +
       '<div class="err" id="i_err"></div>' +
       '<div class="sheet-acts">' +
         (it ? '<button type="button" class="btn big danger" data-act="item-del" data-id="' + it.id + '">삭제</button>' : '') +
