@@ -1,20 +1,36 @@
 {
+  "id": "/yul-box-7777/",
   "name": "체험단 기록🩷",
   "short_name": "체험단 기록🩷",
-  "start_url": "./",
+  "description": "체험단 진행 상황과 수익을 한눈에 기록하는 나만의 트래커",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "/yul-box-7777/",
+  "scope": "/yul-box-7777/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
   "background_color": "#f5efe9",
   "theme_color": "#f5efe9",
+  "categories": ["productivity", "lifestyle", "finance"],
   "icons": [
     {
       "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
