@@ -923,7 +923,9 @@ function bookingSubTxt(b){
   else if (fx[0].rate && fx.every(function(f){ return f.rate === fx[0].rate; })) rate = fx[0].rate;
   if (sub.indexOf('×') >= 0) return sub;                            /* 이미 환율까지 적혀 있으면 그대로 */
   if (!sub) return fxRateTxt(sum, cur, rate);
-  return sub + (rate ? ' · ×' + rate : '');
+  if (/\d/.test(sub)) return sub + (rate ? ' · ×' + rate : '');
+  var fullFx = fxRateTxt(sum, cur, rate);
+  return fullFx ? sub + ' · ' + fullFx : sub;
 }
 function bookingHtml(b){
   var c = catOf(b.cat);
