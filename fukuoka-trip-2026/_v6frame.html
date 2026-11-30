@@ -9,9 +9,12 @@
 </style>
 </head>
 <body>
-<iframe id="f" src="./index.html?v=v6m"></iframe>
 <script>
-  var f = document.getElementById('f');
+  var q = String(location.search || '').replace(/^[?&]/, '') || String(Date.now());
+  var f = document.createElement('iframe');
+  f.id = 'f';
+  f.src = './index.html?v=' + encodeURIComponent(q);
+  document.body.appendChild(f);
   f.addEventListener('load', function(){
     try {
       var w = f.contentWindow;
