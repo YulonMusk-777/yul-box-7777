@@ -1444,7 +1444,7 @@ function costRowHtml(p){
   return '<div class="crow">' +
     '<div class="cbox c1"><input class="cin c-name" placeholder="항목명" aria-label="항목명" maxlength="40" value="' + esc(p.n || '') + '"></div>' +
     '<div class="cbox c2"><input class="cin c-krw" inputmode="numeric" placeholder="원화" aria-label="원화 금액" value="' + esc(num(p.krw) ? won(num(p.krw)) : '') + '"></div>' +
-    '<div class="cbox c3"><input class="cin c-amt" inputmode="decimal" placeholder="외화금액" aria-label="외화 금액" value="' + esc(p.amount || '') + '">' +
+    '<div class="cbox c3"><input class="cin c-amt" inputmode="decimal" placeholder="외화금액" aria-label="외화 금액" value="' + esc(p.amount ? won(String(p.amount).replace(/,/g, '')) : '') + '">' +
       '<select class="csel c-cur" aria-label="통화">' + opts + '</select></div>' +
     '<div class="cbox c4"><input class="cin c-rate" inputmode="decimal" placeholder="환율 (1단위당 원)" title="환율 (1단위당 원)" aria-label="환율 (1단위당 원)" value="' + esc(p.rate || '') + '">' +
       '<button type="button" class="capply" data-act="costrow-apply">반영</button></div>' +
