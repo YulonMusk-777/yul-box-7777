@@ -1256,6 +1256,65 @@
     .notice-item.past {
       opacity: 0.58;
     }
+
+    /* 오픈 일정 모달: 목록이 모달 높이를 넓게 쓰고, 작성 폼은 접었다 펼 수 있게 */
+    .modal.notice-modal {
+      display: flex;
+      flex-direction: column;
+      max-height: 86vh;
+      overflow: hidden;
+      padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    }
+    .modal.notice-modal .modal-head {
+      flex: 0 0 auto;
+      margin-bottom: 10px;
+    }
+    .notice-form-toggle {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px dashed rgba(140, 122, 107, 0.4);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--accent-dark);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .notice-form-toggle:active { background: rgba(255, 255, 255, 0.95); }
+    .notice-form-toggle .nft-chevron {
+      font-size: 10px;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+    .notice-form-toggle[aria-expanded="true"] .nft-chevron { transform: rotate(180deg); }
+    .notice-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    .notice-form-panel { animation: noticeFormIn 0.18s ease; }
+    .notice-form-panel[hidden] { display: none; }
+    @keyframes noticeFormIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: none; }
+    }
+    .modal.notice-modal .notice-list {
+      max-height: none;
+      margin-bottom: 0;
+      padding-bottom: 2px;
+      overflow: visible;
+      overscroll-behavior: contain;
+    }
     .notice-meta-row {
       display: flex;
       align-items: center;
@@ -1296,6 +1355,7 @@
       border-radius: 16px;
       padding: 13px;
     }
+    .notice-form-panel .admin-box { margin-bottom: 12px; padding: 12px 13px 13px; }
     .admin-box textarea {
       width: 100%;
       padding: 10px 12px;
@@ -1595,7 +1655,7 @@
 <button class="fab" onclick="openModal()" aria-label="새 체험단 추가">+</button>
 
 <!-- 클라우드 동기화 모달 -->
-<div class="modal-backdrop" id="syncModalBackdrop" onclick="if(event.target===this) closeSyncModal()">
+<div class="modal-backdrop" id="syncModalBackdrop" onmousedown="backdropPress(event, this)" onclick="backdropTap(event, this, closeSyncModal)">
   <div class="modal">
     <div class="sheet-handle"></div>
     <div class="modal-head">
@@ -1633,20 +1693,20 @@
 </div>
 
 <!-- 공지 / 오픈일정 모달 -->
-<div class="modal-backdrop" id="noticeModalBackdrop" onclick="if(event.target===this) closeNoticeModal()">
-  <div class="modal">
+<div class="modal-backdrop" id="noticeModalBackdrop" onmousedown="backdropPress(event, this)" onclick="backdropTap(event, this, closeNoticeModal)">
+  <div class="modal notice-modal">
     <div class="sheet-handle"></div>
     <div class="modal-head">
       <h2>📢 체험단 오픈 일정 · 공지</h2>
       <button class="close-btn" onclick="closeNoticeModal()">✕</button>
     </div>
-    <div class="notice-list" id="noticeList">
-      <div style="text-align:center; color:var(--sub); font-size:13px; padding:20px;">불러오는 중...</div>
-    </div>
+    <button type="button" class="notice-form-toggle" id="noticeFormToggle" aria-expanded="false" aria-controls="noticeFormPanel" onclick="toggleNoticeForm()">
+      <span>✏️ 새 오픈 일정 올리기</span>
+      <span class="nft-chevron" aria-hidden="true">▼</span>
+    </button>
+    <div class="notice-scroll" id="noticeScroll">
+    <div class="notice-form-panel" id="noticeFormPanel" hidden>
     <div class="admin-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span style="font-size:12.5px; font-weight:800; color:var(--accent-dark);">✏️ 새 오픈 일정 올리기</span>
-      </div>
       <form onsubmit="submitNotice(event)">
         <div class="form-row" style="margin-bottom:9px;">
           <label>플랫폼</label>
@@ -1674,6 +1734,11 @@
         <button type="submit" class="submit-btn" style="width:100%; margin-top:8px;">📢 오픈 일정 올리기</button>
       </form>
     </div>
+    </div>
+    <div class="notice-list" id="noticeList">
+      <div style="text-align:center; color:var(--sub); font-size:13px; padding:20px;">불러오는 중...</div>
+    </div>
+    </div>
   </div>
 </div>
 
@@ -1690,7 +1755,7 @@
 </div>
 
 <!-- 월별 목표 설정 모달 -->
-<div class="modal-backdrop" id="goalModalBackdrop" onclick="if(event.target===this) closeGoalModal()">
+<div class="modal-backdrop" id="goalModalBackdrop" onmousedown="backdropPress(event, this)" onclick="backdropTap(event, this, closeGoalModal)">
   <div class="modal">
     <div class="sheet-handle"></div>
     <div class="modal-head">
@@ -1728,7 +1793,7 @@
   </div>
 </div>
 
-<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+<div class="modal-backdrop" id="modalBackdrop" onmousedown="backdropPress(event, this)" onclick="backdropTap(event, this, closeModal)">
   <div class="modal">
     <div class="sheet-handle"></div>
     <div class="modal-head">
@@ -2346,17 +2411,62 @@
     if (anyOpen) closeAllModals(true);
   });
 
+  // 모달 배경(백드롭) 탭 닫기
+  // 터치 스크롤·드래그가 백드롭에서 끝나며 생기는 합성 클릭으로 모달이 닫히지 않게 한다.
+  let _bdDownEl = null, _bdDownX = 0, _bdDownY = 0;
+  let _tOnBackdrop = false, _tMoved = false, _tAt = 0, _tX = 0, _tY = 0;
+
+  document.addEventListener('touchstart', e => {
+    _tAt = Date.now();
+    _tMoved = false;
+    _tOnBackdrop = !!(e.target && e.target.classList && e.target.classList.contains('modal-backdrop'));
+    if (e.touches.length === 1) { _tX = e.touches[0].clientX; _tY = e.touches[0].clientY; }
+  }, { passive: true });
+
+  document.addEventListener('touchmove', e => {
+    if (e.touches.length !== 1) return;
+    if (Math.abs(e.touches[0].clientX - _tX) > 10 || Math.abs(e.touches[0].clientY - _tY) > 10) _tMoved = true;
+  }, { passive: true });
+
+  function backdropPress(e, el) {
+    _bdDownEl = (e.target === el) ? el : null;
+    _bdDownX = e.clientX;
+    _bdDownY = e.clientY;
+  }
+
+  function backdropTap(e, el, closeFn) {
+    if (e.target !== el) return;                                   // 모달 내부 클릭
+    if (_bdDownEl !== el) return;                                  // 백드롭에서 시작한 누름이 아님
+    if (Math.abs(e.clientX - _bdDownX) > 12 || Math.abs(e.clientY - _bdDownY) > 12) return; // 드래그
+    if (Date.now() - _tAt < 800 && (!_tOnBackdrop || _tMoved)) return; // 터치 후 생긴 클릭
+    _bdDownEl = null;
+    closeFn();
+  }
+
   // 모달 왼쪽->오른쪽 스와이프 & 상단 아래로 스와이프 닫기
   (function initModalSwipe() {
-    let sx = 0, sy = 0, st = 0, activeModal = null;
+    let sx = 0, sy = 0, st = 0, activeModal = null, activeScroller = null;
+
+    // 터치한 지점에서 가장 안쪽에 있는 스크롤 컨테이너 (목록 내부 스크롤 포함)
+    function innerScroller(target, modal) {
+      let el = target;
+      while (el && el !== modal) {
+        const cs = getComputedStyle(el);
+        if (/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1) return el;
+        el = el.parentElement;
+      }
+      return modal;
+    }
+
     document.addEventListener('touchstart', e => {
-      if (e.touches.length !== 1) return;
-      const modal = e.target.closest('.modal');
-      if (!modal) { activeModal = null; return; }
+      if (e.touches.length !== 1) { activeModal = null; activeScroller = null; return; }
+      const modal = e.target.closest && e.target.closest('.modal');
+      if (!modal) { activeModal = null; activeScroller = null; return; }
       activeModal = modal;
+      activeScroller = innerScroller(e.target, modal);
       sx = e.touches[0].clientX;
       sy = e.touches[0].clientY;
-      st = modal.scrollTop;
+      st = activeScroller ? activeScroller.scrollTop : modal.scrollTop;
     }, { passive: true });
 
     document.addEventListener('touchend', e => {
@@ -2364,7 +2474,9 @@
       const dx = e.changedTouches[0].clientX - sx;
       const dy = e.changedTouches[0].clientY - sy;
       const modal = activeModal;
+      const scroller = activeScroller;
       activeModal = null;
+      activeScroller = null;
 
       // 1) 오른쪽으로 스와이프 (아이폰 뒤로가기 제스처)
       if (dx > 85 && Math.abs(dy) < 60 && sx < 80) {
@@ -2372,7 +2484,10 @@
         return;
       }
       // 2) 스크롤 맨 위에서 아래로 당겨 닫기
-      if (dy > 100 && st <= 2 && Math.abs(dx) < 60) {
+      //    목록이 길게 스크롤되는 모달(오픈 일정)은 스크롤 중 오작동이 있어 제외한다.
+      if (modal.classList.contains('notice-modal')) return;
+      const atTop = scroller ? scroller.scrollTop <= 2 : true;
+      if (dy > 100 && st <= 2 && atTop && Math.abs(dx) < 60) {
         closeAllModals();
       }
     }, { passive: true });
@@ -2554,7 +2669,7 @@
   function renderNoticeList() {
     const el = document.getElementById('noticeList');
     if (!noticesCache.length) {
-      el.innerHTML = `<div style="text-align:center; color:var(--sub); font-size:13px; padding:20px;">아직 올라온 공지가 없어요.<br/>아래에서 새 오픈 일정을 올려 보세요!</div>`;
+      el.innerHTML = `<div style="text-align:center; color:var(--sub); font-size:13px; padding:20px;">아직 올라온 공지가 없어요.<br/>위의 ✏️ 새 오픈 일정 올리기를 눌러 보세요!</div>`;
       return;
     }
     const now = Date.now();
@@ -2584,6 +2699,24 @@
     }).join('');
   }
 
+  // 작성 폼 접기/펼치기 (처음에는 접힌 상태)
+  function setNoticeFormOpen(open) {
+    const btn = document.getElementById('noticeFormToggle');
+    const panel = document.getElementById('noticeFormPanel');
+    if (!btn || !panel) return;
+    panel.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) {
+      const sc = document.getElementById('noticeScroll');
+      if (sc) sc.scrollTop = 0;
+    }
+  }
+
+  function toggleNoticeForm() {
+    const panel = document.getElementById('noticeFormPanel');
+    setNoticeFormOpen(!panel || panel.hidden);
+  }
+
   function openNoticeModal() {
     pushModalState('notice');
     if (!document.getElementById('nOpenDate').value) {
@@ -2593,7 +2726,10 @@
       document.getElementById('nOpenTime').value = '14:00';
     }
     renderNoticePlatforms();
+    setNoticeFormOpen(false);
     document.getElementById('noticeModalBackdrop').classList.add('open');
+    const sc = document.getElementById('noticeScroll');
+    if (sc) sc.scrollTop = 0;
     loadNotices();
   }
 
@@ -2629,6 +2765,9 @@
       document.getElementById('nTitle').value = '';
       document.getElementById('nRealPrice').value = '';
       document.getElementById('nBody').value = '';
+      setNoticeFormOpen(false);
+      const sc = document.getElementById('noticeScroll');
+      if (sc) sc.scrollTop = 0;
       showToast('📢 오픈 일정을 올렸어요!');
       await loadNotices();
     } catch {
