@@ -277,6 +277,17 @@
       color: var(--sub);
       margin-left: 4px;
     }
+    /* 목표 금액 출처(월별/전체 합계) 안내 */
+    .goal-sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: -4px 0 8px;
+      letter-spacing: -0.2px;
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+    .goal-sub b { color: var(--sub); font-weight: 800; }
 
     /* 아치형 게이지 + 마스코트 */
     .mascot-stage {
@@ -571,6 +582,21 @@
       background: rgba(155, 138, 196, 0.18);
       color: #5b4b8a;
     }
+    /* 지난달에서 넘어온 미완료 건 표시 (카드 상단 줄) */
+    .carry-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 236, 214, 0.95);
+      color: #8a4b16;
+      border: 1px solid rgba(214, 140, 60, 0.38);
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+    }
+    .item-card.is-carry { border-color: rgba(214, 140, 60, 0.34); }
     /* 카드 상단 줄의 쇼핑몰·리뷰 유형 배지도 플랫폼 배지와 같은 흰 배경·테두리로 통일 */
     .badge-row .mall-badge,
     .badge-row .review-badge {
@@ -951,6 +977,97 @@
       display: none;
     }
     .modal-btn-row #modalDeleteBtn.show { display: block; }
+    .modal-btn-row .submit-btn.goal-cancel-btn {
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--accent-dark);
+      border: 1px solid rgba(140, 122, 107, 0.22);
+    }
+
+    /* 월별 목표 설정 모달 */
+    .goal-modal-desc {
+      font-size: 13px;
+      color: var(--sub);
+      line-height: 1.55;
+      margin: 0 0 14px;
+      word-break: keep-all;
+    }
+    .goal-quick-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: -2px 0 16px;
+    }
+    .goal-quick {
+      flex: 1 1 0;
+      min-width: 60px;
+      padding: 9px 4px;
+      border-radius: 12px;
+      border: 1px solid rgba(140, 122, 107, 0.18);
+      background: rgba(255, 255, 255, 0.8);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--sub);
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .goal-quick.active {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+      color: #fff;
+    }
+    .goal-all-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
+    .goal-all-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(140, 122, 107, 0.14);
+      border-radius: 15px;
+      padding: 10px 12px;
+    }
+    .goal-all-month {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      flex-shrink: 0;
+      min-width: 74px;
+    }
+    .goal-all-row input {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 42px;
+      padding: 0 12px;
+      font-size: 14px;
+      font-family: inherit;
+      border-radius: 12px;
+      border: 1px solid rgba(140, 122, 107, 0.18);
+      background: #fff;
+      color: var(--text);
+      text-align: right;
+      outline: none;
+    }
+    .goal-all-unit { font-size: 12.5px; font-weight: 700; color: var(--sub); flex-shrink: 0; }
+    .goal-all-total {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--sage-bg);
+      border-radius: 15px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sub);
+    }
+    .goal-all-total b { font-size: 17px; font-weight: 800; color: var(--accent-dark); }
+    .goal-all-empty {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--muted);
+      text-align: center;
+      padding: 18px 8px;
+      word-break: keep-all;
+    }
 
     /* 입장 잠금 화면 */
     .lock-overlay {
@@ -1420,6 +1537,7 @@
       <span class="goal-spent" id="heroSpent">0원</span>
       <span class="goal-target" id="heroGoal">/ 150,000원</span>
     </div>
+    <div class="goal-sub" id="heroGoalSub"></div>
 
     <div class="mascot-stage">
       <div class="mascot-halo"></div>
@@ -1569,6 +1687,45 @@
   </div>
 </div>
 
+<!-- 월별 목표 설정 모달 -->
+<div class="modal-backdrop" id="goalModalBackdrop" onclick="if(event.target===this) closeGoalModal()">
+  <div class="modal">
+    <div class="sheet-handle"></div>
+    <div class="modal-head">
+      <h2 id="goalModalTitle">목표 설정 ⚙️</h2>
+      <button type="button" class="close-btn" onclick="closeGoalModal()">✕</button>
+    </div>
+
+    <div id="goalMonthView">
+      <p class="goal-modal-desc" id="goalMonthDesc">이번 달에 쓸 목표 실구매 금액을 입력하세요.</p>
+      <div class="form-row">
+        <label><span>목표 금액 (원)</span><span class="hint-tag" id="goalMonthHint"></span></label>
+        <input type="text" inputmode="numeric" id="goalAmountInput" placeholder="150,000" oninput="formatMoneyInput(this); syncGoalQuickActive()" />
+      </div>
+      <div class="goal-quick-row" id="goalQuickRow">
+        <button type="button" class="goal-quick" data-amt="100000" onclick="setGoalQuick(100000)">10만</button>
+        <button type="button" class="goal-quick" data-amt="150000" onclick="setGoalQuick(150000)">15만</button>
+        <button type="button" class="goal-quick" data-amt="200000" onclick="setGoalQuick(200000)">20만</button>
+        <button type="button" class="goal-quick" data-amt="300000" onclick="setGoalQuick(300000)">30만</button>
+      </div>
+      <div class="modal-btn-row">
+        <button type="button" class="submit-btn goal-cancel-btn" onclick="closeGoalModal()">취소</button>
+        <button type="button" class="submit-btn" onclick="saveGoalFromModal()">저장하기</button>
+      </div>
+    </div>
+
+    <div id="goalAllView" style="display: none;">
+      <p class="goal-modal-desc">전체 기간 목표는 기록이 있는 월별 목표의 합계예요. 각 달 화면에서 월별 목표를 설정할 수 있습니다.</p>
+      <div class="goal-all-list" id="goalAllList"></div>
+      <div class="goal-all-total"><span>전체 기간 목표 합계</span><b id="goalAllTotal">0원</b></div>
+      <div class="modal-btn-row">
+        <button type="button" class="submit-btn goal-cancel-btn" onclick="closeGoalModal()">취소</button>
+        <button type="button" class="submit-btn" onclick="saveAllGoalsFromModal()">저장하기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
   <div class="modal">
     <div class="sheet-handle"></div>
@@ -1698,7 +1855,11 @@
   DEFAULT_MALLS.forEach(dm => { if (!malls.includes(dm)) malls.push(dm); });
   malls = [...new Set(malls)];
   let items = JSON.parse(localStorage.getItem('nayul_exp_tracker_v1') || '[]');
+  const DEFAULT_GOAL = 150000;
   let monthlyGoal = Number(localStorage.getItem('nayul_exp_goal_v1') || '150000');
+  // 월별 목표액 맵 (예: { '2026-11': 200000, '2026-12': 150000 })
+  let monthlyGoals = JSON.parse(localStorage.getItem('nayul_exp_monthly_goals_v1') || 'null');
+  if (!monthlyGoals || typeof monthlyGoals !== 'object' || Array.isArray(monthlyGoals)) monthlyGoals = {};
 
   // 기존 'withdrawing' 상태 데이터 호환 처리
   items.forEach(it => {
@@ -1723,6 +1884,7 @@
     localStorage.setItem('nayul_exp_platforms_v1', JSON.stringify(platforms));
     localStorage.setItem('nayul_exp_malls_v1', JSON.stringify(malls));
     localStorage.setItem('nayul_exp_goal_v1', String(monthlyGoal));
+    localStorage.setItem('nayul_exp_monthly_goals_v1', JSON.stringify(monthlyGoals));
     if (!skipCloud) scheduleCloudSave();
   }
 
@@ -1807,17 +1969,160 @@
     copyText(val);
   }
 
+  // ===== 월별 목표액 =====
+  function monthOfItem(it) {
+    const ym = (it && it.date ? String(it.date) : '').slice(0, 7);
+    return /^\d{4}-\d{2}$/.test(ym) ? ym : '';
+  }
+
+  // 해당 달 목표: monthlyGoals[ym] ?? 기존 단일 goal ?? 150,000
+  function goalForMonth(ym) {
+    const v = Number(monthlyGoals[ym]);
+    if (ym && monthlyGoals[ym] !== undefined && monthlyGoals[ym] !== null && v > 0) return v;
+    const base = Number(monthlyGoal);
+    return base > 0 ? base : DEFAULT_GOAL;
+  }
+
+  function goalMonthLabel(ym) {
+    const [y, m] = String(ym).split('-').map(Number);
+    return `${y}년 ${m}월`;
+  }
+
+  // 기록이 있는 모든 월 (YYYY-MM, 오래된 순)
+  function monthsWithRecords() {
+    const set = new Set();
+    items.forEach(it => { const ym = monthOfItem(it); if (ym) set.add(ym); });
+    return Array.from(set).sort();
+  }
+
+  // 지금 화면에서 보여 줄 목표액 (전체 기간이면 기록이 있는 월별 목표의 합계)
+  function currentGoalAmount() {
+    if (!showAllMonths) return goalForMonth(filterMonth);
+    const ms = monthsWithRecords();
+    if (!ms.length) {
+      const base = Number(monthlyGoal);
+      return base > 0 ? base : DEFAULT_GOAL;
+    }
+    return ms.reduce((sum, ym) => sum + goalForMonth(ym), 0);
+  }
+
+  let goalDraftMonth = '';
+
   function editMonthlyGoal() {
-    const input = prompt('한 달에 쓸 목표 실구매 금액(원)을 입력하세요', String(monthlyGoal));
-    if (input === null) return;
-    const num = Number(input.replace(/[^0-9]/g, ''));
-    if (!num || num <= 0) {
+    openGoalModal();
+  }
+
+  function openGoalModal() {
+    if (showAllMonths) {
+      renderGoalAllRows();
+      document.getElementById('goalModalTitle').textContent = '전체 기간 목표 ⚙️';
+      document.getElementById('goalMonthView').style.display = 'none';
+      document.getElementById('goalAllView').style.display = 'block';
+    } else {
+      goalDraftMonth = filterMonth;
+      const label = goalMonthLabel(goalDraftMonth);
+      const hasOwnGoal = monthlyGoals[goalDraftMonth] !== undefined && Number(monthlyGoals[goalDraftMonth]) > 0;
+      document.getElementById('goalModalTitle').textContent = `${label} 목표 설정 ⚙️`;
+      document.getElementById('goalMonthDesc').textContent = `${label}에 쓸 목표 실구매 금액을 입력하세요. 이 달 기록에만 적용돼요.`;
+      document.getElementById('goalMonthHint').textContent = hasOwnGoal ? `${label} 전용 목표` : '기본 목표 금액에서 시작';
+      document.getElementById('goalAmountInput').value = Number(goalForMonth(goalDraftMonth)).toLocaleString('ko-KR');
+      syncGoalQuickActive();
+      document.getElementById('goalAllView').style.display = 'none';
+      document.getElementById('goalMonthView').style.display = 'block';
+    }
+    pushModalState('goal');
+    document.getElementById('goalModalBackdrop').classList.add('open');
+  }
+
+  function closeGoalModal() {
+    closeAllModals();
+  }
+
+  function setGoalQuick(amt) {
+    document.getElementById('goalAmountInput').value = Number(amt).toLocaleString('ko-KR');
+    syncGoalQuickActive();
+  }
+
+  function syncGoalQuickActive() {
+    const cur = parseMoney(document.getElementById('goalAmountInput').value);
+    document.querySelectorAll('#goalQuickRow .goal-quick').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.amt) === cur);
+    });
+  }
+
+  function saveGoalFromModal() {
+    const ym = goalDraftMonth || filterMonth;
+    const val = parseMoney(document.getElementById('goalAmountInput').value);
+    if (!val || val <= 0) {
       appAlert('올바른 금액을 입력해 주세요.');
       return;
     }
-    monthlyGoal = num;
+    monthlyGoals[ym] = val;
     persist();
+    closeGoalModal();
+    renderMonthBar();
     renderList();
+    showToast(`⚙️ ${goalMonthLabel(ym)} 목표를 ${won(val)}(으)로 저장했어요`);
+  }
+
+  function renderGoalAllRows() {
+    const list = document.getElementById('goalAllList');
+    const ms = monthsWithRecords();
+    if (!ms.length) {
+      list.innerHTML = `<div class="goal-all-empty">아직 기록이 있는 달이 없어요.<br/>기록을 추가하면 그 달의 목표를 여기서 설정할 수 있어요.</div>`;
+    } else {
+      list.innerHTML = ms.map(ym => `
+        <div class="goal-all-row">
+          <span class="goal-all-month">${escapeHtml(goalMonthLabel(ym))}</span>
+          <input type="text" inputmode="numeric" id="goalAllInput-${ym}" value="${Number(goalForMonth(ym)).toLocaleString('ko-KR')}" oninput="formatMoneyInput(this); updateGoalAllTotal()" />
+          <span class="goal-all-unit">원</span>
+        </div>
+      `).join('');
+    }
+    updateGoalAllTotal();
+  }
+
+  function updateGoalAllTotal() {
+    const ms = monthsWithRecords();
+    const totalEl = document.getElementById('goalAllTotal');
+    if (!totalEl) return;
+    if (!ms.length) {
+      const base = Number(monthlyGoal);
+      totalEl.textContent = won(base > 0 ? base : DEFAULT_GOAL);
+      return;
+    }
+    let total = 0;
+    ms.forEach(ym => {
+      const el = document.getElementById('goalAllInput-' + ym);
+      if (el) total += parseMoney(el.value);
+    });
+    totalEl.textContent = won(total);
+  }
+
+  function saveAllGoalsFromModal() {
+    const ms = monthsWithRecords();
+    if (!ms.length) {
+      appAlert('아직 기록이 있는 달이 없어요. 기록을 먼저 추가해 주세요.');
+      return;
+    }
+    const next = {};
+    let bad = false;
+    ms.forEach(ym => {
+      const el = document.getElementById('goalAllInput-' + ym);
+      const v = el ? parseMoney(el.value) : 0;
+      if (!v || v <= 0) { bad = true; return; }
+      next[ym] = v;
+    });
+    if (bad) {
+      appAlert('각 달의 목표 금액을 0보다 크게 입력해 주세요.');
+      return;
+    }
+    Object.keys(next).forEach(ym => { monthlyGoals[ym] = next[ym]; });
+    persist();
+    closeGoalModal();
+    renderMonthBar();
+    renderList();
+    showToast('⚙️ 월별 목표를 저장했어요');
   }
 
   function shiftMonth(delta) {
@@ -1864,7 +2169,7 @@
   }
 
   function currentVaultPayload() {
-    return { items, platforms, malls, monthlyGoal };
+    return { items, platforms, malls, monthlyGoal, monthlyGoals };
   }
 
   function applyVaultPayload(data) {
@@ -1876,6 +2181,16 @@
     if (Array.isArray(data.platforms)) platforms = data.platforms;
     if (Array.isArray(data.malls)) malls = data.malls;
     if (data.monthlyGoal) monthlyGoal = Number(data.monthlyGoal);
+    if (data.monthlyGoals && typeof data.monthlyGoals === 'object' && !Array.isArray(data.monthlyGoals)) {
+      const clean = {};
+      Object.keys(data.monthlyGoals).forEach(k => {
+        if (/^\d{4}-\d{2}$/.test(k)) {
+          const v = Number(data.monthlyGoals[k]);
+          if (v > 0) clean[k] = v;
+        }
+      });
+      monthlyGoals = clean;
+    }
     persist(true);
     renderMonthBar();
     renderChips();
@@ -2002,7 +2317,7 @@
         return;
       }
     }
-    ['modalBackdrop', 'noticeModalBackdrop', 'syncModalBackdrop'].forEach(id => {
+    ['modalBackdrop', 'noticeModalBackdrop', 'syncModalBackdrop', 'goalModalBackdrop'].forEach(id => {
       const el = document.getElementById(id);
       if (el && el.classList.contains('open')) el.classList.remove('open');
     });
@@ -2022,7 +2337,7 @@
   }
 
   window.addEventListener('popstate', () => {
-    const anyOpen = ['modalBackdrop', 'noticeModalBackdrop', 'syncModalBackdrop'].some(id => {
+    const anyOpen = ['modalBackdrop', 'noticeModalBackdrop', 'syncModalBackdrop', 'goalModalBackdrop'].some(id => {
       const el = document.getElementById(id);
       return el && el.classList.contains('open');
     });
@@ -2582,9 +2897,11 @@
     const speechEl = document.getElementById('mascotSpeech');
 
     spentEl.textContent = won(sumPaid);
-    goalEl.textContent = `/ ${won(monthlyGoal)}`;
+    const goalAmount = currentGoalAmount();
+    goalEl.textContent = `/ ${won(goalAmount)}`;
+    renderGoalSub();
 
-    const ratio = monthlyGoal > 0 ? (sumPaid / monthlyGoal) * 100 : 0;
+    const ratio = goalAmount > 0 ? (sumPaid / goalAmount) * 100 : 0;
     barEl.style.width = `${Math.min(100, Math.max(0, ratio))}%`;
 
     const imgEl = document.getElementById('mascotImg');
@@ -2622,6 +2939,28 @@
     }
   }
 
+  function renderGoalSub() {
+    const subEl = document.getElementById('heroGoalSub');
+    if (!subEl) return;
+    if (showAllMonths) {
+      const ms = monthsWithRecords();
+      if (!ms.length) {
+        subEl.textContent = '기록이 있는 달이 없어 기본 목표로 보여 주고 있어요';
+        return;
+      }
+      const labels = ms.map(ym => `${Number(ym.slice(5, 7))}월`);
+      const shown = labels.length > 4
+        ? labels.slice(0, 4).join('·') + ` 외 ${labels.length - 4}개월`
+        : labels.join('·');
+      subEl.innerHTML = `기록이 있는 <b>${ms.length}개월</b>(${shown}) 목표 합계`;
+      return;
+    }
+    const hasOwnGoal = monthlyGoals[filterMonth] !== undefined && Number(monthlyGoals[filterMonth]) > 0;
+    subEl.innerHTML = hasOwnGoal
+      ? `<b>${goalMonthLabel(filterMonth)}</b> 전용 목표`
+      : `<b>${goalMonthLabel(filterMonth)}</b> 목표 · 기본값 그대로`;
+  }
+
   function renderList() {
     // 월 + 플랫폼 기준 요약 집계
     const baseItems = items.filter(it => {
@@ -2650,12 +2989,30 @@
     document.getElementById('sumDiscount').textContent = won(sumDiscount);
     document.getElementById('sumTax').textContent = won(sumTax);
 
-    // 상태 탭별 갯수 업데이트
-    const tabCounts = { pending: 0, reviewed: 0, done: 0 };
-    baseItems.forEach(it => {
-      if (tabCounts[it.status] !== undefined) tabCounts[it.status]++;
-    });
+    // 상태 탭: '적립 완료'는 선택한 달(또는 전체) 기준, '진행 중'·'리뷰 완료'는 이전 달 미완료 건도 함께 보여 준다
+    const isPastMonthItem = (it) => {
+      const ym = monthOfItem(it);
+      return !!ym && ym < filterMonth;
+    };
+    const statusPool = (status) => {
+      if (status === 'done') return baseItems.filter(it => it.status === 'done');
+      const pool = baseItems.filter(it => it.status === status);
+      if (showAllMonths) return pool;
+      const carried = items.filter(it => {
+        if (it.status !== status) return false;
+        if (filterPlat !== '전체' && it.platform !== filterPlat) return false;
+        return isPastMonthItem(it);
+      });
+      return pool.concat(carried);
+    };
+    const matchSearch = (it) => !searchQuery || (it.title || '').toLowerCase().includes(searchQuery);
+
+    // 상태 탭별 갯수 업데이트 (지금 그 탭에서 실제로 보이는 개수와 일치)
     const tabLabels = { pending: '진행 중', reviewed: '리뷰 완료', done: '적립 완료' };
+    const tabCounts = {};
+    Object.keys(tabLabels).forEach(st => {
+      tabCounts[st] = statusPool(st).filter(matchSearch).length;
+    });
     document.querySelectorAll('#statusTabs .status-tab').forEach(tab => {
       const st = tab.dataset.st;
       if (tabLabels[st]) {
@@ -2670,11 +3027,23 @@
       return (!it.returnNone && it.returnDate) || it.refundDate || '';
     };
 
-    const filtered = baseItems.filter(it => {
-      if (!searchQuery && it.status !== filterStatus) return false;
-      if (searchQuery && !(it.title || '').toLowerCase().includes(searchQuery)) return false;
-      return true;
-    }).sort((a, b) => {
+    // 검색어가 있으면 선택된 월 범위 안의 모든 상태에서 찾고, 없으면 현재 탭의 항목만
+    let listItems;
+    if (searchQuery) {
+      const seen = new Set();
+      listItems = [];
+      ['pending', 'reviewed', 'done'].forEach(st => {
+        statusPool(st).filter(matchSearch).forEach(it => {
+          if (seen.has(it.id)) return;
+          seen.add(it.id);
+          listItems.push(it);
+        });
+      });
+    } else {
+      listItems = statusPool(filterStatus);
+    }
+
+    const filtered = listItems.sort((a, b) => {
       if (filterStatus === 'done' && !searchQuery) {
         // 적립 완료: 진행일 순
         return (b.date || '').localeCompare(a.date || '');
@@ -2740,10 +3109,18 @@
 
       const taxAmt = calcTax33(it.price, it.real, it.tax);
 
+      // 선택한 달이 아닌 지난 달에서 넘어온 미완료 건
+      const itYm = monthOfItem(it);
+      const carriedMonth = (!showAllMonths && itYm && itYm !== filterMonth) ? itYm : '';
+      const carriedHtml = carriedMonth
+        ? `<span class="carry-badge">${Number(carriedMonth.slice(5, 7))}월 이월</span>`
+        : '';
+
       return `
-        <div class="item-card ${urgentCls} ${it.status === 'done' ? 'is-done' : ''}">
+        <div class="item-card ${urgentCls} ${it.status === 'done' ? 'is-done' : ''} ${carriedMonth ? 'is-carry' : ''}">
           <div class="item-top">
             <div class="badge-row">
+              ${carriedHtml}
               <span class="plat-badge">${getBrandLogo(it.platform)}${escapeHtml(it.platform)}</span>
               ${mallBadge}
               ${revBadge}
@@ -2938,7 +3315,7 @@
   }
 
   function exportData() {
-    const backup = { items, platforms, malls, monthlyGoal };
+    const backup = { items, platforms, malls, monthlyGoal, monthlyGoals };
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -2960,6 +3337,16 @@
           if (Array.isArray(parsed.platforms)) platforms = parsed.platforms;
           if (Array.isArray(parsed.malls)) malls = parsed.malls;
           if (parsed.monthlyGoal) monthlyGoal = Number(parsed.monthlyGoal);
+          if (parsed.monthlyGoals && typeof parsed.monthlyGoals === 'object' && !Array.isArray(parsed.monthlyGoals)) {
+            const clean = {};
+            Object.keys(parsed.monthlyGoals).forEach(k => {
+              if (/^\d{4}-\d{2}$/.test(k)) {
+                const v = Number(parsed.monthlyGoals[k]);
+                if (v > 0) clean[k] = v;
+              }
+            });
+            monthlyGoals = clean;
+          }
         } else {
           throw new Error('invalid');
         }
