@@ -3,18 +3,30 @@
  * - 비행기 안(오프라인)에서도 앱이 열리고, localStorage 에 저장된 여행 일정·예약·체크리스트가 그대로 보이도록 함
  * - Supabase(.supabase.co) 요청은 캐시하지 않고 그대로 네트워크로 보냄
  */
-const VERSION = 'v1.1.0';
+const VERSION = 'v1.2.0';
 const CACHE = 'fukuoka-trip-' + VERSION;
+
+// 아이콘·매니페스트는 ?v= 쿼리로 옛 캐시를 강제로 무효화한다.
+// (index.html 의 <link> 와 manifest.webmanifest 의 icons src 와 같은 값이어야 함)
+const ASSET_V = '?v=2';
+const SCOPE_PATH = new URL(self.registration.scope).pathname;
 
 const SHELL = [
   './',
   './index.html',
-  './manifest.webmanifest',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-512-maskable.png',
-  './apple-touch-icon.png'
+  './manifest.webmanifest' + ASSET_V,
+  './icon-192.png' + ASSET_V,
+  './icon-512.png' + ASSET_V,
+  './icon-512-maskable.png' + ASSET_V,
+  './apple-touch-icon.png' + ASSET_V
 ];
+
+// 아이콘·매니페스트 요청인지 (쿼리 제외 경로로 판단)
+function isIconOrManifest(url) {
+  const p = url.pathname;
+  if (p.indexOf(SCOPE_PATH) !== 0) return false;
+  return /(?:^|\/)(?:apple-touch-icon|icon-[^\/]*)\.png$/.test(p) || /(?:^|\/)manifest\.webmanifest$/.test(p);
+}
 
 const FONT_CSS = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css';
 
@@ -101,7 +113,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 같은 출처(앱 아이콘·매니페스트 등)와 웹폰트 CDN 은 캐시 우선 + 백그라운드 갱신
+  // 아이콘·매니페스트는 네트워크 우선 → 캐시에 옛 아이콘이 남아 있어도 새로 받는다
+  if (isIconOrManifest(url)) {
+    event.respondWith(networkFirst(request, request.url));
+    return;
+  }
+
+  // 그 밖의 같은 출처 리소스와 웹폰트 CDN 은 캐시 우선 + 백그라운드 갱신
   event.respondWith(staleWhileRevalidate(request));
 });
 

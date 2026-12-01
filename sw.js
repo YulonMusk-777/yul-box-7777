@@ -1,23 +1,34 @@
 /* 체험단 기록🩷 서비스워커
  * - 루트 앱(https://yulonmusk-777.github.io/yul-box-7777/) 전용
  * - 여행 앱(/yul-box-7777/fukuoka-trip-2026/)과 Supabase 등 외부 요청은 절대 가로채지 않는다.
- * - HTML 은 네트워크 우선(Network-First), 아이콘·매니페스트는 캐시 우선(SWR).
+ * - HTML 은 네트워크 우선(Network-First), 아이콘·매니페스트도 네트워크 우선(실패 시 캐시).
  */
-const VERSION = 'v1.5.2';
+const VERSION = 'v1.6.0';
 const CACHE = 'yulbox-tracker-' + VERSION;
 const SCOPE = self.registration.scope;                 // .../yul-box-7777/
 const SCOPE_PATH = new URL(SCOPE).pathname;            // /yul-box-7777/
 const OTHER_APP = 'fukuoka-trip-2026/';                // 같은 도메인의 여행 앱 (이 앱 스코프 안의 하위 경로)
 
+// 아이콘·매니페스트는 ?v= 쿼리로 버전을 붙여 옛 캐시를 강제로 무효화한다.
+// (index.html 의 <link> 와 manifest.webmanifest 의 icons src 와 같은 값이어야 함)
+const ASSET_V = '?v=2';
+
 const SHELL = [
   './',
   './index.html',
-  './manifest.webmanifest',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-512-maskable.png',
-  './apple-touch-icon.png'
+  './manifest.webmanifest' + ASSET_V,
+  './icon-192.png' + ASSET_V,
+  './icon-512.png' + ASSET_V,
+  './icon-512-maskable.png' + ASSET_V,
+  './apple-touch-icon.png' + ASSET_V
 ];
+
+// 아이콘·매니페스트 요청인지 (쿼리 제외 경로로 판단)
+function isIconOrManifest(url) {
+  const p = url.pathname;
+  if (p.indexOf(SCOPE_PATH) !== 0) return false;
+  return /(?:^|\/)(?:apple-touch-icon|icon-[^\/]*)\.png$/.test(p) || /(?:^|\/)manifest\.webmanifest$/.test(p);
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -100,7 +111,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 5) 그 밖의 같은 출처 리소스는 캐시 우선 + 백그라운드 갱신
+  // 5) 아이콘·매니페스트는 네트워크 우선 → 캐시에 옛 아이콘이 남아 있어도 새로 받는다
+  if (isIconOrManifest(url)) {
+    event.respondWith(networkFirst(request, request.url));
+    return;
+  }
+
+  // 6) 그 밖의 같은 출처 리소스는 캐시 우선 + 백그라운드 갱신
   event.respondWith(staleWhileRevalidate(request));
 });
 
