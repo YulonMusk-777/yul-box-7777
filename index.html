@@ -9,11 +9,11 @@
   <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="application-name" content="체험단 기록🩷" />
+  <meta name="application-name" content="내돈내산금지X" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>체험단 기록🩷</title>
+  <title>내돈내산금지X</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
     :root {
@@ -99,6 +99,37 @@
       color: var(--text);
     }
     .header-actions { display: flex; gap: 8px; }
+    /* 앱 설치(APK) 다운로드 줄 */
+    .apk-row {
+      max-width: 540px;
+      margin: 7px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .apk-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--glass-strong);
+      border: 1px solid rgba(140, 122, 107, 0.26);
+      color: var(--accent-dark);
+      font-size: 11.5px;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: var(--shadow-sm);
+    }
+    .apk-btn:active { transform: scale(0.97); }
+    .apk-note {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: -0.1px;
+    }
     .glass-pill-btn {
       background: var(--glass);
       border: 1px solid var(--glass-border);
@@ -1345,11 +1376,15 @@
   <div class="header-top">
     <div class="title-wrap">
       <span class="title-sub">Mindful Tracker</span>
-      <h1>체험단 기록</h1>
+      <h1>내돈내산금지X</h1>
     </div>
     <div class="header-actions">
       <button class="sync-btn" id="syncBtn" onclick="openSyncModal()">☁️ 동기화</button>
     </div>
+  </div>
+  <div class="apk-row">
+    <a class="apk-btn" href="./naedonnaesanX.apk" download="내돈내산금지X.apk" id="apkInstallBtn">📱 앱 설치(APK)</a>
+    <span class="apk-note">안드로이드 전용 · 출처 허용 후 설치</span>
   </div>
 </header>
 
