@@ -2062,7 +2062,7 @@
     closeGoalModal();
     renderMonthBar();
     renderList();
-    showToast(`⚙️ ${goalMonthLabel(ym)} 목표를 ${won(val)}(으)로 저장했어요`);
+    showToast(`⚙️ ${goalMonthLabel(ym)} 목표를 ${won(val)}으로 저장했어요`);
   }
 
   function renderGoalAllRows() {
@@ -2958,7 +2958,7 @@
     const hasOwnGoal = monthlyGoals[filterMonth] !== undefined && Number(monthlyGoals[filterMonth]) > 0;
     subEl.innerHTML = hasOwnGoal
       ? `<b>${goalMonthLabel(filterMonth)}</b> 전용 목표`
-      : `<b>${goalMonthLabel(filterMonth)}</b> 목표 · 기본값 그대로`;
+      : `<b>${goalMonthLabel(filterMonth)}</b> 목표 · 기본 목표 적용`;
   }
 
   function renderList() {
