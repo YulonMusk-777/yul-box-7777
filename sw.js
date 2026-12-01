@@ -3,7 +3,7 @@
  * - 여행 앱(/yul-box-7777/fukuoka-trip-2026/)과 Supabase 등 외부 요청은 절대 가로채지 않는다.
  * - HTML 은 네트워크 우선(Network-First), 아이콘·매니페스트는 캐시 우선(SWR).
  */
-const VERSION = 'v1.5.0';
+const VERSION = 'v1.5.1';
 const CACHE = 'yulbox-tracker-' + VERSION;
 const SCOPE = self.registration.scope;                 // .../yul-box-7777/
 const SCOPE_PATH = new URL(SCOPE).pathname;            // /yul-box-7777/
@@ -37,10 +37,24 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
+/* GitHub Pages 가 HTML 에 붙이는 Cache-Control: max-age=600(10분) 때문에
+ * fetch(request) 만으로는 옛 index.html 이 그대로 올 수 있다.
+ * cache: 'no-cache' 로 만들면 브라우저 HTTP 캐시를 조건부 재검증으로 통과해
+ * 항상 서버에 최신 여부를 묻는다. (오프라인 fallback 은 아래 cache.match 그대로)
+ * navigate 모드 요청은 Request 생성자로 그대로 다시 만들 수 없는 브라우저가 있어
+ * 실패하면 URL 로 새로 만들어 요청한다. */
+function noCacheRequest(request) {
+  try {
+    return new Request(request, { cache: 'no-cache' });
+  } catch (err) {
+    return new Request(request.url, { cache: 'no-cache' });
+  }
+}
+
 async function networkFirst(request, fallbackUrl) {
   const cache = await caches.open(CACHE);
   try {
-    const fresh = await fetch(request);
+    const fresh = await fetch(noCacheRequest(request));
     if (fresh && fresh.ok) cache.put(request, fresh.clone()).catch(() => {});
     return fresh;
   } catch (err) {
