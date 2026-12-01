@@ -130,6 +130,8 @@
       color: var(--muted);
       letter-spacing: -0.1px;
     }
+    /* 이미 앱으로 설치해 실행 중일 때는 설치 안내 줄 전체를 숨긴다 */
+    .apk-row.apk-hidden { display: none !important; }
     .glass-pill-btn {
       background: var(--glass);
       border: 1px solid var(--glass-border);
@@ -2696,6 +2698,62 @@
   }
 
   checkAlreadyUnlocked();
+
+  /* ── 앱 설치 버튼: 이미 앱으로 열었으면 숨김, 아이폰 웹에서는 '홈 화면에 추가' 안내 ── */
+  const APK_IOS_GUIDE = "Safari 하단 공유 버튼(□↑) → '홈 화면에 추가'를 눌러 앱처럼 쓰실 수 있어요";
+
+  function isStandaloneMode() {
+    try {
+      if (window.navigator.standalone === true) return true;              // 아이폰 '홈 화면에 추가'
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true; // PWA 설치본
+    } catch (err) { /* matchMedia 없는 구형 브라우저는 그냥 통과 */ }
+    return false;
+  }
+
+  function isWebViewApp() {
+    const ua = (window.navigator.userAgent || '');
+    if (!/Android/i.test(ua)) return false;
+    return /;\s*wv\b/i.test(ua);                                        // 안드로이드 WebView(APK 껍데기) 표시
+  }
+
+  function isIOSDevice() {
+    const ua = (window.navigator.userAgent || '');
+    if (/iPhone|iPad|iPod/i.test(ua)) return true;
+    // 아이패드(iPadOS 13+)는 Macintosh UA + 터치 지원으로 구분
+    return /Macintosh/i.test(ua) && (window.navigator.maxTouchPoints || 0) > 1;
+  }
+
+  // 앱으로 설치해 실행 중인 환경(안드로이드 APK·PWA·아이폰 홈 화면)인지
+  function isInstalledApp() {
+    return isStandaloneMode() || isWebViewApp();
+  }
+
+  function setupApkInstallRow() {
+    const row = document.querySelector('.apk-row');
+    const btn = document.getElementById('apkInstallBtn');
+    if (!row || !btn) return;
+
+    // 1) 이미 앱으로 여는 중이면 설치 버튼은 보여 줄 이유가 없다
+    if (isInstalledApp()) {
+      row.classList.add('apk-hidden');
+      return;
+    }
+
+    // 2) 아이폰 일반 브라우저는 .apk 설치가 안 되므로 '홈 화면에 추가' 안내로 바꾼다
+    if (isIOSDevice()) {
+      btn.textContent = '📱 홈 화면 추가';
+      btn.setAttribute('href', '#');
+      btn.removeAttribute('download');
+      const note = row.querySelector('.apk-note');
+      if (note) note.textContent = '아이폰은 홈 화면에 추가로 설치';
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        appAlert(APK_IOS_GUIDE);
+      });
+    }
+  }
+
+  setupApkInstallRow();
 
   function toggleAllMonths() {
     showAllMonths = !showAllMonths;
