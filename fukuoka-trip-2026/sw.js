@@ -41,10 +41,21 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
+/* GitHub Pages 의 Cache-Control: max-age=600 때문에 옛 index.html 이 남는 문제 회피.
+ * cache: 'no-cache' 로 HTTP 캐시를 조건부 재검증으로 통과시킨다.
+ * navigate 모드 요청은 Request 생성자로 다시 만들 수 없는 브라우저가 있어 URL 로 대체한다. */
+function noCacheRequest(request) {
+  try {
+    return new Request(request, { cache: 'no-cache' });
+  } catch (err) {
+    return new Request(request.url, { cache: 'no-cache' });
+  }
+}
+
 async function networkFirst(request, fallbackUrl) {
   const cache = await caches.open(CACHE);
   try {
-    const fresh = await fetch(request);
+    const fresh = await fetch(noCacheRequest(request));
     if (fresh && fresh.ok) cache.put(request, fresh.clone()).catch(() => {});
     return fresh;
   } catch (err) {
