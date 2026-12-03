@@ -1483,17 +1483,25 @@ function parseRowDate(v){
   return y + '-' + pad2(mo) + '-' + pad2(da);
 }
 function bookDateTime(b){
-  var date = (b && b.date) || '', time = (b && b.time) || '';
+  var date = (b && b.date) || '', time = (b && b.time) || '', endTime = (b && b.endTime) || '';
   var rows = (b && b.rows) || [];
   rows.forEach(function(r){
-    var k = String(r.k || '');
-    if (!date && /^(날짜|일자|날)$/.test(k)) date = parseRowDate(r.v);
-    if (!time && /^(시간|입장|출발)$/.test(k)){
-      var m = String(r.v || '').match(/(\d{1,2}:\d{2})/);
-      if (m) time = parseTime(m[1]) || '';
+    var k = String(r.k || ''), v = String(r.v || '');
+    if (!date && /^(날짜|일자|날)$/.test(k)) date = parseRowDate(v);
+    /* 시간·입장·출발 칸에 '09:00 → 10:00' / '09:00 ~ 10:00'처럼 두 시각이 있으면
+       앞을 출발, 뒤를 도착으로 읽어요. 도착·종료 칸('도착 10:00' 포함)은 도착 시간만 담당해요. */
+    if (/^(시간|입장|출발|도착|종료)$/.test(k)){
+      var ms = v.match(/\d{1,2}:\d{2}/g) || [];
+      if (!ms.length) return;
+      if (/^(도착|종료)$/.test(k) || /^도착\s*\d/.test(v)){
+        if (!endTime) endTime = parseTime(ms[0]) || '';
+        return;
+      }
+      if (!time) time = parseTime(ms[0]) || '';
+      if (!endTime && ms[1]) endTime = parseTime(ms[1]) || '';
     }
   });
-  return { date: date, time: time };
+  return { date: date, time: time, endTime: endTime };
 }
 function bookFx(b){
   var out = { amount:'', cur:'JPY', rate:'' };
@@ -1513,7 +1521,7 @@ function bookFx(b){
   }
   return out;
 }
-function syncWhenRows(rows, date, time){
+function syncWhenRows(rows, date, time, endTime){
   function find(k){ for (var i=0;i<rows.length;i++) if (String(rows[i].k) === k) return rows[i]; return null; }
   if (date){
     var d = new Date(date + 'T00:00:00');
@@ -1526,10 +1534,20 @@ function syncWhenRows(rows, date, time){
       else rows.unshift({ k:'날짜', v:disp });
     }
   }
-  if (time){
+  /* 출발·도착 시간을 한 줄로 — 둘 다 있으면 '09:00 → 10:00', 도착만 있으면 '도착 10:00' */
+  var timeStr = '';
+  if (time && endTime) timeStr = time + ' → ' + endTime;
+  else if (time) timeStr = time;
+  else if (endTime) timeStr = '도착 ' + endTime;
+  if (timeStr){
     var rt = find('시간');
-    if (rt){ if (/^\d{1,2}:\d{2}$/.test(String(rt.v).trim())) rt.v = time; }
-    else rows.push({ k:'시간', v:time });
+    if (rt){
+      var tv = String(rt.v == null ? '' : rt.v).trim();
+      /* 시간만 적힌 줄(순수 시각 또는 시각 범위, '도착 10:00')은 새 값으로 맞춰요.
+         '하카타 12:30 → 부산 18:30'처럼 다른 글자가 섞인 줄은 손대지 않아요. */
+      if (/^\d{1,2}:\d{2}(\s*[→~\-]\s*\d{1,2}:\d{2})?$/.test(tv) || /^도착\s+\d{1,2}:\d{2}$/.test(tv)) rt.v = timeStr;
+    }
+    else rows.push({ k:'시간', v:timeStr });
   }
   return rows;
 }
@@ -1644,9 +1662,11 @@ function openBookModal(id){
       '<input type="hidden" id="b_cat" value="' + selCat + '">' +
       '<label class="fl" for="b_vendor">업체 요약 (선택)</label>' +
       '<input id="b_vendor" class="in" placeholder="예 : 대한항공" value="' + esc(b ? (b.vendor || '') : '') + '" maxlength="60">' +
+      '<label class="fl" for="b_date">날짜</label>' +
+      '<input id="b_date" class="in" type="date" value="' + esc(when.date) + '">' +
       '<div class="two">' +
-        '<div><label class="fl" for="b_date">날짜</label><input id="b_date" class="in" type="date" value="' + esc(when.date) + '"></div>' +
-        '<div><label class="fl" for="b_time">시간</label><input id="b_time" class="in" type="time" value="' + esc(when.time) + '"></div>' +
+        '<div><label class="fl" for="b_time">출발 시간</label><input id="b_time" class="in" type="time" value="' + esc(when.time) + '"></div>' +
+        '<div><label class="fl" for="b_end_time">도착 시간 (선택)</label><input id="b_end_time" class="in" type="time" value="' + esc(when.endTime) + '"></div>' +
       '</div>' +
       '<label class="fl" for="b_price">금액 (원)</label>' +
       '<input id="b_price" class="in" inputmode="numeric" placeholder="123,456원" value="' + esc(b && b.price ? won(b.price) : '') + '">' +
@@ -1711,7 +1731,8 @@ function saveBooking(){
   }
   var date = $('#b_date') ? $('#b_date').value : '';
   var time = $('#b_time') ? $('#b_time').value : '';
-  rows = syncWhenRows(rows, date, time);
+  var endTime = $('#b_end_time') ? $('#b_end_time').value : '';
+  rows = syncWhenRows(rows, date, time, endTime);
 
   var parts = readCostParts();
   var priceVal = String(num($('#b_price').value) || '');
@@ -1757,6 +1778,7 @@ function saveBooking(){
     sub: subTxt,
     date: date,
     time: time,
+    endTime: endTime,
     fx: fxParts.length ? { amount: fxParts[0].amount, cur: fxParts[0].cur, rate: fxParts[0].rate || '' } : null,
     parts: parts,
     rows: rows,
@@ -1768,6 +1790,7 @@ function saveBooking(){
   if (old){
     Object.assign(old, data);
     if (!subsOut.length) delete old.subs;
+    if (!endTime) delete old.endTime;
   } else {
     if (!subsOut.length) delete data.subs;
     data.id = uid('b');
