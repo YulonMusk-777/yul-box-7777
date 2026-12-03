@@ -214,6 +214,53 @@
   .sub-list li .amt b{white-space:nowrap}
   .sub-list li .amt i{font-style:normal;font-size:11.2px;font-weight:700;color:#8B9AB0;white-space:nowrap}
   .sub-list li.total{border-top:1px solid #EAF1FB;margin-top:4px;padding-top:6px;font-weight:800;color:var(--ink)}
+  /* ---------- 예약·지출: 슬림 1줄 + 펼치기 ---------- */
+  .secbadge{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;font-size:9.9px;font-weight:800;color:#1D4ED8;
+    background:rgba(232,241,255,.9);border:1px solid rgba(191,215,255,.9);padding:2.5px 6px;border-radius:999px;letter-spacing:0}
+  .secbadge svg{width:9px;height:9px;stroke:currentColor;stroke-width:2.4;fill:none}
+  .blist{background:var(--glass);border:1px solid var(--glass-edge);border-radius:var(--radius);overflow:hidden;
+    -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+    box-shadow:var(--glass-shadow), var(--glass-inset);margin-bottom:12px}
+  .bhead{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:7px 12px;border:0;background:none;
+    font:inherit;color:var(--ink);text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none}
+  .bitem + .bitem .bhead{border-top:1px solid rgba(219,231,248,.72)}
+  .bitem.open .bhead{background:linear-gradient(90deg,rgba(232,241,255,.72),rgba(255,255,255,0))}
+  .btile{flex:0 0 auto;width:23px;height:23px;border-radius:7px;display:grid;place-items:center}
+  .btile svg{width:12.5px;height:12.5px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .bname{flex:1 1 auto;min-width:0;font-size:13px;font-weight:800;letter-spacing:-.02em;line-height:1.3;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bitem.open .bname{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all}
+  .bdate{flex:0 0 44px;font-size:10.6px;font-weight:700;color:#96A6BC;text-align:right;white-space:nowrap}
+  .bamt{flex:0 0 auto;min-width:74px;font-size:12.8px;font-weight:800;letter-spacing:-.03em;text-align:right;white-space:nowrap}
+  .bamt.none{font-size:11px;font-weight:800;color:#96A6BC;letter-spacing:0}
+  .bchv{flex:0 0 auto;width:11px;height:11px;stroke:#9FB0C7;stroke-width:2.4;fill:none;transition:transform .22s ease,stroke .22s ease}
+  .bitem.open .bchv{transform:rotate(180deg);stroke:var(--accent)}
+  .bpanel{max-height:0;overflow:hidden;transition:max-height .3s cubic-bezier(.4,0,.2,1)}
+  .bitem.open .bpanel{max-height:1000px}
+  .binner{margin:0 12px 11px;padding:9px 11px 10px;background:rgba(247,251,255,.9);
+    border:1px solid rgba(214,228,247,.95);border-radius:11px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+    opacity:0;transform:translateY(-3px);transition:opacity .22s ease .04s,transform .22s ease .04s}
+  .bitem.open .binner{opacity:1;transform:none}
+  .bgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+  .bcell{min-width:0}
+  .bcell.wide{grid-column:1 / -1}
+  .bcell .k{font-size:9.6px;font-weight:800;color:#96A6BC;letter-spacing:.02em}
+  .bcell .v{font-size:11.8px;font-weight:800;color:#22304A;letter-spacing:-.02em;margin-top:1px;line-height:1.35;overflow-wrap:anywhere}
+  .bcopy{margin-left:5px;font:inherit;font-size:9.4px;font-weight:800;color:var(--accent);background:var(--accent-soft);
+    border:0;border-radius:5px;padding:1.5px 5px;cursor:pointer;vertical-align:1px;letter-spacing:0}
+  .binner .sub-list{margin:9px 0 0}
+  .binner .cancel{margin-top:8px;font-size:11.6px;padding:6px 9px;border-radius:8px}
+  .cancel.ok{color:#16714F;background:#E9F7F0}
+  .binner .acts{margin-top:9px}
+  .btotal{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid rgba(196,214,240,.95);
+    background:linear-gradient(90deg,rgba(232,241,255,.9),rgba(240,247,255,.4))}
+  .btotal .bname{font-size:10.8px;font-weight:800;color:#1D4ED8;letter-spacing:.04em}
+  .btotal .bdate{font-size:9.8px;color:#7B93BE}
+  .btotal .bamt{font-size:13.8px;color:#1D4ED8}
+  .btotal .bchv{visibility:hidden}
+  @media (prefers-reduced-motion: reduce){
+    .bpanel,.binner,.bchv{transition:none}
+  }
   h2.sec{font-size:13px;font-weight:800;letter-spacing:.02em;color:var(--ink2);margin:20px 0 10px;display:flex;align-items:center;gap:7px}
   h2.sec::after{content:"";flex:1;height:1px;background:var(--line)}
   h2.sec .mini{flex:0 0 auto;margin-left:2px}
@@ -365,6 +412,10 @@
     .tripsel .ttl{font-size:26px}
     .card h3{font-size:15px}
     .row .time{font-size:13.5px}
+    .bname{font-size:13.6px}
+    .bamt{font-size:13.2px}
+    .bcell .v{font-size:12.4px}
+    .bhead{min-height:50px}
     .tl{max-width:100%}
     nav{max-width:820px;left:50%;right:auto;transform:translateX(-50%);bottom:14px;border-radius:16px;
       border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.92), 0 10px 26px rgba(23,37,84,.12);padding:7px 12px}
@@ -590,7 +641,7 @@ function todayStr(){ return ymd(new Date()); }
 
 /* ================= 저장소 ================= */
 var db = null;
-var ui = { tab:'plan', day:0 };
+var ui = { tab:'plan', day:0, openBookId:null };
 var editCtx = {};
 var itemMapState = { auto:'', manual:false };
 var cloudCred = null;
@@ -937,88 +988,198 @@ function bookingSubTxt(b){
   var fullFx = fxRateTxt(sum, cur, rate);
   return fullFx ? sub + ' · ' + fullFx : sub;
 }
-function bookingHtml(b){
-  var c = catOf(b.cat);
-  var rows = (b.rows || []).map(function(r){
-    return '<div class="kv"><dt>' + esc(r.k) + '</dt><dd>' + esc(r.v) +
-      (r.copy ? '<button class="copy" data-act="copy" data-copy="' + esc(r.v) + '">복사</button>' : '') + '</dd></div>';
-  }).join('');
-  var subs = '';
-  /* 구버전 카드(b.subs에 외화·환율 없음)도 b.parts가 있으면 그걸로 표를 그려요. */
-  var subSrc = (b.parts && b.parts.length) ? partRowsOf(b) : ((b.subs && b.subs.length) ? b.subs : []);
-  if (subSrc.length){
-    var fxSum = {}, fxOrder = [];
-    var subRows = subSrc.map(function(s){
-      var fxTxt = subFxTxt(s);
-      if (fxTxt){
-        var cur = s.cur || 'JPY';
-        if (!fxSum[cur]){ fxSum[cur] = 0; fxOrder.push(cur); }
-        fxSum[cur] += parseFloat(s.a) || 0;
-      }
-      var krw = String(s.v == null ? '' : s.v).trim();
-      var rateTxt = String(s.rate || '').trim();
-      var main, note = '';
-      if (krw){
-        var krwNum = krw.replace(/[^0-9.]/g, '');
-        main = '<b>' + (/^\d+(\.\d+)?$/.test(krwNum) ? esc(won(krwNum)) + '원' : esc(krw)) + '</b>';
-        if (fxTxt) note = fxTxt + (rateTxt ? ' × ' + rateTxt : '');
-      } else if (fxTxt){
-        main = '<b>' + esc(fxTxt) + '</b>';
-        if (rateTxt) note = '× ' + rateTxt;
-      } else {
-        main = '<b style="font-size:11.5px;color:#8B9AB0">금액 미정</b>';
-      }
-      return '<li><span class="nm">' + esc(s.k || '내역') + '</span>' +
-        '<span class="amt">' + main + (note ? '<i>' + esc(note) + '</i>' : '') + '</span></li>';
-    }).join('');
-    var totalTxt = '';
-    if (num(b.price) > 0){
-      totalTxt = won(num(b.price)) + '원';
-    } else if (fxOrder.length){
-      totalTxt = fxOrder.map(function(c){ return won(String(Math.round(fxSum[c] * 100) / 100)) + fxUnit(c); }).join(' · ');
-    }
-    subs = '<ul class="sub-list">' + subRows +
-      (totalTxt ? '<li class="total"><span>합계</span><b>' + esc(totalTxt) + '</b></li>' : '') + '</ul>';
+/* ----- 예약·지출: 슬림 1줄 목록 + 터치 펼치기 (시안 3) ----- */
+function mdFromYmd(s){
+  var m = String(s == null ? '' : s).match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  return m ? pad2(+m[2]) + '.' + pad2(+m[3]) : '';
+}
+/* '26.12.30' · '12.30 ~ 01.03 (4박)' · '12.31'처럼 적힌 날짜에서 월.일만 뽑아요 */
+function looseMd(v){
+  var s = String(v == null ? '' : v);
+  var m = s.match(/(\d{2,4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/);
+  if (m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31) return pad2(+m[2]) + '.' + pad2(+m[3]);
+  m = s.match(/(?:^|[^\d:])(\d{1,2})[.\-\/](\d{1,2})(?:[^\d]|$)/);
+  if (m && +m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= 31) return pad2(+m[1]) + '.' + pad2(+m[2]);
+  return '';
+}
+function bookRowDate(b){
+  var when = bookDateTime(b);
+  var t = mdFromYmd(when.date);
+  if (t) return t;
+  var rows = (b && b.rows) || [];
+  for (var i = 0; i < rows.length; i++){
+    var k = String(rows[i].k || '').trim();
+    if (!/^(날짜|일자|날|숙박|숙박\s?기간|체크인|입장|출발)$/.test(k)) continue;
+    t = looseMd(rows[i].v);
+    if (t) return t;
   }
+  return looseMd(b && b.vendor) || looseMd(b && b.title);
+}
+/* 펼친 패널의 정보 칸 — 구매처 · 결제 금액 · 외화와 상세 항목(rows)을 2열로 */
+function bookInfoCells(b){
+  var cells = [];
+  if (b.vendor) cells.push({ k:'구매처', v:b.vendor });
   var price = num(b.price);
+  if (price) cells.push({ k:'결제 금액', v: won(price) + '원' });
   var subTxt = bookingSubTxt(b);
-  var kindCls = b.kind === 'warn' ? ' warn' : (b.kind === 'muted' ? ' muted' : '');
-  return '<div class="bk">' +
-    '<div class="ctop">' +
-      '<div class="ctxt">' +
-        '<span class="cat" style="color:' + c.color + ';background:' + c.bg + '">' + c.icon + '<span class="txt">' + c.label + '</span></span>' +
-        '<h3>' + esc(b.title) + '</h3><div class="vend">' + esc(b.vendor || '') + '</div>' +
-      '</div>' +
-      '<div class="price">' + (price ? '<b>' + won(price) + '<small>' + esc(b.unit || '원') + '</small></b>' : '<b style="font-size:12px;color:#8B9AB0">금액 미정</b>') +
-        (subTxt ? '<s>' + esc(subTxt) + '</s>' : '') + '</div>' +
-    '</div>' +
-    (rows ? '<dl class="kvs">' + rows + '</dl>' : '') +
-    subs +
-    (b.cancel ? '<div class="cancel' + kindCls + '"><span class="ic">ⓘ</span><span>' + esc(b.cancel) + '</span></div>' : '') +
-    '<div class="acts"><button class="btn" data-act="book-edit" data-id="' + b.id + '">✎ 수정</button>' +
-      (b.link && b.link.url ? '<a class="btn primary" href="' + esc(b.link.url) + '" target="_blank" rel="noopener">' + esc(b.link.label || '링크') + '</a>' : '') +
+  if (subTxt) cells.push({ k:'외화 결제', v: subTxt });
+  var rows = (b.rows || []);
+  var used = {}, ci = -1, co = -1;
+  rows.forEach(function(r, i){
+    var k = String(r.k || '').trim();
+    if (/^체크인$/.test(k)) ci = i;
+    if (/^체크아웃$/.test(k)) co = i;
+  });
+  if (ci >= 0 && co >= 0){
+    used[ci] = used[co] = 1;
+    var ciTxt = String(rows[ci].v || '') + ' → ' + String(rows[co].v || '');
+    cells.push({ k:'체크인 · 체크아웃', v: ciTxt, wide: ciTxt.length > 20 });
+  }
+  rows.forEach(function(r, i){
+    if (used[i]) return;
+    var k = String(r.k || '').trim();
+    var v = String(r.v || '').trim();
+    if (!k && !v) return;
+    var label = k;
+    if (/^시간$/.test(k) && v.indexOf('→') >= 0) label = '출발 · 도착';
+    cells.push({ k: label || '항목', v: v, copy: !!r.copy, wide: v.length > 20 || /^참조$/.test(k) });
+  });
+  return cells;
+}
+function bookCellHtml(c){
+  return '<div class="bcell' + (c.wide ? ' wide' : '') + '">' +
+    '<div class="k">' + esc(c.k) + '</div>' +
+    '<div class="v">' + esc(c.v) +
+      (c.copy ? '<button type="button" class="bcopy" data-act="copy" data-copy="' + esc(c.v) + '">복사</button>' : '') +
     '</div></div>';
+}
+/* 비용 상세 내역(b.parts·b.subs) 표 — 구버전 카드도 b.parts가 있으면 그걸로 그려요. */
+function bookSubListHtml(b){
+  var subSrc = (b.parts && b.parts.length) ? partRowsOf(b) : ((b.subs && b.subs.length) ? b.subs : []);
+  if (!subSrc.length) return '';
+  var fxSum = {}, fxOrder = [];
+  var subRows = subSrc.map(function(s){
+    var fxTxt = subFxTxt(s);
+    if (fxTxt){
+      var cur = s.cur || 'JPY';
+      if (!fxSum[cur]){ fxSum[cur] = 0; fxOrder.push(cur); }
+      fxSum[cur] += parseFloat(s.a) || 0;
+    }
+    var krw = String(s.v == null ? '' : s.v).trim();
+    var rateTxt = String(s.rate || '').trim();
+    var main, note = '';
+    if (krw){
+      var krwNum = krw.replace(/[^0-9.]/g, '');
+      main = '<b>' + (/^\d+(\.\d+)?$/.test(krwNum) ? esc(won(krwNum)) + '원' : esc(krw)) + '</b>';
+      if (fxTxt) note = fxTxt + (rateTxt ? ' × ' + rateTxt : '');
+    } else if (fxTxt){
+      main = '<b>' + esc(fxTxt) + '</b>';
+      if (rateTxt) note = '× ' + rateTxt;
+    } else {
+      main = '<b style="font-size:11.5px;color:#8B9AB0">금액 미정</b>';
+    }
+    return '<li><span class="nm">' + esc(s.k || '내역') + '</span>' +
+      '<span class="amt">' + main + (note ? '<i>' + esc(note) + '</i>' : '') + '</span></li>';
+  }).join('');
+  var totalTxt = '';
+  if (num(b.price) > 0){
+    totalTxt = won(num(b.price)) + '원';
+  } else if (fxOrder.length){
+    totalTxt = fxOrder.map(function(c){ return won(String(Math.round(fxSum[c] * 100) / 100)) + fxUnit(c); }).join(' · ');
+  }
+  return '<ul class="sub-list">' + subRows +
+    (totalTxt ? '<li class="total"><span>합계</span><b>' + esc(totalTxt) + '</b></li>' : '') + '</ul>';
+}
+function bookPanelHtml(b){
+  var cells = bookInfoCells(b);
+  var html = '';
+  if (cells.length) html += '<div class="bgrid">' + cells.map(bookCellHtml).join('') + '</div>';
+  html += bookSubListHtml(b);
+  if (b.cancel){
+    var kindCls = b.kind === 'warn' ? ' warn' : (b.kind === 'muted' ? ' muted' : ' ok');
+    html += '<div class="cancel' + kindCls + '"><span class="ic">ⓘ</span><span>' + esc(b.cancel) + '</span></div>';
+  }
+  html += '<div class="acts">' +
+    '<button type="button" class="btn" data-act="book-edit" data-id="' + b.id + '">✎ 수정</button>' +
+    (b.link && b.link.url ? '<a class="btn primary" href="' + esc(b.link.url) + '" target="_blank" rel="noopener">' + esc(b.link.label || '링크') + '</a>' : '') +
+    '</div>';
+  return html;
+}
+function bookRowHtml(b){
+  var c = catOf(b.cat);
+  var price = num(b.price);
+  var open = ui.openBookId === b.id;
+  var date = bookRowDate(b);
+  return '<div class="bitem' + (open ? ' open' : '') + '" data-id="' + esc(b.id) + '">' +
+    '<button type="button" class="bhead" data-act="book-toggle" data-id="' + esc(b.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="bp-' + esc(b.id) + '">' +
+      '<span class="btile" style="color:' + c.color + ';background:' + c.bg + '">' + c.icon + '</span>' +
+      '<span class="bname">' + esc(b.title) + '</span>' +
+      '<span class="bdate">' + esc(date) + '</span>' +
+      '<span class="bamt' + (price ? '' : ' none') + '">' + (price ? won(price) : '미정') + '</span>' +
+      '<svg class="bchv" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
+    '</button>' +
+    '<div class="bpanel" id="bp-' + esc(b.id) + '" aria-hidden="' + (open ? 'false' : 'true') + '">' +
+      '<div class="binner">' + bookPanelHtml(b) + '</div>' +
+    '</div></div>';
+}
+/* 열림 상태를 다시 그리지 않고 클래스만 바꿔 부드럽게 펼치고 접어요 */
+function applyBookOpen(){
+  var items = document.querySelectorAll('#view-book .bitem');
+  for (var i = 0; i < items.length; i++){
+    var el = items[i];
+    var on = el.dataset.id === ui.openBookId;
+    el.classList.toggle('open', on);
+    var head = el.querySelector('.bhead');
+    if (head) head.setAttribute('aria-expanded', on ? 'true' : 'false');
+    var panel = el.querySelector('.bpanel');
+    if (panel){
+      panel.setAttribute('aria-hidden', on ? 'false' : 'true');
+      if ('inert' in panel) panel.inert = !on;
+    }
+  }
+}
+function toggleBook(id){
+  ui.openBookId = (ui.openBookId === id) ? null : id;
+  applyBookOpen();
 }
 
 function renderBook(trip){
-  /* 총 경비 = 예약·지출 카드 금액 자동 합산 */
-  var total = trip.bookings.reduce(function(s, b){ return s + num(b.price); }, 0);
-  var unpriced = trip.bookings.filter(function(b){ return !num(b.price); }).length;
+  /* 총 경비 = 예약·지출 항목 금액 자동 합산 */
+  var total = 0, unpriced = 0, freeCnt = 0;
+  trip.bookings.forEach(function(b){
+    var p = num(b.price);
+    total += p;
+    if (!p) unpriced++;
+    if (b.kind === 'ok' && b.cancel) freeCnt++;
+  });
+  var n = trip.bookings.length;
   var html = '<div class="hero">' +
     '<div class="k">' + esc(trip.title) + ' · 총 경비</div>' +
     '<div class="v">' + (total ? won(total) : '—') + '<small>원</small></div>' +
-    '<div class="fx">내역 ' + trip.bookings.length + '건' + (unpriced ? ' · 금액 미정 ' + unpriced + '건' : '') + '</div>' +
+    '<div class="fx">내역 ' + n + '건' + (unpriced ? ' · 금액 미정 ' + unpriced + '건' : '') +
+      (freeCnt ? ' · 무료취소 ' + freeCnt + '건' : '') + '</div>' +
     '</div>';
 
-  html += '<h2 class="sec">예약·지출 현황<button class="mini" data-act="book-add">＋ 내역 추가</button></h2>';
-  if (!trip.bookings.length){
+  html += '<h2 class="sec">예약·지출 ' + n + '건' +
+    (n ? '<span class="secbadge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>눌러서 펼치기</span>' : '') +
+    '<button class="mini" data-act="book-add">＋ 내역 추가</button></h2>';
+
+  if (!n){
     html += '<div class="empty"><b>내역이 없어요</b>항공권·숙소·티켓·쇼핑·환전·병원 내역을 추가해 두면 바로 꺼내 볼 수 있어요.</div>';
   } else {
-    html += trip.bookings.map(bookingHtml).join('');
+    var who = String(trip.memo || '').match(/(\d+)\s*인/);
+    html += '<div class="blist">' + trip.bookings.map(bookRowHtml).join('') +
+      '<div class="btotal">' +
+        '<span class="bname">합계 · ' + n + '건</span>' +
+        '<span class="bdate">' + (who ? who[1] + '인 기준' : '') + '</span>' +
+        '<span class="bamt">' + (total ? won(total) : '—') + '</span>' +
+        '<svg class="bchv" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
+      '</div>' +
+    '</div>';
   }
 
-  html += '<p class="note">· 총 경비는 예약·지출 카드 금액을 모두 더한 값이에요.<br>' +
-    '· 카드를 눌러 <b>비용 상세 내역</b>에 항목·외화를 적으면 합계가 자동으로 반영돼요.<br>' +
+  html += '<p class="note">· 줄을 누르면 상세 정보가 펼쳐지고, 다시 누르면 접혀요.<br>' +
+    '· <b>✎ 수정</b>에서 비용 상세 내역(항목·외화)을 적으면 합계가 자동으로 반영돼요.<br>' +
     '· 공개 링크라 예약번호·PIN은 일부 가렸어요. 전체 번호는 원본에서 확인해 주세요.<br>' +
     '· 금액을 비워 둔 내역은 <b>금액 미정</b>으로 표시돼요.</p>';
   return html;
@@ -1244,7 +1405,7 @@ function saveTrip(){
     };
     db.trips.push(nt);
     db.currentId = nt.id;
-    ui.day = 0; ui.tab = 'plan';
+    ui.day = 0; ui.tab = 'plan'; ui.openBookId = null;
     persist(); render(); closeSheet();
     toast('새 여행을 만들었어요 ✈️');
   }
@@ -1258,7 +1419,7 @@ function deleteTrip(id){
     if (!ok) return;
     db.trips = db.trips.filter(function(x){ return x.id !== id; });
     if (db.currentId === id) db.currentId = db.trips[0].id;
-    ui.day = 0;
+    ui.day = 0; ui.openBookId = null;
     persist(); render(); closeSheet();
     toast('여행을 삭제했어요');
   });
@@ -1266,7 +1427,7 @@ function deleteTrip(id){
 
 function pickTrip(id){
   db.currentId = id;
-  ui.day = 0; ui.tab = 'plan';
+  ui.day = 0; ui.tab = 'plan'; ui.openBookId = null;
   persist(); render(); closeSheet();
 }
 
@@ -1795,6 +1956,7 @@ function saveBooking(){
     if (!subsOut.length) delete data.subs;
     data.id = uid('b');
     trip.bookings.push(data);
+    ui.openBookId = data.id;          /* 방금 추가한 항목은 펼친 채로 보여 줘요 */
   }
   persist(); render(); closeSheet();
   toast(old ? '내역을 수정했어요' : '내역을 추가했어요');
@@ -1807,6 +1969,7 @@ function deleteBooking(id){
   appConfirm('"' + b.title + '" 예약을 삭제할까요?', '삭제', true).then(function(ok){
     if (!ok) return;
     trip.bookings = trip.bookings.filter(function(x){ return x.id !== id; });
+    if (ui.openBookId === id) ui.openBookId = null;
     persist(); render(); closeSheet();
     toast('내역을 삭제했어요');
   });
@@ -1989,7 +2152,7 @@ function scheduleCloudSave(){
 function applyPayload(data){
   if (!data || !Array.isArray(data.trips) || !data.trips.length) return false;
   db = normalize({ v:2, currentId: data.currentId, trips: data.trips });
-  ui.day = 0;
+  ui.day = 0; ui.openBookId = null;
   try { localStorage.setItem(DATA_KEY, JSON.stringify(db)); } catch(e){}
   render();
   return true;
@@ -2165,6 +2328,7 @@ function handleAct(a){
     case 'cost-sum': applyCostSum(); break;
     case 'day-head': openDayHead(); break;
     case 'book-add': openBookModal(null); break;
+    case 'book-toggle': toggleBook(a.dataset.id); break;
     case 'book-edit': openBookModal(a.dataset.id); break;
     case 'book-del': deleteBooking(a.dataset.id); break;
     case 'pick-book-cat': pickBookCat(a.dataset.cat); break;
