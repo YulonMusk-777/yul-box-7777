@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>시간 로직 검증</title></head><body>
+<pre id="o">running</pre>
+<script>
+function pad2(n){ return String(n).padStart(2, '0'); }
+function parseTime(v){
+  var s = String(v == null ? '' : v).trim().replace(/[^0-9:]/g, '');
+  if (!s) return null;
+  var h, m, mm = s.match(/^(\d{1,2}):(\d{1,2})$/);
+  if (mm){ h = +mm[1]; m = +mm[2]; }
+  else if (/^\d{3,4}$/.test(s)){ h = +s.slice(0, -2); m = +s.slice(-2); }
+  else if (/^\d{1,2}$/.test(s)){ h = +s; m = 0; }
+  else return null;
+  if (!(h >= 0 && h <= 23) || !(m >= 0 && m <= 59)) return null;
+  return pad2(h) + ':' + pad2(m);
+}
+function parseRowDate(v){
+  var s = String(v || '').trim();
+  var m = s.match(/(\d{2,4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/);
+  if (!m) return '';
+  var y = +m[1]; if (y < 100) y += 2000;
+  var mo = +m[2], da = +m[3];
+  if (!(mo >= 1 && mo <= 12) || !(da >= 1 && da <= 31)) return '';
+  return y + '-' + pad2(mo) + '-' + pad2(da);
+}
+function bookDateTime(b){
+  var date = (b && b.date) || '', time = (b && b.time) || '', endTime = (b && b.endTime) || '';
+  var rows = (b && b.rows) || [];
+  rows.forEach(function(r){
+    var k = String(r.k || ''), v = String(r.v || '');
+    if (!date && /^(날짜|일자|날)$/.test(k)) date = parseRowDate(v);
+    /* 시간·입장·출발 칸에 '09:00 → 10:00' / '09:00 ~ 10:00'처럼 두 시각이 있으면
+       앞을 출발, 뒤를 도착으로 읽어요. 도착·종료 칸('도착 10:00' 포함)은 도착 시간만 담당해요. */
+    if (/^(시간|입장|출발|도착|종료)$/.test(k)){
+      var ms = v.match(/\d{1,2}:\d{2}/g) || [];
+      if (!ms.length) return;
+      if (/^(도착|종료)$/.test(k) || /^도착\s*\d/.test(v)){
+        if (!endTime) endTime = parseTime(ms[0]) || '';
+        return;
+      }
+      if (!time) time = parseTime(ms[0]) || '';
+      if (!endTime && ms[1]) endTime = parseTime(ms[1]) || '';
+    }
+  });
+  return { date: date, time: time, endTime: endTime };
+}
+function syncWhenRows(rows, date, time, endTime){
+  function find(k){ for (var i=0;i<rows.length;i++) if (String(rows[i].k) === k) return rows[i]; return null; }
+  if (date){
+    var d = new Date(date + 'T00:00:00');
+    var disp = isNaN(d.getTime()) ? date : String(d.getFullYear()).slice(2) + '.' + pad2(d.getMonth()+1) + '.' + pad2(d.getDate());
+    var rd = find('날짜');
+    if (rd) rd.v = disp;
+    else {
+      var ri = find('일자');
+      if (ri) ri.v = disp.slice(3);
+      else rows.unshift({ k:'날짜', v:disp });
+    }
+  }
+  /* 출발·도착 시간을 한 줄로 — 둘 다 있으면 '09:00 → 10:00', 도착만 있으면 '도착 10:00' */
+  var timeStr = '';
+  if (time && endTime) timeStr = time + ' → ' + endTime;
+  else if (time) timeStr = time;
+  else if (endTime) timeStr = '도착 ' + endTime;
+  if (timeStr){
+    var rt = find('시간');
+    if (rt){
+      var tv = String(rt.v == null ? '' : rt.v).trim();
+      /* 시간만 적힌 줄(순수 시각 또는 시각 범위, '도착 10:00')은 새 값으로 맞춰요.
+         '하카타 12:30 → 부산 18:30'처럼 다른 글자가 섞인 줄은 손대지 않아요. */
+      if (/^\d{1,2}:\d{2}(\s*[→~\-]\s*\d{1,2}:\d{2})?$/.test(tv) || /^도착\s+\d{1,2}:\d{2}$/.test(tv)) rt.v = timeStr;
+    }
+    else rows.push({ k:'시간', v:timeStr });
+  }
+  return rows;
+}
+var out = [];
+function t(name, got, want){ out.push((JSON.stringify(got)===JSON.stringify(want)?'PASS':'FAIL')+' | '+name+' | got='+JSON.stringify(got)+' want='+JSON.stringify(want)); }
+
+/* A. 저장된 카드 읽기 */
+t('A1 09:00 → 10:00 카드', bookDateTime({rows:[{k:'날짜',v:'26.12.30'},{k:'시간',v:'09:00 → 10:00'}]}), {date:'2026-12-30',time:'09:00',endTime:'10:00'});
+t('A2 하카타 12:30 → 부산 18:30', bookDateTime({rows:[{k:'날짜',v:'27.01.03'},{k:'시간',v:'하카타 12:30 → 부산 18:30'}]}), {date:'2027-01-03',time:'12:30',endTime:'18:30'});
+t('A3 19:00 2부', bookDateTime({rows:[{k:'시간',v:'19:00 2부'}]}), {date:'',time:'19:00',endTime:''});
+t('A4 출발/도착 칸 분리', bookDateTime({rows:[{k:'출발',v:'09:00'},{k:'도착',v:'10:30'}]}), {date:'',time:'09:00',endTime:'10:30'});
+t('A5 09:00 ~ 10:30', bookDateTime({rows:[{k:'시간',v:'09:00 ~ 10:30'}]}), {date:'',time:'09:00',endTime:'10:30'});
+t('A6 도착 10:00 만', bookDateTime({rows:[{k:'시간',v:'도착 10:00'}]}), {date:'',time:'',endTime:'10:00'});
+t('A7 저장된 필드 우선', bookDateTime({time:'11:00',endTime:'12:00',rows:[{k:'시간',v:'09:00 → 10:00'}]}), {date:'',time:'11:00',endTime:'12:00'});
+t('A8 체크인 줄 무시', bookDateTime({rows:[{k:'숙박',v:'12.30 ~ 01.03 (4박)'},{k:'체크인',v:'15:00'},{k:'체크아웃',v:'11:00'}]}), {date:'',time:'',endTime:''});
+
+/* B. 저장 시 카드 줄 반영 */
+t('B1 범위 줄 갱신', syncWhenRows([{k:'날짜',v:'26.12.30'},{k:'시간',v:'09:00 → 10:00'}],'2026-12-30','09:00','11:00'), [{k:'날짜',v:'26.12.30'},{k:'시간',v:'09:00 → 11:00'}]);
+t('B2 다른 글자 섞인 줄 보존', syncWhenRows([{k:'시간',v:'하카타 12:30 → 부산 18:30'}],'','12:30','18:30'), [{k:'시간',v:'하카타 12:30 → 부산 18:30'}]);
+t('B3 19:00 2부 보존', syncWhenRows([{k:'시간',v:'19:00 2부'}],'','19:00','20:30'), [{k:'시간',v:'19:00 2부'}]);
+t('B4 시간 줄 없으면 추가', syncWhenRows([{k:'예약번호',v:'1'}],'','09:00','10:00'), [{k:'예약번호',v:'1'},{k:'시간',v:'09:00 → 10:00'}]);
+t('B5 도착만', syncWhenRows([],'','','10:00'), [{k:'시간',v:'도착 10:00'}]);
+t('B6 도착 줄 갱신', syncWhenRows([{k:'시간',v:'도착 10:00'}],'','','10:30'), [{k:'시간',v:'도착 10:30'}]);
+t('B7 출발만', syncWhenRows([{k:'시간',v:'09:00 → 10:00'}],'','09:00',''), [{k:'시간',v:'09:00'}]);
+t('B8 날짜만(시간 없음) 유지', syncWhenRows([{k:'시간',v:'09:00 → 10:00'}],'2026-12-31','',''), [{k:'시간',v:'09:00 → 10:00'},{k:'날짜',v:'26.12.31'}].sort(function(a,b){return a.k<b.k?-1:1}));
+
+/* C. 왕복: 저장 후 다시 읽기 */
+var rr = syncWhenRows([], '2026-12-30', '07:20', '09:55');
+t('C1 왕복', bookDateTime({rows: rr}), {date:'2026-12-30',time:'07:20',endTime:'09:55'});
+
+document.getElementById('o').textContent = out.join('\n');
+
+</script></body></html>
