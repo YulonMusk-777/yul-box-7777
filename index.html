@@ -2585,8 +2585,12 @@
     }
   }
 
-  async function pullFromCloud() {
-    if (!cloudCred) return;
+  let isPullingCloud = false;
+  // silent = true 이면 앱 전환·복귀 때 부르는 자동 반영 → 토스트 없이 조용히 처리
+  async function pullFromCloud(silent = false) {
+    // 저장 대기 중인 로컬 변경이 있으면 그게 최신 → 클라우드로 덮어쓰지 않는다
+    if (!cloudCred || cloudSaveTimer || isPullingCloud) return;
+    isPullingCloud = true;
     try {
       const res = await sbRpc('vault_sync_login', {
         p_user: cloudCred.user,
@@ -2595,10 +2599,12 @@
       });
       if (res.ok && res.data) {
         applyVaultPayload(res.data);
-        showToast('☁️ 최신 상태로 새로고침했어요!');
+        if (!silent) showToast('☁️ 최신 상태로 새로고침했어요!');
       }
     } catch {
-      showToast('불러오기에 실패했어요');
+      if (!silent) showToast('불러오기에 실패했어요');
+    } finally {
+      isPullingCloud = false;
     }
   }
 
@@ -2617,10 +2623,13 @@
     isRefreshing = true;
     if (btn) { btn.classList.add('spinning'); btn.disabled = true; }
 
-    // 1) 동기화 저장이 대기 중이면 먼저 끝내서, 새로고침으로 저장이 꼬이지 않게 한다
+    // 1) 저장 대기 중인 로컬 변경이 있을 때만 클라우드로 밀어 넣는다.
+    //    대기 중이 아니면(clearTimeout 만 하는 경우) 이 기기의 옛 기록이 최신 클라우드 기록을
+    //    덮어쓸 수 있으므로 vault_save 를 보내지 않는다.
+    const hasPendingSave = Boolean(cloudSaveTimer);
     try {
       if (cloudSaveTimer) { clearTimeout(cloudSaveTimer); cloudSaveTimer = null; }
-      if (cloudCred) {
+      if (hasPendingSave && cloudCred) {
         await sbRpc('vault_save', {
           p_user: cloudCred.user,
           p_pin_hash: cloudCred.pinHash,
@@ -2882,6 +2891,25 @@
   updateSyncBadge();
   if (cloudCred) pullFromCloud();
   loadNotices();
+
+  /* ── 앱으로 다시 돌아왔을 때(백그라운드 → 포그라운드) 클라우드 최신 상태 자동 반영 ──
+   * APK·PWA 는 백그라운드에서 돌아와도 페이지를 새로 읽지 않으므로,
+   * visibilitychange / pageshow(bfcache) / focus 에서 조용히(silent) 당겨온다.
+   * - 저장 대기 중이거나 이미 당겨오는 중이면 건너뛴다(pullFromCloud 안에서도 확인)
+   * - focus 와 visibilitychange 가 겹쳐 오므로 3초 스로틀로 중복 호출을 막는다 */
+  (function initCloudAutoPull() {
+    let lastPullAt = 0;
+    const pullQuiet = () => {
+      if (!cloudCred || cloudSaveTimer || isPullingCloud || document.hidden) return;
+      const now = Date.now();
+      if (now - lastPullAt < 3000) return;
+      lastPullAt = now;
+      pullFromCloud(true);
+    };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) pullQuiet(); });
+    window.addEventListener('pageshow', (e) => { if (e.persisted) pullQuiet(); });
+    window.addEventListener('focus', pullQuiet);
+  })();
 
 
   /* ── 입장 잠금 (비밀번호) ── */
