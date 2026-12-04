@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="robots" content="noindex, nofollow" />
+<title>merge check</title>
+<style>
+  body { font-family: ui-monospace, monospace; font-sixe: 13px; padding: 16px; background: #fff; color: #111; }
+  pre { white-space: pre-wrap; word-break: break-all; }
+</style>
+</head>
+<body>
+<pre id="out">병합 검증 시작...</pre>
+<script>
+/* 시나리오 8개를 하나씩 실행하고 결과를 화면에 남긴다 (임시 검증 페이지) */
+const out = document.getElementById('out');
+const total = 8;
+const results = [];
+const onlyParam = new URLSearchParams(location.search).get('only');
+const queue = onlyParam ? onlyParam.split(',').map(Number) : [0,1,2,3,4,5,6,7];
+let i = 0;
+
+function log(s) {
+  out.textContent += '\n' + s;
+}
+
+function next() {
+  if (i >= queue.length) {
+    const pass = results.filter(function (r) { return r.pass; }).length;
+    const errs = results.filter(function (r) { return (r.errs || []).length > 0; });
+    out.textContent += '\n=== SUMMARY ' + pass + '/' + total + ' PASS, error scenarios: ' + errs.length + ' ===';
+    document.title = 'DONE ' + pass + '/' + total;
+    return;
+  }
+  const idx = queue[i];
+  log('▶ scenario ' + idx + ' 시작');
+  const f = document.createElement('iframe');
+  f.src = './_merge-frame4.html?s=' + idx;
+  f.style.cssText = 'width:1000px;height:200px;border:1px dashed #ccc;opacity:0.35';
+  f.setAttribute('title', 'frame' + idx);
+  document.body.appendChild(f);
+  const t0 = Date.now();
+  const poll = setInterval(function () {
+    let data = null;
+    try { data = f.contentWindow.__resultJson; } catch (e) {}
+    const timedOut = Date.now() - t0 > 30000;
+    if (data || timedOut) {
+      clearInterval(poll);
+      if (data) {
+        let o;
+        try { o = JSON.parse(data); } catch (e) { o = { pass: false, note: 'unparsable' }; }
+        results.push(o);
+        log('  ' + (o.pass ? 'PASS' : 'FAIL') + ' [' + idx + '] ' + o.name);
+        log('    note: ' + JSON.stringify(o.note));
+        log('    saves: ' + o.saves + ' / hasMerge: ' + o.hasMerge + ' / errs: ' + JSON.stringify(o.errs) + ' / warns: ' + JSON.stringify(o.warns));
+        log('    dbg: ' + JSON.stringify(o.dbg));
+      } else {
+        results.push({ pass: false, errs: ['timeout'], name: 'scenario ' + idx });
+        log('  TIMEOUT [' + idx + ']');
+      }
+      f.remove();
+      i++;
+      next();
+    }
+  }, 500);
+}
+
+next();
+</script>
+</body>
+</html>
