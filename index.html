@@ -1927,9 +1927,19 @@
   let monthlyGoals = JSON.parse(localStorage.getItem('nayul_exp_monthly_goals_v1') || 'null');
   if (!monthlyGoals || typeof monthlyGoals !== 'object' || Array.isArray(monthlyGoals)) monthlyGoals = {};
 
-  // 기존 'withdrawing' 상태 데이터 호환 처리
+  // ── 여러 기기 동기화(항목별 병합)용 메타데이터 ──
+  // deleted*: 삭제 표식(다른 기기와 합칠 때 지운 항목이 되살아나지 않게), 30일 뒤 자동 정리
+  // monthlyGoalTimes: 달별 목표액을 마지막으로 바꾼 시각 (같은 달을 양쪽에서 바꿨을 때 최신 쪽 채택)
+  let deletedItems = pruneTombstones(loadJsonMap('nayul_exp_deleted_items_v1'));
+  let deletedPlatforms = pruneTombstones(loadJsonMap('nayul_exp_deleted_platforms_v1'));
+  let deletedMalls = pruneTombstones(loadJsonMap('nayul_exp_deleted_malls_v1'));
+  let monthlyGoalTimes = loadJsonMap('nayul_exp_monthly_goal_times_v1');
+  let monthlyGoalAt = Number(localStorage.getItem('nayul_exp_goal_at_v1') || 0) || 0;
+
+  // 기존 'withdrawing' 상태 데이터 호환 처리 + 레거시 항목 updatedAt 보정(없으면 0)
   items.forEach(it => {
     if (it.status === 'withdrawing') it.status = 'reviewed';
+    it.updatedAt = itemStamp(it);
   });
 
   let filterMonth = todayStr().slice(0, 7);
@@ -1951,6 +1961,11 @@
     localStorage.setItem('nayul_exp_malls_v1', JSON.stringify(malls));
     localStorage.setItem('nayul_exp_goal_v1', String(monthlyGoal));
     localStorage.setItem('nayul_exp_monthly_goals_v1', JSON.stringify(monthlyGoals));
+    localStorage.setItem('nayul_exp_deleted_items_v1', JSON.stringify(deletedItems));
+    localStorage.setItem('nayul_exp_deleted_platforms_v1', JSON.stringify(deletedPlatforms));
+    localStorage.setItem('nayul_exp_deleted_malls_v1', JSON.stringify(deletedMalls));
+    localStorage.setItem('nayul_exp_monthly_goal_times_v1', JSON.stringify(monthlyGoalTimes));
+    localStorage.setItem('nayul_exp_goal_at_v1', String(monthlyGoalAt));
     if (!skipCloud) scheduleCloudSave();
   }
 
@@ -2124,6 +2139,7 @@
       return;
     }
     monthlyGoals[ym] = val;
+    monthlyGoalTimes[ym] = Date.now();   // 같은 달을 다른 기기에서도 바꿨으면 최신 쪽 채택
     persist();
     closeGoalModal();
     renderMonthBar();
@@ -2183,7 +2199,10 @@
       appAlert('각 달의 목표 금액을 0보다 크게 입력해 주세요.');
       return;
     }
-    Object.keys(next).forEach(ym => { monthlyGoals[ym] = next[ym]; });
+    Object.keys(next).forEach(ym => {
+      monthlyGoals[ym] = next[ym];
+      monthlyGoalTimes[ym] = Date.now();
+    });
     persist();
     closeGoalModal();
     renderMonthBar();
@@ -2237,29 +2256,211 @@
     }
   }
 
+  /* ── 항목별 병합(merge) ─────────────────────────────────────────────
+   * 예전 저장은 '전체 덮어쓰기'라서, 폰에서 저장하면 PC 에서 방금 추가한 기록이 사라졌다.
+   * 지금은 저장 직전에 클라우드 최신본을 읽어 항목(id) 단위로 합친 뒤 올린다.
+   *  · items          : 같은 id 는 updatedAt 이 큰 쪽(같으면 로컬), 삭제 표식이 더 최신이면 제외
+   *  · platforms/malls : 양쪽 합집합(중복 제거), 명시적으로 지운 이름은 제외
+   *  · monthlyGoals    : 달(YYYY-MM)별 합집합, 같은 달은 마지막으로 바꾼 시각이 큰 쪽
+   */
+  const DELETED_TTL_MS = 30 * 24 * 60 * 60 * 1000;   // 삭제 표식 보관 기간(30일)
+
+  function loadJsonMap(key) {
+    let v = null;
+    try { v = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { v = null; }
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return {};
+    const out = {};
+    Object.keys(v).forEach(k => {
+      const n = Number(v[k]);
+      if (isFinite(n) && n > 0) out[k] = n;
+    });
+    return out;
+  }
+
+  // 항목의 최종 수정 시각 (레거시 항목은 createdAt 폴백, 없으면 0)
+  function itemStamp(it) {
+    if (!it) return 0;
+    const t = Number(it.updatedAt);
+    if (isFinite(t) && t > 0) return t;
+    const c = Number(it.createdAt);
+    return (isFinite(c) && c > 0) ? c : 0;
+  }
+
+  function pruneTombstones(map) {
+    const now = Date.now();
+    const out = {};
+    Object.keys(map || {}).forEach(k => {
+      const t = Number(map[k]) || 0;
+      if (t > 0 && now - t <= DELETED_TTL_MS) out[k] = t;
+    });
+    return out;
+  }
+
+  function sortObjKeys(obj) {
+    const out = {};
+    Object.keys(obj || {}).sort().forEach(k => { out[k] = obj[k]; });
+    return out;
+  }
+
+  function normalizeVaultPayload(data) {
+    const d = (data && typeof data === 'object' && !Array.isArray(data)) ? data : {};
+    const numMap = (m, filter) => {
+      const out = {};
+      if (m && typeof m === 'object' && !Array.isArray(m)) {
+        Object.keys(m).forEach(k => {
+          if (filter && !filter(k)) return;
+          const n = Number(m[k]);
+          if (isFinite(n) && n > 0) out[k] = n;
+        });
+      }
+      return out;
+    };
+    const isMonth = k => /^\d{4}-\d{2}$/.test(k);
+    return {
+      items: Array.isArray(d.items) ? d.items.filter(it => it && it.id) : [],
+      platforms: Array.isArray(d.platforms) ? d.platforms.filter(x => typeof x === 'string' && x) : [],
+      malls: Array.isArray(d.malls) ? d.malls.filter(x => typeof x === 'string' && x) : [],
+      monthlyGoal: Number(d.monthlyGoal) > 0 ? Number(d.monthlyGoal) : 0,
+      monthlyGoalAt: Number(d.monthlyGoalAt) > 0 ? Number(d.monthlyGoalAt) : 0,
+      monthlyGoals: numMap(d.monthlyGoals, isMonth),
+      monthlyGoalTimes: numMap(d.monthlyGoalTimes, isMonth),
+      deletedItems: numMap(d.deletedItems),
+      deletedPlatforms: numMap(d.deletedPlatforms),
+      deletedMalls: numMap(d.deletedMalls)
+    };
+  }
+
+  // 두 payload 가 같은 내용인지 (불필요한 화면 다시 그리기를 막기 위해)
+  function payloadsEqual(a, b) {
+    const A = normalizeVaultPayload(a);
+    const B = normalizeVaultPayload(b);
+    if (A.monthlyGoal !== B.monthlyGoal) return false;
+    if (A.items.length !== B.items.length) return false;
+    const bItems = new Map(B.items.map(it => [it.id, it]));
+    for (const it of A.items) {
+      const o = bItems.get(it.id);
+      if (!o || JSON.stringify(it) !== JSON.stringify(o)) return false;
+    }
+    if (JSON.stringify(A.platforms) !== JSON.stringify(B.platforms)) return false;
+    if (JSON.stringify(A.malls) !== JSON.stringify(B.malls)) return false;
+    const maps = ['monthlyGoals', 'monthlyGoalTimes', 'deletedItems', 'deletedPlatforms', 'deletedMalls'];
+    for (const key of maps) {
+      if (JSON.stringify(sortObjKeys(A[key])) !== JSON.stringify(sortObjKeys(B[key]))) return false;
+    }
+    return true;
+  }
+
+  function mergeVaultPayloads(localPayload, cloudPayload) {
+    const L = normalizeVaultPayload(localPayload);
+    const C = normalizeVaultPayload(cloudPayload);
+
+    // 1) 삭제 표식: 양쪽 합집합 + 더 늦은 시각 유지, 30일 지난 것 정리
+    const delMap = (a, b) => {
+      const out = {};
+      [a, b].forEach(m => Object.keys(m).forEach(k => {
+        if (m[k] > (out[k] || 0)) out[k] = m[k];
+      }));
+      return pruneTombstones(out);
+    };
+    const deletedItems = delMap(C.deletedItems, L.deletedItems);
+    const deletedPlatforms = delMap(C.deletedPlatforms, L.deletedPlatforms);
+    const deletedMalls = delMap(C.deletedMalls, L.deletedMalls);
+
+    // 2) items: 로컬 순서를 유지하고, 같은 id 는 updatedAt 이 더 큰 쪽 채택(같으면 로컬)
+    const merged = [];
+    const pos = new Map();
+    L.items.forEach(it => {
+      if (pos.has(it.id)) return;
+      pos.set(it.id, merged.length);
+      merged.push(Object.assign({}, it));
+    });
+    C.items.forEach(it => {
+      const i = pos.get(it.id);
+      if (i === undefined) {
+        pos.set(it.id, merged.length);
+        merged.push(Object.assign({}, it));
+      } else if (itemStamp(it) > itemStamp(merged[i])) {
+        merged[i] = Object.assign({}, it);
+      }
+    });
+    // 다른 기기에서 더 최근에 지운 항목은 되살리지 않는다
+    const items = merged.filter(it => !((deletedItems[it.id] || 0) > itemStamp(it)));
+
+    // 3) platforms / malls: 합집합(중복 제거), 삭제 표식이 있는 이름은 제외
+    const union = (a, b, dels) => {
+      const out = [];
+      const seen = new Set();
+      a.concat(b).forEach(x => {
+        const name = String(x);
+        if (!name || seen.has(name) || dels[name]) return;
+        seen.add(name);
+        out.push(x);
+      });
+      return out;
+    };
+    const platforms = union(L.platforms, C.platforms, deletedPlatforms);
+    const malls = union(L.malls, C.malls, deletedMalls);
+
+    // 4) monthlyGoals: 달별 합집합, 같은 달은 마지막으로 바꾼 시각이 큰 쪽(정보 없으면 로컬)
+    const monthlyGoals = Object.assign({}, C.monthlyGoals);
+    Object.keys(L.monthlyGoals).forEach(ym => {
+      const lt = L.monthlyGoalTimes[ym] || 0;
+      const ct = C.monthlyGoalTimes[ym] || 0;
+      if (!(ym in monthlyGoals) || lt >= ct) monthlyGoals[ym] = L.monthlyGoals[ym];
+    });
+    const monthlyGoalTimes = Object.assign({}, C.monthlyGoalTimes);
+    Object.keys(L.monthlyGoalTimes).forEach(ym => {
+      monthlyGoalTimes[ym] = Math.max(monthlyGoalTimes[ym] || 0, L.monthlyGoalTimes[ym]);
+    });
+
+    // 5) 단일 monthlyGoal: 더 최근에 바뀐 쪽, 같으면 유효한 값(로컬 → 클라우드)
+    let monthlyGoal = L.monthlyGoal;
+    if (L.monthlyGoalAt < C.monthlyGoalAt && C.monthlyGoal > 0) monthlyGoal = C.monthlyGoal;
+    if (!(monthlyGoal > 0) && C.monthlyGoal > 0) monthlyGoal = C.monthlyGoal;
+
+    return {
+      v: 2,
+      items,
+      platforms,
+      malls,
+      monthlyGoal,
+      monthlyGoalAt: Math.max(L.monthlyGoalAt, C.monthlyGoalAt),
+      monthlyGoals,
+      monthlyGoalTimes,
+      deletedItems,
+      deletedPlatforms,
+      deletedMalls
+    };
+  }
+
   function currentVaultPayload() {
-    return { items, platforms, malls, monthlyGoal, monthlyGoals };
+    return {
+      v: 2,
+      items, platforms, malls, monthlyGoal, monthlyGoals,
+      deletedItems, deletedPlatforms, deletedMalls, monthlyGoalTimes, monthlyGoalAt
+    };
   }
 
   function applyVaultPayload(data) {
     if (!data || typeof data !== 'object') return;
+    const d = normalizeVaultPayload(data);
     if (Array.isArray(data.items)) {
-      items = data.items;
-      items.forEach(it => { if (it.status === 'withdrawing') it.status = 'reviewed'; });
-    }
-    if (Array.isArray(data.platforms)) platforms = data.platforms;
-    if (Array.isArray(data.malls)) malls = data.malls;
-    if (data.monthlyGoal) monthlyGoal = Number(data.monthlyGoal);
-    if (data.monthlyGoals && typeof data.monthlyGoals === 'object' && !Array.isArray(data.monthlyGoals)) {
-      const clean = {};
-      Object.keys(data.monthlyGoals).forEach(k => {
-        if (/^\d{4}-\d{2}$/.test(k)) {
-          const v = Number(data.monthlyGoals[k]);
-          if (v > 0) clean[k] = v;
-        }
+      items = d.items.map(it => {
+        const copy = Object.assign({}, it);
+        if (copy.status === 'withdrawing') copy.status = 'reviewed';
+        copy.updatedAt = itemStamp(copy);
+        return copy;
       });
-      monthlyGoals = clean;
     }
+    if (Array.isArray(data.platforms) && d.platforms.length) platforms = d.platforms;
+    if (Array.isArray(data.malls) && d.malls.length) malls = d.malls;
+    if (d.monthlyGoal > 0) monthlyGoal = d.monthlyGoal;
+    if (data.monthlyGoals && typeof data.monthlyGoals === 'object' && !Array.isArray(data.monthlyGoals)) monthlyGoals = d.monthlyGoals;
+    if (data.monthlyGoalTimes && typeof data.monthlyGoalTimes === 'object' && !Array.isArray(data.monthlyGoalTimes)) monthlyGoalTimes = Object.assign({}, d.monthlyGoalTimes);
+    if (d.monthlyGoalAt > 0) monthlyGoalAt = d.monthlyGoalAt;
+    if (data.deletedItems && typeof data.deletedItems === 'object' && !Array.isArray(data.deletedItems)) deletedItems = Object.assign({}, d.deletedItems);
+    if (data.deletedPlatforms && typeof data.deletedPlatforms === 'object' && !Array.isArray(data.deletedPlatforms)) deletedPlatforms = Object.assign({}, d.deletedPlatforms);
+    if (data.deletedMalls && typeof data.deletedMalls === 'object' && !Array.isArray(data.deletedMalls)) deletedMalls = Object.assign({}, d.deletedMalls);
     persist(true);
     renderMonthBar();
     renderChips();
@@ -2278,11 +2479,29 @@
 
   async function saveVaultToCloud() {
     if (!cloudCred) return null;
+    let payload = currentVaultPayload();
+    // 저장 직전에 클라우드 최신본을 읽어 항목별로 합친다 → 다른 기기의 최신 추가·수정이 지워지지 않는다
+    try {
+      const res = await sbRpc('vault_sync_login', {
+        p_user: cloudCred.user,
+        p_pin_hash: cloudCred.pinHash,
+        p_init_data: payload
+      });
+      if (res && res.ok && res.data) {
+        const merged = mergeVaultPayloads(payload, res.data);
+        payload = merged;
+        // 다른 기기에서 온 새/최신 항목이 있으면 로컬·화면도 조용히 맞춘다
+        // (입력 중인 모달 폼은 건드리지 않고 목록 데이터만 갱신된다)
+        if (!payloadsEqual(currentVaultPayload(), merged)) applyVaultPayload(merged);
+      }
+    } catch (err) {
+      console.warn('병합용 클라우드 읽기 실패 → 로컬 내용으로 저장', err);
+    }
     try {
       return await sbRpc('vault_save', {
         p_user: cloudCred.user,
         p_pin_hash: cloudCred.pinHash,
-        p_data: currentVaultPayload()
+        p_data: payload
       });
     } catch (err) {
       console.error('cloud save error', err);
@@ -2581,9 +2800,12 @@
       if (res.created) {
         showToast('☁️ 새 클라우드 계정에 저장되었어요!');
       } else {
-        // 기존 클라우드 데이터가 있고 로컬에만 데이터가 새로 추가된 게 없다면 클라우드 데이터 적용
+        // 기존 클라우드 데이터가 있으면 덮어쓰지 않고 이 기기 기록과 항목별로 합친다
         if (res.data && Array.isArray(res.data.items) && res.data.items.length > 0) {
-          applyVaultPayload(res.data);
+          const merged = mergeVaultPayloads(currentVaultPayload(), res.data);
+          applyVaultPayload(merged);
+          // 이 기기에만 있던 기록도 클라우드에 합쳐 두기
+          if (!payloadsEqual(normalizeVaultPayload(res.data), merged)) scheduleCloudSave();
           showToast('☁️ 클라우드 기록을 불러왔어요!');
         } else if (items.length > 0) {
           // 클라우드가 비어있고 로컬에 기록이 있으면 로컬을 클라우드에 업로드
@@ -2619,7 +2841,14 @@
         p_init_data: currentVaultPayload()
       });
       if (res.ok && res.data) {
-        applyVaultPayload(res.data);
+        // 단순 덮어쓰기 대신 항목별로 합친다(삭제 표식 반영) → 어떤 순서로 열어도 기록이 날아가지 않는다
+        const before = currentVaultPayload();
+        const merged = mergeVaultPayloads(before, res.data);
+        if (!payloadsEqual(before, merged)) applyVaultPayload(merged);
+        if (!payloadsEqual(normalizeVaultPayload(res.data), merged)) {
+          // 이 기기에만 있는 더 최신 기록이 있으면 클라우드에도 반영 (저장 단계에서 다시 병합됨)
+          scheduleCloudSave();
+        }
         if (!silent) showToast('☁️ 최신 상태로 새로고침했어요!');
       }
     } catch {
@@ -3018,6 +3247,7 @@
     if (!trimmed) return;
     if (!platforms.includes(trimmed)) {
       platforms.push(trimmed);
+      if (deletedPlatforms[trimmed] !== undefined) delete deletedPlatforms[trimmed];
       persist();
     }
     if (fromModal) {
@@ -3037,6 +3267,7 @@
     if (!trimmed) return;
     if (!malls.includes(trimmed)) {
       malls.push(trimmed);
+      if (deletedMalls[trimmed] !== undefined) delete deletedMalls[trimmed];
       persist();
     }
     formMall = trimmed;
@@ -3452,12 +3683,21 @@
     const idx = items.findIndex(x => x.id === id);
     if (idx === -1) return;
     items[idx].status = newStatus;
+    items[idx].updatedAt = Date.now();   // 병합용 최종 수정 시각
     persist();
     renderList();
   }
 
+  // 삭제 표식 기록 (다른 기기와 합칠 때 이 항목이 되살아나지 않게)
+  function markItemDeleted(id) {
+    const target = items.find(x => x.id === id);
+    const now = Date.now();
+    deletedItems[id] = Math.max(deletedItems[id] || 0, now, itemStamp(target) + 1);
+  }
+
   async function deleteItem(id) {
     if (!(await appConfirm('이 기록을 삭제할까요?', '삭제', true))) return;
+    markItemDeleted(id);
     items = items.filter(x => x.id !== id);
     persist();
     renderList();
@@ -3467,6 +3707,7 @@
     const id = document.getElementById('editId').value;
     if (!id) return;
     if (!(await appConfirm('이 기록을 삭제할까요?', '삭제', true))) return;
+    markItemDeleted(id);
     items = items.filter(x => x.id !== id);
     document.getElementById('editId').value = '';
     persist();
@@ -3550,8 +3791,10 @@
     if (!formReview) { appAlert('리뷰 유형을 선택해 주세요!'); return; }
     const editId = document.getElementById('editId').value;
     const isPug = formPlat === '퍼그샵';
+    const now = Date.now();
+    const prev = editId ? items.find(x => x.id === editId) : null;
     const payload = {
-      id: editId || (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+      id: editId || (now.toString(36) + Math.random().toString(36).slice(2, 6)),
       platform: formPlat,
       mall: formMall,
       reviewType: formReview,
@@ -3565,7 +3808,9 @@
       real: parseMoney(document.getElementById('fReal').value),
       discount: parseMoney(document.getElementById('fDiscount').value),
       status: formStatus,
-      tax: document.getElementById('fTax').checked
+      tax: document.getElementById('fTax').checked,
+      createdAt: Number(prev && prev.createdAt) || now,
+      updatedAt: now            // 병합 시 최신 쪽을 가르는 기준
     };
 
     if (editId) {
@@ -3574,6 +3819,7 @@
     } else {
       items.push(payload);
     }
+    if (deletedItems[payload.id] !== undefined) delete deletedItems[payload.id];
 
     if (!showAllMonths && payload.date) {
       filterMonth = payload.date.slice(0, 7);
@@ -3587,7 +3833,7 @@
   }
 
   function exportData() {
-    const backup = { items, platforms, malls, monthlyGoal, monthlyGoals };
+    const backup = { v: 2, items, platforms, malls, monthlyGoal, monthlyGoals, deletedItems, deletedPlatforms, deletedMalls, monthlyGoalTimes, monthlyGoalAt };
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -3623,6 +3869,12 @@
           throw new Error('invalid');
         }
         // 백업에 든 다른 달 기록도 바로 보이도록 전체 기간으로 전환
+        const now = Date.now();
+        items.forEach(it => {
+          if (!it || !it.id) return;
+          it.updatedAt = itemStamp(it) || now;
+          if (!Number(it.createdAt)) it.createdAt = now;
+        });
         showAllMonths = true;
         persist();
         renderChips();
