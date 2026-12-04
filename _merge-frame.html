@@ -97,7 +97,7 @@ const SCEN = [
     name: 'S3-c 앱의 삭제 버튼 경로가 deletedItems 를 남기고 전파',
     local: seedState({ items: [item('X', '지울 것', D(-90000))] }),
     cloud: { items: [item('X', '지울 것', D(-90000))], platforms: DEF_P, malls: DEF_M, monthlyGoal: 150000, monthlyGoals: {}, deletedItems: {} },
-    act: "deleteItem('X');",
+    act: "setTimeout(function(){var b=document.getElementById('appDialogOk');if(b)b.click();},200);deleteItem('X');",
     check: function (r) {
       const ids = r.cloud.items.map(function (x) { return x.id; });
       return { pass: ids.indexOf('X') < 0 && (r.deleted.X || 0) > 0, note: { cloudIds: ids, deletedItems: r.deleted } };
@@ -133,6 +133,7 @@ const PRELUDE = function (cloudJson) {
   return '<scr' + 'ipt>' +
     'window.__errs = [];' +
     'window.__warns = [];' +
+    'window.__hookLog = [];' +
     'window.addEventListener("error", function (e) { window.__errs.push("error: " + (e.message || "")); });' +
     'window.addEventListener("unhandledrejection", function (e) { window.__errs.push("rejection: " + ((e.reason && e.reason.message) || e.reason)); });' +
     'var __ce = console.error.bind(console); console.error = function () { try { window.__errs.push("console.error: " + Array.prototype.join.call(arguments, " ")); } catch (x) {} __ce.apply(null, arguments); };' +
@@ -145,6 +146,7 @@ const PRELUDE = function (cloudJson) {
     '  try {' +
     '    if (u.indexOf("/rest/v1/rpc/vault_sync_login") !== -1) {' +
     '      var b = JSON.parse(opts.body);' +
+    '      window.__hookLog.push("login dataNull=" + !(window.__cloud && window.__cloud.data));' +
     '      if (!window.__cloud.data) { window.__cloud.user = b.p_user; window.__cloud.data = JSON.parse(JSON.stringify(b.p_init_data)); return __json({ ok: true, created: true, data: window.__cloud.data }); }' +
     '      if (window.__cloud.user !== b.p_user) return __json({ ok: false });' +
     '      return __json({ ok: true, created: false, data: JSON.parse(JSON.stringify(window.__cloud.data)) });' +
@@ -153,6 +155,7 @@ const PRELUDE = function (cloudJson) {
     '      var b2 = JSON.parse(opts.body);' +
     '      window.__cloud.data = JSON.parse(JSON.stringify(b2.p_data));' +
     '      window.__cloud.saves += 1;' +
+    '      window.__hookLog.push("save items=" + ((b2.p_data && b2.p_data.items) || []).length + " deleted=" + JSON.stringify((b2.p_data && b2.p_data.deletedItems) || {}));' +
     '      return __json({ ok: true });' +
     '    }' +
     '    if (u.indexOf("/rest/v1/notices") !== -1) return __json([]);' +
@@ -183,12 +186,13 @@ function collect(w) {
   const res = await window['fe' + 'tch']('./index.html?fp=' + Date.now(), { cache: 'no-store' });
   const appHtml = await res.text();
 
+  const cloudJson = JSON.stringify(cfg.cloud);
   const f = document.createElement('iframe');
   f.style.cssText = 'width:1100px;height:900px;border:0';
   document.body.appendChild(f);
   const d = f.contentDocument;
   d.open();
-  d.write('<!DOCTYPE html>\n' + PRELUDE(JSON.stringify(cfg.cloud)) + appHtml);
+  d.write('<!DOCTYPE html>\n' + PRELUDE(cloudJson) + appHtml);
   d.close();
 
   const w = f.contentWindow;
@@ -205,7 +209,9 @@ function collect(w) {
       let verdict = { pass: false, note: 'check failed' };
       try { verdict = cfg.check(got); } catch (e) { verdict = { pass: false, note: 'check error: ' + e.message }; }
       out = { idx: idx, name: cfg.name, pass: !!verdict.pass, note: verdict.note, saves: got.saves,
-        hasMerge: got.hasMerge, errs: got.errs, warns: got.warns, htmlLen: appHtml.length };
+        hasMerge: got.hasMerge, errs: got.errs, warns: got.warns, htmlLen: appHtml.length,
+        dbg: { cloudSeed: cloudJson.slice(0, 200), hookLog: JSON.parse(w.eval('JSON.stringify(window.__hookLog)')),
+               cloudType: w.eval('typeof window.__cloud'), ttl: w.eval('String(typeof DELETED_TTL_MS)') } };
     } catch (e) {
       out = { idx: idx, name: cfg.name, pass: false, note: 'fatal: ' + e.message, errs: ['fatal'] };
     }

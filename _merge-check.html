@@ -16,6 +16,8 @@
 const out = document.getElementById('out');
 const total = 8;
 const results = [];
+const onlyParam = new URLSearchParams(location.search).get('only');
+const queue = onlyParam ? onlyParam.split(',').map(Number) : [0,1,2,3,4,5,6,7];
 let i = 0;
 
 function log(s) {
@@ -23,14 +25,14 @@ function log(s) {
 }
 
 function next() {
-  if (i >= total) {
+  if (i >= queue.length) {
     const pass = results.filter(function (r) { return r.pass; }).length;
     const errs = results.filter(function (r) { return (r.errs || []).length > 0; });
     out.textContent += '\n=== SUMMARY ' + pass + '/' + total + ' PASS, error scenarios: ' + errs.length + ' ===';
     document.title = 'DONE ' + pass + '/' + total;
     return;
   }
-  const idx = i;
+  const idx = queue[i];
   log('▶ scenario ' + idx + ' 시작');
   const f = document.createElement('iframe');
   f.src = './_merge-frame.html?s=' + idx;
