@@ -1167,35 +1167,6 @@
       color: #2d6a4f;
       border-color: rgba(127, 160, 135, 0.45);
     }
-    /* 새로고침 버튼 (헤더 아이콘) */
-    .refresh-btn {
-      flex-shrink: 0;
-      width: 34px;
-      height: 34px;
-      padding: 0;
-      border-radius: 50%;
-      background: var(--glass);
-      border: 1px solid var(--glass-border);
-      color: var(--accent-dark);
-      box-shadow: var(--shadow-sm);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
-      line-height: 1;
-      -webkit-tap-highlight-color: transparent;
-      transition: transform 0.15s ease, background 0.2s ease;
-    }
-    .refresh-btn:active { transform: scale(0.9); background: var(--glass-strong); }
-    .refresh-btn[disabled] { opacity: 0.8; cursor: default; }
-    .refresh-btn .refresh-icon { display: block; }
-    .refresh-btn.spinning .refresh-icon { animation: refresh-spin 0.8s linear infinite; }
-    @keyframes refresh-spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
     /* 상단 공지 / 오픈 일정 배너 */
     .notice-banner {
       display: flex;
@@ -1587,7 +1558,6 @@
       <h1>내돈내산금지X</h1>
     </div>
     <div class="header-actions">
-      <button class="refresh-btn" id="refreshBtn" type="button" onclick="hardRefresh()" aria-label="새로고침" title="새로고침"><span class="refresh-icon">🔄</span></button>
       <button class="sync-btn" id="syncBtn" onclick="openSyncModal()">☁️ 동기화</button>
     </div>
   </div>
@@ -2236,7 +2206,10 @@
   const SYNC_CRED_KEY = 'nayul_exp_cloud_cred_v1';
 
   let cloudCred = JSON.parse(localStorage.getItem(SYNC_CRED_KEY) || 'null');
-  let cloudSaveTimer = null;
+  let cloudSaveTimer = null;      // 자동 저장 대기 타이머 (아직 안 돌았으면 null 아님)
+  let cloudSaveInFlight = null;   // 진행 중인 vault_save 체인의 Promise (없으면 null)
+  let cloudSaveQueued = false;    // 저장 중에 새 변경이 들어와 한 번 더 저장해야 함
+  let cloudDirty = false;         // 마지막 저장 시작 이후 로컬 변경이 남아 있음
   let noticesCache = [];
 
   async function sbRpc(fn, body) {
@@ -2293,19 +2266,63 @@
     renderList();
   }
 
+  /* ── 클라우드 자동 저장 ──
+   * 타이머(대기) / 진행 중인 저장(Promise) / 저장 큐 / 로컬 변경 여부를 따로 관리한다.
+   * 예전 코드는 setTimeout 콜백에서 cloudSaveTimer 를 비우지 않아 한 번 저장이 일어나면
+   * 값이 영구히 남았고, 그 때문에 pullFromCloud 가 늘 막히고(자동·수동 당겨오기 모두 중단)
+   * hardRefresh 가 늘 "대기 중"으로 판단해 옛 로컬 데이터로 클라우드를 덮어썼다.
+   * (상단 🔄 새로고침 버튼은 제거됨. 동기화 모달의 '지금 새로고침'과 앱 복귀 자동 반영은 그대로 동작한다.) */
+  function hasPendingCloudSave() {
+    return cloudSaveTimer !== null || cloudSaveInFlight !== null || cloudSaveQueued || cloudDirty;
+  }
+
+  async function saveVaultToCloud() {
+    if (!cloudCred) return null;
+    try {
+      return await sbRpc('vault_save', {
+        p_user: cloudCred.user,
+        p_pin_hash: cloudCred.pinHash,
+        p_data: currentVaultPayload()
+      });
+    } catch (err) {
+      console.error('cloud save error', err);
+      return null;
+    }
+  }
+
+  // 대기 중 타이머를 기다리지 않고 바로 저장한다. 이미 저장 중이면 그것이 끝난 뒤 최신 내용으로 한 번 더 저장한다.
+  function runCloudSave() {
+    if (!cloudCred) return Promise.resolve(null);
+    if (cloudSaveInFlight) {
+      if (cloudDirty) cloudSaveQueued = true;
+      return cloudSaveInFlight;
+    }
+    cloudSaveInFlight = (async () => {
+      let result = null;
+      try {
+        do {
+          cloudSaveQueued = false;
+          cloudDirty = false;
+          result = await saveVaultToCloud();
+          // 저장 실패 시 로컬이 앞선 상태이므로, 당겨오기로 덮어쓰지 않도록 변경 표시를 남긴다
+          if (result === null) cloudDirty = true;
+        } while (cloudSaveQueued && cloudCred);
+      } finally {
+        cloudSaveInFlight = null;
+        cloudSaveQueued = false;
+      }
+      return result;
+    })();
+    return cloudSaveInFlight;
+  }
+
   function scheduleCloudSave() {
     if (!cloudCred) return;
+    cloudDirty = true;
     clearTimeout(cloudSaveTimer);
-    cloudSaveTimer = setTimeout(async () => {
-      try {
-        await sbRpc('vault_save', {
-          p_user: cloudCred.user,
-          p_pin_hash: cloudCred.pinHash,
-          p_data: currentVaultPayload()
-        });
-      } catch (err) {
-        console.error('cloud save error', err);
-      }
+    cloudSaveTimer = setTimeout(() => {
+      cloudSaveTimer = null;   // ← 타이머가 발동했으면 반드시 비운다 (예전 버그의 원인)
+      runCloudSave();
     }, 500);
   }
 
@@ -2588,8 +2605,12 @@
   let isPullingCloud = false;
   // silent = true 이면 앱 전환·복귀 때 부르는 자동 반영 → 토스트 없이 조용히 처리
   async function pullFromCloud(silent = false) {
-    // 저장 대기 중인 로컬 변경이 있으면 그게 최신 → 클라우드로 덮어쓰지 않는다
-    if (!cloudCred || cloudSaveTimer || isPullingCloud) return;
+    // 저장 대기 중인 로컬 변경(타이머·저장 중·큐)이 있으면 그게 최신 → 클라우드로 덮어쓰지 않는다
+    if (!cloudCred || isPullingCloud) return;
+    if (hasPendingCloudSave()) {
+      if (!silent) showToast('방금 바뀐 기록을 저장하는 중이에요. 잠깐 뒤 다시 눌러 주세요');
+      return;
+    }
     isPullingCloud = true;
     try {
       const res = await sbRpc('vault_sync_login', {
@@ -2606,67 +2627,6 @@
     } finally {
       isPullingCloud = false;
     }
-  }
-
-  /* ── 상단 새로고침 버튼: 대기 중 저장 → 서비스워커 업데이트 → 페이지 새로고침 ── */
-  let isRefreshing = false;
-  async function hardRefresh() {
-    if (isRefreshing) return;
-    const btn = document.getElementById('refreshBtn');
-
-    // 작성 중인 기록이 있으면 먼저 확인 (새로고침하면 사라지는 내용)
-    const itemModal = document.getElementById('modalBackdrop');
-    if (itemModal && itemModal.classList.contains('open') && getItemFormSnap() !== itemInitialSnap) {
-      if (!(await appConfirm('작성 중인 내용이 사라집니다. 새로고침할까요?', '새로고침', true))) return;
-    }
-
-    isRefreshing = true;
-    if (btn) { btn.classList.add('spinning'); btn.disabled = true; }
-
-    // 1) 저장 대기 중인 로컬 변경이 있을 때만 클라우드로 밀어 넣는다.
-    //    대기 중이 아니면(clearTimeout 만 하는 경우) 이 기기의 옛 기록이 최신 클라우드 기록을
-    //    덮어쓸 수 있으므로 vault_save 를 보내지 않는다.
-    const hasPendingSave = Boolean(cloudSaveTimer);
-    try {
-      if (cloudSaveTimer) { clearTimeout(cloudSaveTimer); cloudSaveTimer = null; }
-      if (hasPendingSave && cloudCred) {
-        await sbRpc('vault_save', {
-          p_user: cloudCred.user,
-          p_pin_hash: cloudCred.pinHash,
-          p_data: currentVaultPayload()
-        });
-      }
-    } catch (err) {
-      console.warn('새로고침 전 클라우드 저장 실패:', err);
-    }
-
-    // 2) 서비스워커 새 버전 확인 → 기다리는 워커가 있으면 바로 활성화
-    try {
-      if ('serviceWorker' in navigator) {
-        const reg = await navigator.serviceWorker.getRegistration();
-        if (reg) {
-          await reg.update();
-          if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING');
-          if (reg.installing) {
-            const w = reg.installing;
-            await new Promise((resolve) => {
-              const done = () => resolve();
-              w.addEventListener('statechange', () => {
-                if (w.state === 'installed' || w.state === 'redundant') done();
-              });
-              setTimeout(done, 1500);
-            });
-          }
-        }
-      }
-    } catch (err) {
-      console.warn('서비스워커 업데이트 확인 실패:', err);
-    }
-
-    // 3) 최신 배포본·공지·동기화 데이터를 다시 불러오도록 새로고침
-    location.reload();
-    // 혹시 reload 가 막히는 환경(WebView 등)에서는 한 번 더 시도
-    setTimeout(() => { try { location.reload(); } catch (e) {} }, 1200);
   }
 
   async function doCloudLogout() {
@@ -2900,7 +2860,7 @@
   (function initCloudAutoPull() {
     let lastPullAt = 0;
     const pullQuiet = () => {
-      if (!cloudCred || cloudSaveTimer || isPullingCloud || document.hidden) return;
+      if (!cloudCred || isPullingCloud || document.hidden || hasPendingCloudSave()) return;
       const now = Date.now();
       if (now - lastPullAt < 3000) return;
       lastPullAt = now;
