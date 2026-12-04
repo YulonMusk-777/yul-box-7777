@@ -3,7 +3,7 @@
  * - 여행 앱(/yul-box-7777/fukuoka-trip-2026/)과 Supabase 등 외부 요청은 절대 가로채지 않는다.
  * - HTML 은 네트워크 우선(Network-First), 아이콘·매니페스트도 네트워크 우선(실패 시 캐시).
  */
-const VERSION = 'v1.7.1';
+const VERSION = 'v1.7.2';
 const CACHE = 'yulbox-tracker-' + VERSION;
 const SCOPE = self.registration.scope;                 // .../yul-box-7777/
 const SCOPE_PATH = new URL(SCOPE).pathname;            // /yul-box-7777/
