@@ -1548,6 +1548,120 @@
     }
     .ai-draft-card .btn-select-group { gap: 6px; }
     .ai-draft-card .sel-btn { padding: 7px 10px; font-size: 12px; }
+    /* 리뷰 초안: 상세설명·가이드 입력 */
+    .guide-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px dashed rgba(140, 122, 107, 0.32);
+      background: rgba(255, 255, 255, 0.7);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--sub);
+      cursor: pointer;
+      text-align: left;
+    }
+    .guide-toggle.open {
+      border-style: solid;
+      border-color: rgba(138, 118, 201, 0.5);
+      color: #6f5bab;
+      background: rgba(240, 236, 252, 0.72);
+    }
+    .guide-toggle-opt { font-weight: 600; opacity: 0.7; }
+    .guide-toggle-arrow { font-size: 11px; transition: transform 0.15s ease; }
+    .guide-toggle.open .guide-toggle-arrow { transform: rotate(180deg); }
+    .guide-wrap { display: flex; flex-direction: column; gap: 4px; }
+    .guide-textarea {
+      width: 100%;
+      min-height: 96px;
+      resize: vertical;
+      padding: 11px 13px;
+      border-radius: 13px;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(140, 122, 107, 0.18);
+      box-shadow: inset 0 1px 2px rgba(60, 48, 38, 0.03);
+      outline: none;
+      box-sizing: border-box;
+    }
+    .guide-textarea:focus { border-color: rgba(138, 118, 201, 0.55); }
+    .guide-hint { font-size: 11px; color: var(--muted); text-align: right; padding: 0 2px; line-height: 1.5; }
+    /* 리뷰 초안: 일회성 제품 사진 */
+    .photo-row { display: flex; gap: 7px; align-items: stretch; }
+    .photo-add-btn {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 44px;
+      border-radius: 13px;
+      border: 1px dashed rgba(138, 118, 201, 0.55);
+      background: rgba(240, 236, 252, 0.7);
+      color: #6f5bab;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 10px;
+    }
+    .photo-add-btn:active { transform: scale(0.99); }
+    .photo-add-btn:disabled { opacity: 0.55; cursor: default; }
+    .photo-oneshot { font-size: 10.5px; font-weight: 700; color: #a08cc8; white-space: nowrap; }
+    .photo-clear-btn {
+      flex: 0 0 auto;
+      height: 44px;
+      padding: 0 13px;
+      border-radius: 13px;
+      border: 1px solid rgba(140, 122, 107, 0.2);
+      background: rgba(255, 255, 255, 0.82);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--sub);
+      cursor: pointer;
+    }
+    .photo-strip { display: flex; gap: 7px; overflow-x: auto; padding: 2px 1px; }
+    .photo-thumb {
+      position: relative;
+      flex: 0 0 auto;
+      width: 72px;
+      height: 72px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(140, 122, 107, 0.18);
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(60, 48, 38, 0.06);
+    }
+    .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-thumb-x {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(40, 32, 26, 0.62);
+      color: #fff;
+      font-size: 10px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .photo-hint { font-size: 11px; color: var(--muted); line-height: 1.5; }
     .ai-draft-actions { display: flex; gap: 7px; align-items: stretch; }
     .ai-write-btn {
       flex: 1 1 auto;
@@ -2033,6 +2147,21 @@
           <span class="hint-tag">AI가 대신 써 줘요</span>
         </label>
         <div class="ai-draft-card">
+          <button type="button" class="guide-toggle" id="reviewGuideToggle" onclick="toggleReviewGuide()">
+            <span>📝 상세설명 / 체험단 가이드 <span class="guide-toggle-opt">(선택)</span></span>
+            <span class="guide-toggle-arrow">▾</span>
+          </button>
+          <div class="guide-wrap" id="reviewGuideWrap" style="display:none;">
+            <textarea id="fReviewGuide" class="guide-textarea" rows="5" autocomplete="off" spellcheck="false" placeholder="상품 상세페이지 내용, 꼭 넣어야 하는 키워드, 체험단 가이드를 붙여넣어 주세요. AI가 이 내용까지 반영해서 더 구체적으로 써요."></textarea>
+            <div class="guide-hint" id="reviewGuideHint">붙여넣은 내용은 이 상품 기록에만 저장돼요</div>
+          </div>
+          <div class="photo-row">
+            <button type="button" class="photo-add-btn" id="reviewPhotoAddBtn" onclick="pickReviewPhotos()">📷 제품 사진 첨부 <span class="photo-oneshot">일회성 · 저장 안 됨</span></button>
+            <button type="button" class="photo-clear-btn" id="reviewPhotoClearBtn" onclick="clearReviewPhotos(true)" style="display:none;">비우기</button>
+          </div>
+          <input type="file" id="reviewPhotoInput" accept="image/*" multiple style="display:none;" onchange="onReviewPhotoPick(event)" />
+          <div class="photo-strip" id="reviewPhotoStrip" style="display:none;"></div>
+          <div class="photo-hint" id="reviewPhotoHint" style="display:none;"></div>
           <input type="text" id="fReviewPoint" autocomplete="off" placeholder="내 한 줄 포인트 (선택) 예: 향이 은은함, 배송 빠름" />
           <div class="btn-select-group" id="fDraftToneGroup" data-tone="random"></div>
           <div class="ai-draft-actions">
@@ -2816,6 +2945,7 @@
       tax: !!document.getElementById('fTax')?.checked,
       draft: document.getElementById('fReviewDraft')?.value || '',
       pt: document.getElementById('fReviewPoint')?.value || '',
+      guide: document.getElementById('fReviewGuide')?.value || '',
       tone: document.getElementById('fDraftToneGroup')?.dataset.tone || 'random'
     });
   }
@@ -2866,6 +2996,8 @@
       const el = document.getElementById(id);
       if (el && el.classList.contains('open')) el.classList.remove('open');
     });
+    // 일회성 제품 사진은 모달이 닫히는 즉시 메모리에서 비운다(저장된 곳 없음).
+    try { clearReviewPhotos(false); } catch (e) {}
     // 닫기 버튼·배경 탭·저장으로 닫아도 쌓인 히스토리 항목을 함께 비워서,
     // 다음 뒤로가기가 '아무 일도 없는 한 번'이 되지 않게 한다.
     if (!fromPop && history.state && history.state.modal) {
@@ -3947,6 +4079,7 @@
     document.getElementById('fDiscount').value = '';
     document.getElementById('fTax').checked = false;
     resetDraftUI();
+    clearReviewPhotos(false);
 
     formPlat = '';
     formMall = '';
@@ -3989,6 +4122,7 @@
     document.getElementById('fDiscount').value = fmtMoneyVal(getItemDiscount(it));
     document.getElementById('fTax').checked = !!it.tax;
     fillDraftUI(it);
+    clearReviewPhotos(false);   // 다른 상품을 열면 이전 상품 사진은 남지 않는다
 
     renderModalSelectors();
     pushModalState('item');
@@ -4039,6 +4173,9 @@
       const _pt = (document.getElementById('fReviewPoint')?.value || '').trim();
       if (_pt) payload.reviewPoint = _pt;
     }
+    // 상세설명·체험단 가이드 (비어 있으면 저장하지 않음 → 지우고 저장하면 항목에서도 사라짐)
+    const _guide = (document.getElementById('fReviewGuide')?.value || '').trim();
+    if (_guide) payload.reviewGuide = _guide.slice(0, 3000);
 
     if (editId) {
       const idx = items.findIndex(x => x.id === editId);
@@ -4370,6 +4507,11 @@ async function callGemini(model, key, prompt, maxTokens, temperature, opts) {
   const o = opts || {};
   const timeoutMs = o.timeoutMs || AI_GEN_TIMEOUT_MS;
   const thinking = aiThinkingConfig(model);
+  // 일회성 제품 사진은 inlineData로만 실어 보낸다(저장하지 않음).
+  const parts = [{ text: prompt }];
+  (o.images || []).forEach(img => {
+    if (img && img.base64) parts.push({ inlineData: { mimeType: img.mime || 'image/jpeg', data: img.base64 } });
+  });
   const buildBody = (withThinking) => {
     const generationConfig = {
       temperature: temperature == null ? 1.0 : temperature,
@@ -4379,7 +4521,7 @@ async function callGemini(model, key, prompt, maxTokens, temperature, opts) {
     };
     if (withThinking && thinking) generationConfig.thinkingConfig = thinking;
     return {
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      contents: [{ role: 'user', parts: parts }],
       generationConfig: generationConfig
     };
   };
@@ -4425,6 +4567,14 @@ async function callGemini(model, key, prompt, maxTokens, temperature, opts) {
 async function callOpenAI(model, key, prompt, maxTokens, temperature, opts) {
   const ctrl = new AbortController();
   const timeoutMs = (opts && opts.timeoutMs) || AI_GEN_TIMEOUT_MS;
+  const images = (opts && opts.images) || [];
+  // 사진이 있으면 image_url(data URL) 파트로, 없으면 지금처럼 문자열 하나로 보낸다.
+  const userContent = images.length
+    ? [{ type: 'text', text: prompt }].concat(images.filter(img => img && img.base64).map(img => ({
+        type: 'image_url',
+        image_url: { url: 'data:' + (img.mime || 'image/jpeg') + ';base64,' + img.base64 }
+      })))
+    : prompt;
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   let res, data;
   try {
@@ -4435,7 +4585,7 @@ async function callOpenAI(model, key, prompt, maxTokens, temperature, opts) {
         model: model,
         messages: [
           { role: 'system', content: '당신은 한국 쇼핑몰에 실제로 물건을 사서 쓴 구매자입니다. 요청받은 리뷰 본문만 한국어로 씁니다.' },
-          { role: 'user', content: prompt }
+          { role: 'user', content: userContent }
         ],
         temperature: temperature == null ? 1.0 : temperature,
         top_p: 0.95,
@@ -4458,16 +4608,17 @@ async function callOpenAI(model, key, prompt, maxTokens, temperature, opts) {
   const text = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
   return { text: String(text).trim(), model };
 }
-async function aiGenerate(prompt, maxTokens) {
+async function aiGenerate(prompt, maxTokens, images) {
   const provider = aiCfg.provider;
   const key = (aiCfg.keys[provider] || '').trim();
   if (!key) { const e = new Error('NO_KEY'); e.status = 0; throw e; }
+  const imgs = Array.isArray(images) ? images : [];
   let lastErr = null;
   for (const model of aiModelChain()) {
     try {
       const r = provider === 'gemini'
-        ? await callGemini(model, key, prompt, maxTokens || 3072, 1.0)
-        : await callOpenAI(model, key, prompt, maxTokens || 900, 1.0);
+        ? await callGemini(model, key, prompt, maxTokens || 3072, 1.0, { images: imgs })
+        : await callOpenAI(model, key, prompt, maxTokens || 900, 1.0, { images: imgs });
       if (!r.text) { const e = new Error('AI가 빈 답을 보냈어요. 다시 한 번 눌러 주세요.'); e.status = 0; throw e; }
       return r;
     } catch (e) {
@@ -4536,19 +4687,29 @@ function buildReviewPrompt(o) {
   const length = DRAFT_LENGTH_BY_TONE[o.tone === 'random' ? 'random' : toneKey] || DRAFT_LENGTH_BY_TONE.random;
   const ending = randOf(DRAFT_ENDINGS);
   const nonce = Math.random().toString(36).slice(2, 7).toUpperCase();
+  const guide = String(o.guide || '').trim();
+  const photoCount = Number(o.photoCount) || 0;
   const typeHint = o.reviewType === '포토리뷰'
     ? '사진을 2~3장 올린 사람처럼, 사진에서 보이는 색감·질감·크기를 한두 번 언급해 주세요.'
     : (o.reviewType === '텍스트리뷰'
       ? '사진 없이 글로만 쓴 리뷰입니다. 사진 이야기는 하지 마세요.'
       : (o.reviewType === '별점만' ? '아주 짧게 한두 문장으로 남기는 리뷰입니다.' : '구매 후 남기는 짧은 리뷰입니다.'));
 
-  return [
+  const lines = [
     '한국 온라인 쇼핑몰에 올릴 리뷰를 대신 써 주세요. 당신은 그 상품을 직접 사서 며칠 써 본 구매자입니다.',
     '',
     '[쇼핑몰] ' + (o.mall || '온라인 쇼핑몰'),
     '[상품명] ' + o.title,
-    '[리뷰 유형] ' + (o.reviewType || '텍스트리뷰') + ' — ' + typeHint,
-    '[내가 강조하고 싶은 점] ' + (o.point || '없음 (상품명에서 자연스럽게 유추)'),
+    '[리뷰 유형] ' + (o.reviewType || '텍스트리뷰') + ' — ' + typeHint
+  ];
+  if (guide) {
+    lines.push('', '[상품 상세설명·체험단 가이드] (아래 내용을 사실 근거로 삼아라)', guide.slice(0, 5000));
+  }
+  if (photoCount > 0) {
+    lines.push('', '[제품 사진] ' + photoCount + '장을 함께 보냈습니다. 사진에서 실제로 보이는 것만 근거로 삼으세요.');
+  }
+  lines.push(
+    '[내가 강조하고 싶은 점] ' + (o.point || ('없음 (상품명' + (guide ? '·상세설명' : '') + '에서 자연스럽게 유추)')),
     '[말투] ' + TONE_GUIDE[toneKey],
     '[이번 리뷰의 관점] ' + perspective.name + ' — ' + perspective.guide,
     '[첫 문장 시작 방식] "' + opener + '" 에서 출발 (문장을 그대로 베끼지 말고 자연스럽게 이어 가기)',
@@ -4557,13 +4718,27 @@ function buildReviewPrompt(o) {
     '[요청 고유번호] #' + nonce,
     '',
     '지킬 것:',
-    '1. 실제로 써 본 사람처럼 구체적으로. 상품명·카테고리에서 알 수 있는 일반적인 사실만 말하고, 확인되지 않은 성분·수치·효능·인증은 지어내지 않는다.',
+    '1. 실제로 써 본 사람처럼 구체적으로. 상품명·카테고리' + (guide ? '·상세설명' : '') + (photoCount > 0 ? '·사진' : '') + '에서 알 수 있는 사실만 말하고, 확인되지 않은 성분·수치·효능·인증은 지어내지 않는다.',
     "2. '체험단', '협찬', '광고', '리뷰 이벤트', '업체에서 제공' 같은 표현은 쓰지 않는다.",
-    '3. 분량을 꼭 지킨다. 반드시 공백 포함 300자 이상(권장 320~450자)으로 쓴다. [분량]에 적힌 범위가 있으면 그 범위를 따른다. 짧으면 더 쓴다.',,
+    '3. 분량을 꼭 지킨다. 반드시 공백 포함 300자 이상(권장 320~450자)으로 쓴다. [분량]에 적힌 범위가 있으면 그 범위를 따른다. 짧으면 더 쓴다.',
     '4. 흔한 리뷰 문장을 그대로 쓰지 않는다. 위에 정해진 관점·시작·분량만 따른다. 같은 문장을 반복하지 않는다.',
     '5. 리뷰 본문만 출력한다. 제목, 인사말, 설명, 따옴표, 번호 매기기는 넣지 않는다.',
     '6. 한국어로만 쓴다.'
-  ].join('\n');
+  );
+  if (guide) {
+    lines.push(
+      '7. [상품 상세설명·체험단 가이드]의 제품 특징·사용법·용량·색상·구성 같은 내용을 실제로 써 본 사람처럼 구체적으로 녹인다.',
+      '8. 가이드에 꼭 넣어야 하는 키워드나 문구가 있으면 어색하지 않게 문장 안에 자연스럽게 넣는다. 상세설명 문장을 그대로 길게 베끼지는 않는다.',
+      "9. 가이드에 금지어·주의사항이 있으면 반드시 지킨다. 상세설명과 사진이 서로 다르면 사진에서 보이는 쪽을 따른다."
+    );
+  }
+  if (photoCount > 0) {
+    lines.push(
+      '10. 첨부한 사진에서 보이는 제품 특징(패키지·용기·색상·재질·제형·라벨 표기·구성품)을 읽고, 눈에 띄는 것을 리뷰에 1~3번 자연스럽게 언급한다.',
+      '11. 사진에 없는 성분·수치·효능·향·맛은 지어내지 않는다. 사진에서 확인된 것만 말한다.'
+    );
+  }
+  return lines.join('\n');
 }
 function cleanDraftText(t) {
   let s = String(t || '').trim();
@@ -4620,6 +4795,7 @@ function resetDraftUI() {
   if (ta) ta.value = '';
   const pt = document.getElementById('fReviewPoint');
   if (pt) pt.value = '';
+  setReviewGuide('', false);
   const g = document.getElementById('fDraftToneGroup');
   if (g) g.dataset.tone = 'random';
   renderDraftTones();
@@ -4631,11 +4807,39 @@ function fillDraftUI(it) {
   if (ta) ta.value = it.reviewDraft || '';
   const pt = document.getElementById('fReviewPoint');
   if (pt) pt.value = it.reviewPoint || '';
+  setReviewGuide(it.reviewGuide || '', !!String(it.reviewGuide || '').trim());
   const g = document.getElementById('fDraftToneGroup');
   if (g) g.dataset.tone = DRAFT_TONES.some(t => t.key === it.reviewTone) ? it.reviewTone : 'random';
   renderDraftTones();
   setDraftStatus(it.reviewDraft ? '저장된 초안이에요. 다시 쓰면 새 버전으로 바뀌어요.' : '', '');
   updateDraftButtons();
+}
+/* ---- 상세설명 / 체험단 가이드 ---- */
+function updateReviewGuideHint() {
+  const el = document.getElementById('reviewGuideHint');
+  const ta = document.getElementById('fReviewGuide');
+  if (!el || !ta) return;
+  const n = ta.value.trim().length;
+  el.textContent = n
+    ? n.toLocaleString('ko-KR') + '자 · 이 상품 기록에만 저장되고, 사진은 저장되지 않아요'
+    : '붙여넣은 내용은 이 상품 기록에만 저장돼요';
+}
+function setReviewGuide(text, open) {
+  const ta = document.getElementById('fReviewGuide');
+  if (ta) ta.value = text || '';
+  toggleReviewGuide(!!open);
+  updateReviewGuideHint();
+}
+function toggleReviewGuide(force) {
+  const wrap = document.getElementById('reviewGuideWrap');
+  const btn = document.getElementById('reviewGuideToggle');
+  if (!wrap || !btn) return;
+  const open = (typeof force === 'boolean') ? force : (wrap.style.display === 'none');
+  wrap.style.display = open ? 'flex' : 'none';
+  btn.classList.toggle('open', open);
+  if (open && typeof force !== 'boolean') {
+    try { document.getElementById('fReviewGuide').focus({ preventScroll: true }); } catch (e) {}
+  }
 }
 function saveDraftToCurrentItem(text, point, tone) {
   const editId = (document.getElementById('editId')?.value || '');
@@ -4662,14 +4866,19 @@ async function aiWriteDraft() {
   }
   const point = (document.getElementById('fReviewPoint')?.value || '').trim();
   const tone = draftTone();
-  const prompt = buildReviewPrompt({ mall: formMall || '', title, reviewType: formReview || '', point, tone });
+  const guide = (document.getElementById('fReviewGuide')?.value || '').trim();
+  // 일회성 사진: 이 순간 API 요청에만 실리고 어디에도 저장하지 않는다.
+  const images = reviewPhotos.map(p => ({ mime: p.mime || 'image/jpeg', base64: p.base64 }));
+  const prompt = buildReviewPrompt({ mall: formMall || '', title, reviewType: formReview || '', point, tone, guide, photoCount: images.length });
   aiGenerating = true;
   const btn = document.getElementById('aiWriteBtn');
   btn.disabled = true;
   btn.textContent = '✨ 쓰는 중...';
-  setDraftStatus('AI가 리뷰를 쓰고 있어요. 보통 3~10초 걸려요.', 'busy');
+  setDraftStatus(images.length
+    ? 'AI가 첨부한 사진 ' + images.length + '장까지 보고 리뷰를 쓰고 있어요. 보통 5~15초 걸려요.'
+    : 'AI가 리뷰를 쓰고 있어요. 보통 3~10초 걸려요.', 'busy');
   try {
-    const res = await aiGenerate(prompt, 3072);
+    const res = await aiGenerate(prompt, 3072, images);
     const text = cleanDraftText(res.text);
     if (!text) throw new Error('AI가 빈 답을 보냈어요. 다시 눌러 주세요.');
     ta.value = text;
@@ -4706,12 +4915,139 @@ function copyDraftText() {
   }
 }
 
+/* ================= 📷 일회성 제품 사진 (메모리 전용) =================
+ * - reviewPhotos는 브라우저 메모리에만 있다. localStorage·상품 데이터(reviewDraft 등)·
+ *   Supabase 동기화·백업 어디에도 넣지 않는다. (저장 용량 증가 0)
+ * - 모달을 닫거나 다른 상품을 열거나 [비우기]를 누르면 즉시 사라진다.
+ * - API로 보낼 때만 긴 변 1024px JPEG(base64)로 줄여 전송한다.
+ */
+const REVIEW_PHOTO_MAX = 3;
+const REVIEW_PHOTO_MAX_SIDE = 1024;
+const REVIEW_PHOTO_QUALITY = 0.82;
+const REVIEW_PHOTO_MAX_BYTES = 8 * 1024 * 1024;   // 한 장 8MB까지(그 뒤 리사이즈·압축)
+let reviewPhotos = [];
+let reviewPhotoBusy = false;
+
+function pickReviewPhotos() {
+  if (reviewPhotoBusy) return;
+  if (reviewPhotos.length >= REVIEW_PHOTO_MAX) { showToast('사진은 최대 ' + REVIEW_PHOTO_MAX + '장까지예요'); return; }
+  const input = document.getElementById('reviewPhotoInput');
+  if (input) input.click();
+}
+
+function compressReviewPhoto(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !/^image\//.test(file.type || '')) { reject(new Error('사진 파일만 올릴 수 있어요.')); return; }
+    if (file.size > REVIEW_PHOTO_MAX_BYTES) { reject(new Error('사진 한 장은 8MB 이하로 올려 주세요.')); return; }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const sw = img.naturalWidth || img.width, sh = img.naturalHeight || img.height;
+        if (!sw || !sh) throw new Error('사진 크기를 읽지 못했어요.');
+        const scale = Math.min(1, REVIEW_PHOTO_MAX_SIDE / Math.max(sw, sh));
+        const w = Math.max(1, Math.round(sw * scale)), h = Math.max(1, Math.round(sh * scale));
+        const cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#ffffff';              // 투명 PNG가 검게 나오지 않게
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = cv.toDataURL('image/jpeg', REVIEW_PHOTO_QUALITY);
+        const base64 = dataUrl.split(',')[1] || '';
+        URL.revokeObjectURL(url);
+        if (!base64) throw new Error('사진을 변환하지 못했어요.');
+        resolve({
+          id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+          mime: 'image/jpeg',
+          base64: base64,
+          w: w, h: h,
+          kb: Math.max(1, Math.round(base64.length * 0.75 / 1024))
+        });
+      } catch (e) {
+        URL.revokeObjectURL(url);
+        reject(e);
+      }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('이 사진 형식은 읽을 수 없어요. JPG·PNG 사진으로 올려 주세요.')); };
+    img.src = url;
+  });
+}
+
+async function onReviewPhotoPick(ev) {
+  const input = ev && ev.target;
+  const files = Array.from((input && input.files) || []);
+  if (input) input.value = '';              // 같은 사진을 다시 골라도 선택되게
+  if (!files.length) return;
+  const room = REVIEW_PHOTO_MAX - reviewPhotos.length;
+  if (room <= 0) { showToast('사진은 최대 ' + REVIEW_PHOTO_MAX + '장까지예요'); return; }
+  const use = files.slice(0, room);
+  if (files.length > room) showToast('사진은 최대 ' + REVIEW_PHOTO_MAX + '장까지라 ' + room + '장만 담았어요');
+  reviewPhotoBusy = true;
+  const hint = document.getElementById('reviewPhotoHint');
+  if (hint) { hint.style.display = ''; hint.textContent = '사진을 줄이는 중이에요...'; }
+  const errors = [];
+  for (const f of use) {
+    try { reviewPhotos.push(await compressReviewPhoto(f)); }
+    catch (e) { errors.push((e && e.message) || '사진을 읽지 못했어요.'); }
+  }
+  reviewPhotoBusy = false;
+  renderReviewPhotos();
+  if (errors.length) appAlert(errors[0]);
+}
+
+function renderReviewPhotos() {
+  const strip = document.getElementById('reviewPhotoStrip');
+  const hint = document.getElementById('reviewPhotoHint');
+  const clearBtn = document.getElementById('reviewPhotoClearBtn');
+  const addBtn = document.getElementById('reviewPhotoAddBtn');
+  if (!strip) return;
+  if (!reviewPhotos.length) {
+    strip.innerHTML = '';
+    strip.style.display = 'none';
+    if (clearBtn) clearBtn.style.display = 'none';
+    if (hint) { hint.style.display = 'none'; hint.textContent = ''; }
+    if (addBtn) addBtn.disabled = false;
+    return;
+  }
+  strip.innerHTML = reviewPhotos.map(p =>
+    '<div class="photo-thumb"><img src="data:' + (p.mime || 'image/jpeg') + ';base64,' + p.base64 + '" alt="첨부한 제품 사진" />' +
+    '<button type="button" class="photo-thumb-x" aria-label="이 사진 빼기" onclick="removeReviewPhoto(\'' + p.id + '\')">✕</button></div>'
+  ).join('');
+  strip.style.display = 'flex';
+  if (clearBtn) clearBtn.style.display = '';
+  if (addBtn) addBtn.disabled = reviewPhotos.length >= REVIEW_PHOTO_MAX;
+  if (hint) {
+    const kb = reviewPhotos.reduce((s, p) => s + (p.kb || 0), 0);
+    hint.style.display = '';
+    hint.textContent = reviewPhotos.length + '/' + REVIEW_PHOTO_MAX + '장 · 약 ' + kb.toLocaleString('ko-KR') + 'KB · AI 초안을 쓸 때만 전송되고 저장되지 않아요';
+  }
+}
+
+function removeReviewPhoto(id) {
+  reviewPhotos = reviewPhotos.filter(p => p.id !== id);
+  renderReviewPhotos();
+}
+
+function clearReviewPhotos(notify) {
+  const had = reviewPhotos.length > 0;
+  reviewPhotos = [];
+  const input = document.getElementById('reviewPhotoInput');
+  if (input) input.value = '';
+  renderReviewPhotos();
+  if (notify && had) showToast('📷 사진을 비웠어요 · 저장된 곳은 없어요');
+}
+
 (function initAiDraft() {
   renderDraftTones();
   updateAiBtnState();
   updateDraftButtons();
+  updateReviewGuideHint();
+  renderReviewPhotos();
   const ta = document.getElementById('fReviewDraft');
   if (ta) ta.addEventListener('input', updateDraftButtons);
+  const gd = document.getElementById('fReviewGuide');
+  if (gd) gd.addEventListener('input', updateReviewGuideHint);
 })();
 </script>
 <script>
