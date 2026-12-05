@@ -1586,6 +1586,8 @@
     }
     .draft-textarea:focus { border-color: rgba(138, 118, 201, 0.55); }
     .ai-draft-status { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+    .draft-counter { font-size: 11.5px; color: var(--muted); text-align: right; padding: 0 2px; letter-spacing: -0.1px; }
+    .draft-counter.ok { color: #2d6a4f; font-weight: 700; }
     .ai-draft-status.ok { color: #2d6a4f; }
     .ai-draft-status.err { color: #c0503f; }
     .ai-draft-status.busy { color: #6f5bab; }
@@ -2038,6 +2040,7 @@
             <button type="button" class="sub-action-btn" onclick="copyDraftText()">📋 복사</button>
           </div>
           <textarea id="fReviewDraft" class="draft-textarea" rows="6" autocomplete="off" placeholder="AI 초안이 여기에 들어와요. 마음에 안 드는 문장은 직접 고쳐도 돼요."></textarea>
+          <div class="draft-counter" id="aiDraftCounter">공백 포함 0자 · 공백 제외 0자</div>
           <div class="ai-draft-status" id="aiDraftStatus"></div>
         </div>
       </div>
@@ -4168,11 +4171,11 @@ const DRAFT_OPENERS = [
   '한동안 알아보다가 이번에 바꿨어요.',
   '주변 추천으로 샀는데'
 ];
-const DRAFT_LENGTHS = [
-  { text: '3~4문장, 120~200자' },
-  { text: '5~6문장, 200~320자' },
-  { text: '6~8문장, 320~450자' }
-];
+const DRAFT_LENGTH_BY_TONE = {
+  detail: { min: 250, max: 400, text: '공백 포함 250~400자' },
+  short:  { min: 100, max: 150, text: '공백 포함 100~150자' },
+  emoji:  { min: 150, max: 260, text: '공백 포함 150~260자' }
+};
 const DRAFT_ENDINGS = [
   '재구매할 생각이 있다는 말로 마무리',
   '주변에 추천하고 싶다는 말로 마무리',
@@ -4474,7 +4477,7 @@ function buildReviewPrompt(o) {
   const toneKey = o.tone === 'random' ? randOf(['detail', 'short', 'emoji']) : o.tone;
   const perspective = randOf(DRAFT_PERSPECTIVES);
   const opener = randOf(DRAFT_OPENERS);
-  const length = randOf(DRAFT_LENGTHS);
+  const length = DRAFT_LENGTH_BY_TONE[toneKey] || DRAFT_LENGTH_BY_TONE.emoji;
   const ending = randOf(DRAFT_ENDINGS);
   const nonce = Math.random().toString(36).slice(2, 7).toUpperCase();
   const typeHint = o.reviewType === '포토리뷰'
@@ -4493,7 +4496,7 @@ function buildReviewPrompt(o) {
     '[말투] ' + TONE_GUIDE[toneKey],
     '[이번 리뷰의 관점] ' + perspective.name + ' — ' + perspective.guide,
     '[첫 문장 시작 방식] "' + opener + '" 에서 출발 (문장을 그대로 베끼지 말고 자연스럽게 이어 가기)',
-    '[분량] ' + length.text,
+    '[분량] ' + length.text + ' — 이 범위 안에서 쓴다. 체험단 리뷰 최소 조건(공백 포함 100자 이상)은 반드시 넘기고, ' + length.max + '자를 넘기지 않는다.',
     '[마무리] ' + ending,
     '[요청 고유번호] #' + nonce,
     '',
@@ -4543,6 +4546,17 @@ function updateDraftButtons() {
   const btn = document.getElementById('aiWriteBtn');
   const ta = document.getElementById('fReviewDraft');
   if (btn) btn.textContent = (ta && ta.value.trim()) ? '🔄 다른 버전' : '✨ AI 초안 쓰기';
+  updateDraftCounter();
+}
+function updateDraftCounter() {
+  const el = document.getElementById('aiDraftCounter');
+  const ta = document.getElementById('fReviewDraft');
+  if (!el) return;
+  const v = ta ? ta.value : '';
+  const withSpace = v.length;
+  const noSpace = v.replace(/\s/g, '').length;
+  el.textContent = '공백 포함 ' + withSpace + '자 · 공백 제외 ' + noSpace + '자';
+  el.classList.toggle('ok', withSpace >= 100);
 }
 function resetDraftUI() {
   const ta = document.getElementById('fReviewDraft');
@@ -4603,7 +4617,7 @@ async function aiWriteDraft() {
     if (!text) throw new Error('AI가 빈 답을 보냈어요. 다시 눌러 주세요.');
     ta.value = text;
     saveDraftToCurrentItem(text, point, tone);
-    setDraftStatus('✅ 초안 완성 · ' + (res.model || 'AI') + ' · 마음에 안 들면 🔄 다른 버전', 'ok');
+    setDraftStatus('✅ 초안 완성 · ' + (res.model || 'AI') + (text.length < 100 ? ' · 100자 미만이에요. 🔄 한 번 더 눌러 보세요' : ' · 마음에 안 들면 🔄 다른 버전'), 'ok');
   } catch (e) {
     setDraftStatus('❌ ' + aiErrorMessage(e), 'err');
   } finally {
