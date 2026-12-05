@@ -1535,6 +1535,144 @@
       }
       .toast { bottom: 104px; }
     }
+
+    /* ===== AI 리뷰 초안 ===== */
+    .ai-draft-card {
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(140, 122, 107, 0.16);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .ai-draft-card .btn-select-group { gap: 6px; }
+    .ai-draft-card .sel-btn { padding: 7px 10px; font-size: 12px; }
+    .ai-draft-actions { display: flex; gap: 7px; align-items: stretch; }
+    .ai-write-btn {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 44px;
+      border: none;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #8a76c9, #6f5bab);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: 0 6px 16px rgba(111, 91, 171, 0.22);
+    }
+    .ai-write-btn:active { transform: scale(0.98); }
+    .ai-write-btn:disabled { opacity: 0.62; cursor: default; }
+    .draft-textarea {
+      width: 100%;
+      min-height: 132px;
+      resize: vertical;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.62;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(140, 122, 107, 0.18);
+      box-shadow: inset 0 1px 2px rgba(60, 48, 38, 0.03);
+      outline: none;
+      box-sizing: border-box;
+    }
+    .draft-textarea:focus { border-color: rgba(138, 118, 201, 0.55); }
+    .ai-draft-status { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+    .ai-draft-status.ok { color: #2d6a4f; }
+    .ai-draft-status.err { color: #c0503f; }
+    .ai-draft-status.busy { color: #6f5bab; }
+
+    /* AI 설정 모달 */
+    .ai-modal-desc {
+      font-size: 12.5px;
+      color: var(--sub);
+      line-height: 1.6;
+      margin: -4px 0 14px;
+      word-break: keep-all;
+    }
+    .ai-provider-group { display: grid; grid-template-columns: 1fr; gap: 7px; }
+    .ai-provider-btn {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 14px;
+      cursor: pointer;
+      border: 1px solid rgba(140, 122, 107, 0.18);
+      background: rgba(255, 255, 255, 0.8);
+    }
+    .ai-provider-btn.active {
+      border-color: rgba(138, 118, 201, 0.65);
+      background: rgba(240, 236, 252, 0.95);
+      box-shadow: 0 0 0 2px rgba(138, 118, 201, 0.14);
+    }
+    .ai-provider-btn b { font-size: 13.5px; color: var(--text); }
+    .ai-provider-btn span { font-size: 11.5px; color: var(--sub); }
+    .ai-key-wrap { display: flex; gap: 8px; align-items: center; }
+    .ai-key-wrap input { flex: 1; min-width: 0; }
+    .ai-key-wrap .sub-action-btn { height: 50px; padding: 0 12px; }
+    .form-row select.ai-model-select {
+      width: 100%;
+      height: 50px;
+      padding: 0 40px 0 15px;
+      font-size: 14px;
+      font-family: inherit;
+      font-weight: 600;
+      color: var(--text);
+      background-color: rgba(255, 255, 255, 0.85);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238c7a6b' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 15px center;
+      border: 1px solid rgba(140, 122, 107, 0.18);
+      border-radius: 16px;
+      -webkit-appearance: none;
+      appearance: none;
+      box-shadow: 0 2px 8px rgba(60, 48, 38, 0.04), inset 0 1px 2px rgba(60, 48, 38, 0.03);
+      outline: none;
+      cursor: pointer;
+    }
+    .ai-test-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+    .ai-status { font-size: 12px; color: var(--sub); line-height: 1.5; flex: 1 1 100%; word-break: break-all; }
+    .ai-status.ok { color: #2d6a4f; font-weight: 700; }
+    .ai-status.err { color: #c0503f; font-weight: 600; }
+    .ai-save-row { display: flex; gap: 8px; margin-top: 14px; }
+    .ai-save-row .submit-btn { flex: 7 1 0; }
+    .ai-save-row .sub-action-btn { flex: 3 1 0; height: 48px; }
+    .ai-guide {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px dashed rgba(140, 122, 107, 0.3);
+    }
+    .ai-guide-title { font-size: 12.5px; font-weight: 800; color: var(--accent-dark); margin-bottom: 8px; }
+    .ai-guide ol { margin: 0; padding-left: 18px; }
+    .ai-guide li { font-size: 12.5px; color: var(--sub); line-height: 1.65; margin-bottom: 5px; word-break: keep-all; }
+    .ai-guide li b { color: var(--text); }
+    .ai-guide-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 10px;
+      padding: 11px;
+      border-radius: 13px;
+      text-decoration: none;
+      background: linear-gradient(145deg, #6e5f53, #4c4037);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .ai-fine { font-size: 11px; color: var(--muted); line-height: 1.55; margin: 10px 0 0; word-break: keep-all; }
   </style>
 </head>
 <body>
@@ -1558,6 +1696,7 @@
       <h1>내돈내산금지X</h1>
     </div>
     <div class="header-actions">
+      <button class="sync-btn" id="aiSettingsBtn" onclick="openAiSettingsModal()">🤖 AI 설정</button>
       <button class="sync-btn" id="syncBtn" onclick="openSyncModal()">☁️ 동기화</button>
     </div>
   </div>
@@ -1886,11 +2025,79 @@
         </label>
       </div>
 
+      <div class="form-row" style="margin-bottom:6px;">
+        <label>
+          <span>✍️ 리뷰 초안</span>
+          <span class="hint-tag">AI가 대신 써 줘요</span>
+        </label>
+        <div class="ai-draft-card">
+          <input type="text" id="fReviewPoint" autocomplete="off" placeholder="내 한 줄 포인트 (선택) 예: 향이 은은함, 배송 빠름" />
+          <div class="btn-select-group" id="fDraftToneGroup" data-tone="random"></div>
+          <div class="ai-draft-actions">
+            <button type="button" class="ai-write-btn" id="aiWriteBtn" onclick="aiWriteDraft()">✨ AI 초안 쓰기</button>
+            <button type="button" class="sub-action-btn" onclick="copyDraftText()">📋 복사</button>
+          </div>
+          <textarea id="fReviewDraft" class="draft-textarea" rows="6" autocomplete="off" placeholder="AI 초안이 여기에 들어와요. 마음에 안 드는 문장은 직접 고쳐도 돼요."></textarea>
+          <div class="ai-draft-status" id="aiDraftStatus"></div>
+        </div>
+      </div>
+
       <div class="modal-btn-row">
         <button type="button" class="submit-btn" id="modalDeleteBtn" onclick="deleteFromModal()">삭제</button>
         <button type="submit" class="submit-btn" id="submitBtnText">저장하기</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- AI 설정 모달 -->
+<div class="modal-backdrop" id="aiModalBackdrop" onmousedown="backdropPress(event, this)" onclick="backdropTap(event, this, closeAiSettingsModal)">
+  <div class="modal ai-modal">
+    <div class="sheet-handle"></div>
+    <div class="modal-head">
+      <h2>🤖 AI 설정</h2>
+      <button type="button" class="close-btn" onclick="closeAiSettingsModal()">✕</button>
+    </div>
+    <p class="ai-modal-desc">리뷰 초안을 대신 써 주는 AI예요. <b>키는 이 기기에만 저장</b>되고, 앱 코드나 클라우드(동기화)에는 절대 올라가지 않아요.</p>
+
+    <div class="form-row">
+      <label>AI 제공자</label>
+      <div class="ai-provider-group" id="aiProviderGroup"></div>
+    </div>
+
+    <div class="form-row">
+      <label><span>모델</span><span class="hint-tag" id="aiModelHint"></span></label>
+      <select class="ai-model-select" id="aiModelSelect" onchange="selectAiModel(this.value)"></select>
+    </div>
+
+    <div class="form-row">
+      <label><span>API 키</span><span class="hint-tag" id="aiKeyHint">제미나이는 무료</span></label>
+      <div class="ai-key-wrap">
+        <input type="password" id="aiKeyInput" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="키를 붙여넣어 주세요" />
+        <button type="button" class="sub-action-btn" id="aiKeyToggle" onclick="aiToggleKeyView()">보기</button>
+      </div>
+    </div>
+
+    <div class="ai-test-row">
+      <button type="button" class="sub-action-btn" id="aiTestBtn" onclick="aiTestConnection()">🔌 연결 테스트</button>
+      <div class="ai-status" id="aiTestStatus">아직 확인 안 했어요</div>
+    </div>
+
+    <div class="ai-save-row">
+      <button type="button" class="submit-btn" onclick="aiSaveSettings()">저장</button>
+      <button type="button" class="sub-action-btn" onclick="aiResetSettings()">초기화</button>
+    </div>
+
+    <div class="ai-guide">
+      <div class="ai-guide-title">제미나이 무료 키, 1분 만에 받기</div>
+      <ol>
+        <li><b>아래 버튼</b>을 눌러 Google AI Studio를 엽니다.</li>
+        <li>구글 계정으로 로그인하고 <b>Create API key</b>(API 키 만들기)를 누릅니다.</li>
+        <li>나온 <b>AIza…</b> 키를 복사해 위 칸에 붙여넣고 <b>연결 테스트 → 저장</b>을 누릅니다.</li>
+      </ol>
+      <a class="ai-guide-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">🔗 제미나이 무료 키 받으러 가기</a>
+      <p class="ai-fine">Flash-Lite는 무료로 하루 500회 안팎 쓸 수 있어요(구글 정책에 따라 달라질 수 있어요). 카드 등록 없이 시작돼요. 더 똑똑한 모델은 위에서 골라 주세요.</p>
+    </div>
   </div>
 </div>
 
@@ -2603,7 +2810,10 @@
       p: document.getElementById('fPrice')?.value || '',
       r: document.getElementById('fReal')?.value || '',
       disc: document.getElementById('fDiscount')?.value || '',
-      tax: !!document.getElementById('fTax')?.checked
+      tax: !!document.getElementById('fTax')?.checked,
+      draft: document.getElementById('fReviewDraft')?.value || '',
+      pt: document.getElementById('fReviewPoint')?.value || '',
+      tone: document.getElementById('fDraftToneGroup')?.dataset.tone || 'random'
     });
   }
 
@@ -2649,7 +2859,7 @@
         return;
       }
     }
-    ['modalBackdrop', 'noticeModalBackdrop', 'syncModalBackdrop', 'goalModalBackdrop'].forEach(id => {
+    ['modalBackdrop', 'noticeModalBackdrop', 'syncModalBackdrop', 'goalModalBackdrop', 'aiModalBackdrop'].forEach(id => {
       const el = document.getElementById(id);
       if (el && el.classList.contains('open')) el.classList.remove('open');
     });
@@ -2669,6 +2879,8 @@
   }
 
   window.addEventListener('popstate', () => {
+    const aiEl = document.getElementById('aiModalBackdrop');
+    if (aiEl && aiEl.classList.contains('open')) { aiEl.classList.remove('open'); return; }
     const anyOpen = ['modalBackdrop', 'noticeModalBackdrop', 'syncModalBackdrop', 'goalModalBackdrop'].some(id => {
       const el = document.getElementById(id);
       return el && el.classList.contains('open');
@@ -2745,6 +2957,7 @@
 
       // 1) 오른쪽으로 스와이프 (아이폰 뒤로가기 제스처)
       if (dx > 85 && Math.abs(dy) < 60 && sx < 80) {
+        if (modal.closest && modal.closest('#aiModalBackdrop')) { closeAiSettingsModal(); return; }
         closeAllModals();
         return;
       }
@@ -2753,6 +2966,7 @@
       if (modal.classList.contains('notice-modal')) return;
       const atTop = scroller ? scroller.scrollTop <= 2 : true;
       if (dy > 100 && st <= 2 && atTop && Math.abs(dx) < 60) {
+        if (modal.closest && modal.closest('#aiModalBackdrop')) { closeAiSettingsModal(); return; }
         closeAllModals();
       }
     }, { passive: true });
@@ -3729,6 +3943,7 @@
     document.getElementById('fReal').value = '';
     document.getElementById('fDiscount').value = '';
     document.getElementById('fTax').checked = false;
+    resetDraftUI();
 
     formPlat = '';
     formMall = '';
@@ -3770,6 +3985,7 @@
     document.getElementById('fReal').value = fmtMoneyVal(it.real);
     document.getElementById('fDiscount').value = fmtMoneyVal(getItemDiscount(it));
     document.getElementById('fTax').checked = !!it.tax;
+    fillDraftUI(it);
 
     renderModalSelectors();
     pushModalState('item');
@@ -3812,6 +4028,14 @@
       createdAt: Number(prev && prev.createdAt) || now,
       updatedAt: now            // 병합 시 최신 쪽을 가르는 기준
     };
+    // AI 리뷰 초안 (있는 때만 저장 → 지우고 저장하면 항목에서도 사라짐)
+    const _draftText = (document.getElementById('fReviewDraft')?.value || '').trim();
+    if (_draftText) {
+      payload.reviewDraft = _draftText;
+      payload.reviewTone = document.getElementById('fDraftToneGroup')?.dataset.tone || 'random';
+      const _pt = (document.getElementById('fReviewPoint')?.value || '').trim();
+      if (_pt) payload.reviewPoint = _pt;
+    }
 
     if (editId) {
       const idx = items.findIndex(x => x.id === editId);
@@ -3891,6 +4115,533 @@
   renderMonthBar();
   renderChips();
   renderList();
+</script>
+<script>
+/* ================= 🤖 AI 리뷰 초안 =================
+ * - API 키는 "이 기기의 localStorage"에만 저장한다. (상품 데이터·Supabase 동기화·내보내기 어디에도 넣지 않는다)
+ * - 제공자별로 키 1개, 모델 선택 1개를 기억한다.
+ */
+const AI_CFG_KEY = 'nayul_exp_ai_cfg_v1';
+const GEMINI_TIERS = [
+  { key: 'lite',  label: 'Flash-Lite · 무료 추천 (하루 500회)', short: 'Flash-Lite', models: ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite'], hint: '무료로 충분해요' },
+  { key: 'flash', label: 'Flash 일반 · 고성능 (무료 하루 20회 / 유료 권장)', short: 'Flash', models: ['gemini-3.8-flash', 'gemini-2.5-flash'], hint: '품질이 더 좋아요' },
+  { key: 'pro',   label: 'Pro · 최고 성능 (유료 API 권장)', short: 'Pro', models: ['gemini-2.5-pro'], hint: '유료 키 권장' }
+];
+const OPENAI_TIERS = [
+  { key: 'mini', label: 'GPT-4o mini · 가성비 추천', short: 'GPT-4o mini', models: ['gpt-4o-mini'], hint: '가성비 추천' },
+  { key: '4o',   label: 'GPT-4o · 고성능', short: 'GPT-4o', models: ['gpt-4o'], hint: '유료 키 필요' }
+];
+const AI_PROVIDER_META = {
+  gemini: { name: 'Google Gemini', sub: '무료 · 하루 500회', tiers: GEMINI_TIERS, defaultTier: 'lite' },
+  openai: { name: 'OpenAI ChatGPT', sub: '유료 키', tiers: OPENAI_TIERS, defaultTier: 'mini' }
+};
+const DRAFT_TONES = [
+  { key: 'random', label: '🎲 매번 다르게', tail: '추천' },
+  { key: 'detail', label: '📝 꼼꼼한 구매자' },
+  { key: 'short',  label: '⚡ 짧고 담백' },
+  { key: 'emoji',  label: '✨ 이모지·감성' }
+];
+const TONE_GUIDE = {
+  detail: "차분하고 꼼꼼한 '~해요'체. 좋았던 점을 구체적으로 쓰고, 아쉬운 점은 딱 하나만 담백하게.",
+  short: "짧고 담백한 '~어요/~네요'체. 군더더기 없이 핵심만.",
+  emoji: "이모지를 2~4개 섞은 감성적인 '~해요'체. 기분이 드러나게."
+};
+const DRAFT_PERSPECTIVES = [
+  { name: '실사용감', guide: '며칠 써 보며 느낀 실제 사용감. 언제 어떻게 쓰는지 장면이 그려지게.' },
+  { name: '패키지·디자인', guide: '받았을 때 포장 상태와 첫인상, 디자인·색감·크기·마감.' },
+  { name: '가성비·배송', guide: '가격 대비 만족도와 배송 속도, 받은 날 바로 써 본 느낌.' },
+  { name: '가족·일상 에피소드', guide: '집에서 가족이나 반려동물과 함께 쓴 짧은 에피소드 하나.' },
+  { name: '재구매 의향', guide: '다 쓰고 난 뒤 다시 살 생각인지, 누구에게 추천할지.' },
+  { name: '고민 끝에 구매', guide: '비슷한 것과 고민하다 고른 이유와 지금의 만족도.' },
+  { name: '계절·날씨', guide: '요즘 계절·날씨에 잘 맞는지, 그 상황에서 써 본 느낌.' },
+  { name: '디테일 체크', guide: '크기·무게·마감·구성품처럼 손에 잡히는 디테일 한두 가지.' }
+];
+const DRAFT_OPENERS = [
+  '솔직히 기대를 크게 안 했는데',
+  '이번에 처음 써 봤어요.',
+  '배송 받자마자 바로 써 봤는데',
+  '요즘 매일 손이 가는 물건이에요.',
+  '고민하다가 결국 질렀는데',
+  '선물 받은 것처럼 포장이 와서 기분이 좋았어요.',
+  '리뷰 보고 반신반의하며 샀는데',
+  '가격이 착해서 큰 기대 없이 샀어요.',
+  '한동안 알아보다가 이번에 바꿨어요.',
+  '주변 추천으로 샀는데'
+];
+const DRAFT_LENGTHS = [
+  { text: '3~4문장, 120~200자' },
+  { text: '5~6문장, 200~320자' },
+  { text: '6~8문장, 320~450자' }
+];
+const DRAFT_ENDINGS = [
+  '재구매할 생각이 있다는 말로 마무리',
+  '주변에 추천하고 싶다는 말로 마무리',
+  '아쉬운 점 하나를 담백하게 덧붙이며 마무리',
+  '가볍게 "잘 쓰고 있어요" 느낌으로 마무리',
+  '다음에 또 살 것 같다는 느낌으로 마무리'
+];
+
+function randOf(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+/* ---- 설정 읽기/쓰기 (키는 이 기기에만) ---- */
+function loadAiCfg() {
+  const base = { provider: 'gemini', keys: { gemini: '', openai: '' }, models: { gemini: 'lite', openai: 'mini' } };
+  try {
+    const raw = JSON.parse(localStorage.getItem(AI_CFG_KEY) || 'null');
+    if (raw && typeof raw === 'object') {
+      if (raw.provider === 'gemini' || raw.provider === 'openai') base.provider = raw.provider;
+      if (raw.keys && typeof raw.keys === 'object') {
+        base.keys.gemini = typeof raw.keys.gemini === 'string' ? raw.keys.gemini : '';
+        base.keys.openai = typeof raw.keys.openai === 'string' ? raw.keys.openai : '';
+      }
+      if (raw.models && typeof raw.models === 'object') {
+        if (GEMINI_TIERS.some(t => t.key === raw.models.gemini)) base.models.gemini = raw.models.gemini;
+        if (OPENAI_TIERS.some(t => t.key === raw.models.openai)) base.models.openai = raw.models.openai;
+      }
+    }
+  } catch (e) { /* 설정이 깨졌으면 기본값 */ }
+  return base;
+}
+function saveAiCfgToDevice(cfg) {
+  try { localStorage.setItem(AI_CFG_KEY, JSON.stringify(cfg)); return true; }
+  catch (e) { return false; }
+}
+let aiCfg = loadAiCfg();
+let aiTemp = null;          // 모달에서 편집 중인 임시 설정
+let aiOwnHistory = false;   // AI 모달이 혼자 열렸는지(뒤로가기용)
+let aiGenerating = false;
+let aiTesting = false;
+
+function aiTierInfo(provider, tierKey) {
+  const meta = AI_PROVIDER_META[provider] || AI_PROVIDER_META.gemini;
+  return meta.tiers.find(t => t.key === tierKey) || meta.tiers[0];
+}
+function updateAiBtnState() {
+  const btn = document.getElementById('aiSettingsBtn');
+  if (!btn) return;
+  const key = ((aiCfg && aiCfg.keys && aiCfg.keys[aiCfg.provider]) || '').trim();
+  btn.classList.toggle('connected', !!key);
+  btn.title = key ? 'AI 키가 이 기기에 저장되어 있어요' : 'AI 키를 먼저 넣어 주세요';
+}
+
+/* ---- AI 설정 모달 ---- */
+function openAiSettingsModal() {
+  aiTemp = { provider: aiCfg.provider, keys: Object.assign({}, aiCfg.keys), models: Object.assign({}, aiCfg.models) };
+  renderAiSettings();
+  const itemOpen = document.getElementById('modalBackdrop')?.classList.contains('open');
+  aiOwnHistory = !itemOpen;
+  if (aiOwnHistory) pushModalState('ai');
+  document.getElementById('aiModalBackdrop').classList.add('open');
+}
+function closeAiSettingsModal() {
+  const el = document.getElementById('aiModalBackdrop');
+  if (!el || !el.classList.contains('open')) return;
+  el.classList.remove('open');
+  aiTemp = null;
+  if (aiOwnHistory) {
+    aiOwnHistory = false;
+    if (history.state && history.state.modal === 'ai') { try { history.back(); } catch (e) {} }
+  }
+}
+function renderAiSettings() {
+  if (!aiTemp) return;
+  const meta = AI_PROVIDER_META[aiTemp.provider];
+  document.getElementById('aiProviderGroup').innerHTML = Object.keys(AI_PROVIDER_META).map(k => {
+    const m = AI_PROVIDER_META[k];
+    return '<button type="button" class="ai-provider-btn ' + (aiTemp.provider === k ? 'active' : '') + '" onclick="selectAiProvider(\'' + k + '\')"><b>' + m.name + '</b><span>' + m.sub + '</span></button>';
+  }).join('');
+
+  const tierKey = aiTemp.models[aiTemp.provider] || meta.defaultTier;
+  const sel = document.getElementById('aiModelSelect');
+  sel.innerHTML = meta.tiers.map(t => '<option value="' + t.key + '"' + (t.key === tierKey ? ' selected' : '') + '>' + t.label + '</option>').join('');
+  sel.value = tierKey;
+  document.getElementById('aiModelHint').textContent = aiTierInfo(aiTemp.provider, tierKey).hint;
+
+  const input = document.getElementById('aiKeyInput');
+  input.value = aiTemp.keys[aiTemp.provider] || '';
+  input.type = 'password';
+  document.getElementById('aiKeyToggle').textContent = '보기';
+  document.getElementById('aiKeyHint').textContent = aiTemp.provider === 'gemini' ? '제미나이는 무료' : 'ChatGPT는 유료';
+  const st = document.getElementById('aiTestStatus');
+  st.className = 'ai-status';
+  st.textContent = (aiTemp.keys[aiTemp.provider] || '').trim() ? '저장된 키가 있어요 · 🔌 연결 테스트로 확인' : '아직 확인 안 했어요';
+}
+function selectAiProvider(p) {
+  if (!aiTemp || !AI_PROVIDER_META[p]) return;
+  aiTemp.keys[aiTemp.provider] = (document.getElementById('aiKeyInput').value || '').trim();
+  aiTemp.provider = p;
+  renderAiSettings();
+}
+function selectAiModel(tierKey) {
+  if (!aiTemp) return;
+  aiTemp.models[aiTemp.provider] = tierKey;
+  document.getElementById('aiModelHint').textContent = aiTierInfo(aiTemp.provider, tierKey).hint;
+}
+function aiToggleKeyView() {
+  const input = document.getElementById('aiKeyInput');
+  const btn = document.getElementById('aiKeyToggle');
+  if (input.type === 'password') { input.type = 'text'; btn.textContent = '숨기기'; }
+  else { input.type = 'password'; btn.textContent = '보기'; }
+}
+function aiSaveSettings() {
+  if (!aiTemp) return;
+  aiTemp.keys[aiTemp.provider] = (document.getElementById('aiKeyInput').value || '').trim();
+  aiCfg = { provider: aiTemp.provider, keys: Object.assign({}, aiTemp.keys), models: Object.assign({}, aiTemp.models) };
+  if (!saveAiCfgToDevice(aiCfg)) { appAlert('이 브라우저에 저장하지 못했어요. 시크릿 모드인지 확인해 주세요.'); return; }
+  updateAiBtnState();
+  closeAiSettingsModal();
+  showToast(aiCfg.keys[aiCfg.provider] ? '🤖 AI 설정을 저장했어요' : '🤖 저장했어요 · 키를 넣어야 초안을 써요');
+}
+async function aiResetSettings() {
+  if (!aiTemp) return;
+  const label = aiTemp.provider === 'gemini' ? '제미나이' : 'ChatGPT';
+  if (!(await appConfirm('이 기기에 저장된 ' + label + ' API 키를 지울까요?', '지우기', true))) return;
+  aiTemp.keys[aiTemp.provider] = '';
+  document.getElementById('aiKeyInput').value = '';
+  aiCfg.keys[aiTemp.provider] = '';
+  aiCfg.provider = aiTemp.provider;
+  aiCfg.models = Object.assign({}, aiTemp.models);
+  saveAiCfgToDevice(aiCfg);
+  updateAiBtnState();
+  const st = document.getElementById('aiTestStatus');
+  st.className = 'ai-status';
+  st.textContent = '키를 지웠어요';
+  showToast('🗑️ AI 키를 지웠어요');
+}
+
+/* ---- API 호출 ---- */
+function aiModelChain() {
+  const tier = aiTierInfo(aiCfg.provider, aiCfg.models[aiCfg.provider]);
+  return tier.models.slice();
+}
+function aiMissingModel(e) {
+  if (!e) return false;
+  if (e.status === 404) return true;
+  const m = String(e.raw || e.message || '').toLowerCase();
+  return e.status === 400 && /model/.test(m) && /(not found|not supported|unsupported|does not exist|invalid|unknown|not available)/.test(m);
+}
+function aiErrorMessage(e) {
+  if (!e) return '알 수 없는 오류가 났어요.';
+  const raw = String(e.raw || e.message || '');
+  if (e.message === 'NO_KEY') return 'API 키가 없어요. 🤖 AI 설정에서 먼저 넣어 주세요.';
+  if (/API key not valid|API_KEY_INVALID|invalid_api_key|Incorrect API key|invalid key/i.test(raw)) return '키가 올바르지 않아요. AI 설정에서 다시 확인해 주세요.';
+  if (e.status === 401) return '키가 거부됐어요 (401). AI 설정에서 키를 다시 확인해 주세요.';
+  if (e.status === 403) return '이 키로는 쓸 수 없어요 (403). 키 권한이나 결제 설정을 확인해 주세요.';
+  if (e.status === 429) return '오늘 사용 한도를 넘었어요 (429). 잠시 뒤나 내일 다시 해 주세요.';
+  if (aiMissingModel(e)) return '이 모델을 지금은 쓸 수 없어요. AI 설정에서 다른 모델을 골라 주세요.';
+  if (e.status >= 500) return 'AI 서버가 잠시 불안정해요. 조금 뒤 다시 눌러 주세요.';
+  if (e.name === 'TypeError') return '인터넷 연결을 확인해 주세요.';
+  return e.message || 'AI 응답을 받지 못했어요.';
+}
+async function callGemini(model, key, prompt, maxTokens, temperature) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 60000);
+  let res, data;
+  try {
+    res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: temperature == null ? 1.0 : temperature,
+          topP: 0.95,
+          topK: 40,
+          maxOutputTokens: maxTokens || 3072
+        }
+      }),
+      signal: ctrl.signal
+    });
+    data = await res.json().catch(() => null);
+  } catch (e) {
+    if (e.name === 'AbortError') {
+      const err = new Error('AI 응답이 너무 늦어요 (60초). 다시 시도해 주세요.'); err.status = 0; throw err;
+    }
+    throw e;
+  } finally { clearTimeout(timer); }
+  if (!res.ok) {
+    const msg = (data && data.error && data.error.message) || ('HTTP ' + res.status);
+    const err = new Error(msg); err.status = res.status; err.raw = msg; throw err;
+  }
+  const cand = data && data.candidates && data.candidates[0];
+  const parts = (cand && cand.content && cand.content.parts) || [];
+  const text = parts.map(p => (p && p.text) ? p.text : '').join('').trim();
+  if (!cand) {
+    const reason = (data && data.promptFeedback && data.promptFeedback.blockReason) || '응답 없음';
+    const err = new Error('AI가 답을 만들지 못했어요 (' + reason + ')'); err.status = 0; throw err;
+  }
+  return { text, model };
+}
+async function callOpenAI(model, key, prompt, maxTokens, temperature) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 60000);
+  let res, data;
+  try {
+    res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      body: JSON.stringify({
+        model: model,
+        messages: [
+          { role: 'system', content: '당신은 한국 쇼핑몰에 실제로 물건을 사서 쓴 구매자입니다. 요청받은 리뷰 본문만 한국어로 씁니다.' },
+          { role: 'user', content: prompt }
+        ],
+        temperature: temperature == null ? 1.0 : temperature,
+        top_p: 0.95,
+        max_tokens: maxTokens || 900
+      }),
+      signal: ctrl.signal
+    });
+    data = await res.json().catch(() => null);
+  } catch (e) {
+    if (e.name === 'AbortError') {
+      const err = new Error('AI 응답이 너무 늦어요 (60초). 다시 시도해 주세요.'); err.status = 0; throw err;
+    }
+    throw e;
+  } finally { clearTimeout(timer); }
+  if (!res.ok) {
+    const msg = (data && data.error && data.error.message) || ('HTTP ' + res.status);
+    const err = new Error(msg); err.status = res.status; err.raw = msg; throw err;
+  }
+  const text = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
+  return { text: String(text).trim(), model };
+}
+async function aiGenerate(prompt, maxTokens) {
+  const provider = aiCfg.provider;
+  const key = (aiCfg.keys[provider] || '').trim();
+  if (!key) { const e = new Error('NO_KEY'); e.status = 0; throw e; }
+  let lastErr = null;
+  for (const model of aiModelChain()) {
+    try {
+      const r = provider === 'gemini'
+        ? await callGemini(model, key, prompt, maxTokens || 3072, 1.0)
+        : await callOpenAI(model, key, prompt, maxTokens || 900, 1.0);
+      if (!r.text) { const e = new Error('AI가 빈 답을 보냈어요. 다시 한 번 눌러 주세요.'); e.status = 0; throw e; }
+      return r;
+    } catch (e) {
+      lastErr = e;
+      if (aiMissingModel(e)) continue;
+      throw e;
+    }
+  }
+  throw lastErr || new Error('사용할 수 있는 모델을 찾지 못했어요.');
+}
+
+/* ---- 연결 테스트 ---- */
+async function aiTestConnection() {
+  if (aiTesting || !aiTemp) return;
+  const provider = aiTemp.provider;
+  const key = (document.getElementById('aiKeyInput').value || '').trim();
+  const st = document.getElementById('aiTestStatus');
+  const btn = document.getElementById('aiTestBtn');
+  if (!key) { st.className = 'ai-status err'; st.textContent = '키를 먼저 입력해 주세요'; return; }
+  aiTesting = true;
+  btn.disabled = true;
+  const oldLabel = btn.textContent;
+  btn.textContent = '🔌 확인 중...';
+  st.className = 'ai-status';
+  st.textContent = '키를 확인하고 있어요... (몇 초 걸려요)';
+  const tier = aiTierInfo(provider, aiTemp.models[provider]);
+  try {
+    let used = null, lastErr = null;
+    for (const model of tier.models) {
+      try {
+        const r = provider === 'gemini'
+          ? await callGemini(model, key, '연결 확인입니다. "안녕"이라고만 답해 주세요.', 1024, 0)
+          : await callOpenAI(model, key, '연결 확인입니다. "안녕"이라고만 답해 주세요.', 32, 0);
+        used = r.model; break;
+      } catch (e) {
+        lastErr = e;
+        if (aiMissingModel(e)) continue;
+        throw e;
+      }
+    }
+    if (!used) throw lastErr || new Error('모델을 찾지 못했어요');
+    st.className = 'ai-status ok';
+    st.textContent = '✅ 연결 성공! ' + used + ' 로 리뷰를 쓸 수 있어요';
+  } catch (e) {
+    st.className = 'ai-status err';
+    st.textContent = '❌ ' + aiErrorMessage(e);
+  } finally {
+    aiTesting = false;
+    btn.disabled = false;
+    btn.textContent = oldLabel;
+  }
+}
+
+/* ---- 프롬프트 ---- */
+function buildReviewPrompt(o) {
+  const toneKey = o.tone === 'random' ? randOf(['detail', 'short', 'emoji']) : o.tone;
+  const perspective = randOf(DRAFT_PERSPECTIVES);
+  const opener = randOf(DRAFT_OPENERS);
+  const length = randOf(DRAFT_LENGTHS);
+  const ending = randOf(DRAFT_ENDINGS);
+  const nonce = Math.random().toString(36).slice(2, 7).toUpperCase();
+  const typeHint = o.reviewType === '포토리뷰'
+    ? '사진을 2~3장 올린 사람처럼, 사진에서 보이는 색감·질감·크기를 한두 번 언급해 주세요.'
+    : (o.reviewType === '텍스트리뷰'
+      ? '사진 없이 글로만 쓴 리뷰입니다. 사진 이야기는 하지 마세요.'
+      : (o.reviewType === '별점만' ? '아주 짧게 한두 문장으로 남기는 리뷰입니다.' : '구매 후 남기는 짧은 리뷰입니다.'));
+
+  return [
+    '한국 온라인 쇼핑몰에 올릴 리뷰를 대신 써 주세요. 당신은 그 상품을 직접 사서 며칠 써 본 구매자입니다.',
+    '',
+    '[쇼핑몰] ' + (o.mall || '온라인 쇼핑몰'),
+    '[상품명] ' + o.title,
+    '[리뷰 유형] ' + (o.reviewType || '텍스트리뷰') + ' — ' + typeHint,
+    '[내가 강조하고 싶은 점] ' + (o.point || '없음 (상품명에서 자연스럽게 유추)'),
+    '[말투] ' + TONE_GUIDE[toneKey],
+    '[이번 리뷰의 관점] ' + perspective.name + ' — ' + perspective.guide,
+    '[첫 문장 시작 방식] "' + opener + '" 에서 출발 (문장을 그대로 베끼지 말고 자연스럽게 이어 가기)',
+    '[분량] ' + length.text,
+    '[마무리] ' + ending,
+    '[요청 고유번호] #' + nonce,
+    '',
+    '지킬 것:',
+    '1. 실제로 써 본 사람처럼 구체적으로. 상품명·카테고리에서 알 수 있는 일반적인 사실만 말하고, 확인되지 않은 성분·수치·효능·인증은 지어내지 않는다.',
+    "2. '체험단', '협찬', '광고', '리뷰 이벤트', '업체에서 제공' 같은 표현은 쓰지 않는다.",
+    '3. 흔한 리뷰 문장을 그대로 쓰지 않는다. 위에 정해진 관점·시작·분량만 따른다. 같은 문장을 반복하지 않는다.',
+    '4. 리뷰 본문만 출력한다. 제목, 인사말, 설명, 따옴표, 번호 매기기는 넣지 않는다.',
+    '5. 한국어로만 쓴다.'
+  ].join('\n');
+}
+function cleanDraftText(t) {
+  let s = String(t || '').trim();
+  s = s.replace(/^```[a-zA-Z]*\s*/,'').replace(/```$/,'').trim();
+  s = s.replace(/^(리뷰|후기)\s*[:：]\s*/,'');
+  if ((s.charAt(0) === '"' && s.charAt(s.length - 1) === '"') || (s.charAt(0) === '“' && s.charAt(s.length - 1) === '”')) s = s.slice(1, -1).trim();
+  return s;
+}
+
+/* ---- 초안 UI ---- */
+function draftTone() {
+  const g = document.getElementById('fDraftToneGroup');
+  return (g && g.dataset.tone) || 'random';
+}
+function renderDraftTones() {
+  const g = document.getElementById('fDraftToneGroup');
+  if (!g) return;
+  const cur = g.dataset.tone || 'random';
+  g.dataset.tone = cur;
+  g.innerHTML = DRAFT_TONES.map(t =>
+    '<button type="button" class="sel-btn ' + (cur === t.key ? 'active' : '') + '" onclick="setDraftTone(\'' + t.key + '\')">' + t.label + (t.tail ? ' <span style="font-size:10px;opacity:.65">' + t.tail + '</span>' : '') + '</button>'
+  ).join('');
+}
+function setDraftTone(k) {
+  const g = document.getElementById('fDraftToneGroup');
+  if (!g) return;
+  g.dataset.tone = k;
+  renderDraftTones();
+}
+function setDraftStatus(msg, kind) {
+  const el = document.getElementById('aiDraftStatus');
+  if (!el) return;
+  el.className = 'ai-draft-status' + (kind ? ' ' + kind : '');
+  el.textContent = msg || '';
+}
+function updateDraftButtons() {
+  const btn = document.getElementById('aiWriteBtn');
+  const ta = document.getElementById('fReviewDraft');
+  if (btn) btn.textContent = (ta && ta.value.trim()) ? '🔄 다른 버전' : '✨ AI 초안 쓰기';
+}
+function resetDraftUI() {
+  const ta = document.getElementById('fReviewDraft');
+  if (ta) ta.value = '';
+  const pt = document.getElementById('fReviewPoint');
+  if (pt) pt.value = '';
+  const g = document.getElementById('fDraftToneGroup');
+  if (g) g.dataset.tone = 'random';
+  renderDraftTones();
+  setDraftStatus('', '');
+  updateDraftButtons();
+}
+function fillDraftUI(it) {
+  const ta = document.getElementById('fReviewDraft');
+  if (ta) ta.value = it.reviewDraft || '';
+  const pt = document.getElementById('fReviewPoint');
+  if (pt) pt.value = it.reviewPoint || '';
+  const g = document.getElementById('fDraftToneGroup');
+  if (g) g.dataset.tone = it.reviewTone || 'random';
+  renderDraftTones();
+  setDraftStatus(it.reviewDraft ? '저장된 초안이에요. 다시 쓰면 새 버전으로 바뀌어요.' : '', '');
+  updateDraftButtons();
+}
+function saveDraftToCurrentItem(text, point, tone) {
+  const editId = (document.getElementById('editId')?.value || '');
+  if (!editId) return;                       // 새 기록은 저장할 때 초안도 함께 저장됨
+  const it = items.find(x => x.id === editId);
+  if (!it) return;
+  it.reviewDraft = text;
+  if (point) it.reviewPoint = point; else delete it.reviewPoint;
+  it.reviewTone = tone;
+  it.updatedAt = Date.now();
+  persist();                                  // 클라우드 동기화도 자동
+  itemInitialSnap = getItemFormSnap();        // 초안 저장 때문에 닫기 경고가 뜨지 않게
+}
+async function aiWriteDraft() {
+  if (aiGenerating) return;
+  const ta = document.getElementById('fReviewDraft');
+  const title = (document.getElementById('fTitle')?.value || '').trim();
+  if (!title) { appAlert('상품명을 먼저 적어 주세요!'); document.getElementById('fTitle')?.focus(); return; }
+  const key = (aiCfg.keys[aiCfg.provider] || '').trim();
+  if (!key) {
+    setDraftStatus('API 키가 없어요. 🤖 AI 설정에서 넣어 주세요.', 'err');
+    openAiSettingsModal();
+    return;
+  }
+  const point = (document.getElementById('fReviewPoint')?.value || '').trim();
+  const tone = draftTone();
+  const prompt = buildReviewPrompt({ mall: formMall || '', title, reviewType: formReview || '', point, tone });
+  aiGenerating = true;
+  const btn = document.getElementById('aiWriteBtn');
+  btn.disabled = true;
+  btn.textContent = '✨ 쓰는 중...';
+  setDraftStatus('AI가 리뷰를 쓰고 있어요. 보통 3~10초 걸려요.', 'busy');
+  try {
+    const res = await aiGenerate(prompt, 3072);
+    const text = cleanDraftText(res.text);
+    if (!text) throw new Error('AI가 빈 답을 보냈어요. 다시 눌러 주세요.');
+    ta.value = text;
+    saveDraftToCurrentItem(text, point, tone);
+    setDraftStatus('✅ 초안 완성 · ' + (res.model || 'AI') + ' · 마음에 안 들면 🔄 다른 버전', 'ok');
+  } catch (e) {
+    setDraftStatus('❌ ' + aiErrorMessage(e), 'err');
+  } finally {
+    aiGenerating = false;
+    btn.disabled = false;
+    updateDraftButtons();
+  }
+}
+function legacyCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.top = '-1000px';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+}
+function copyDraftText() {
+  const v = (document.getElementById('fReviewDraft')?.value || '').trim();
+  if (!v) { showToast('복사할 초안이 없어요'); return; }
+  const done = () => showToast('📋 리뷰 초안을 복사했어요!');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(v).then(done).catch(() => { legacyCopy(v); done(); });
+  } else {
+    legacyCopy(v);
+    done();
+  }
+}
+
+(function initAiDraft() {
+  renderDraftTones();
+  updateAiBtnState();
+  updateDraftButtons();
+  const ta = document.getElementById('fReviewDraft');
+  if (ta) ta.addEventListener('input', updateDraftButtons);
+})();
 </script>
 <script>
   // PWA: 홈 화면에 설치 + 오프라인 실행을 위한 서비스워커 등록
