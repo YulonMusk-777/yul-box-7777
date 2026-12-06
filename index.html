@@ -857,7 +857,7 @@
       position: fixed;
       left: 50%;
       bottom: 98px;
-      transform: translateX(-50%) translateY(16px);
+      transform: translateX(-50%);
       width: calc(100% - 32px);
       max-width: 430px;
       display: flex;
@@ -870,12 +870,11 @@
       box-shadow: 0 10px 26px rgba(40, 32, 26, 0.28);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      transition: opacity 0.18s ease;
       z-index: 90;
     }
     .undo-toast.show {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
       pointer-events: auto;
     }
     .undo-toast-msg {

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>layout test</title>
+<style>
+  html, body { margin: 0; background: #dcd7d0; font: 12px/1.4 sans-serif; }
+  .row { display: flex; gap: 16px; padding: 16px; align-items: flex-start; }
+  iframe { border: 0; background: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.15); }
+</style>
+</head>
+<body>
+<script>
+try {
+  const now = Date.now();
+  const items = [
+    { id: 'a1', platform: '솔리샵', mall: '쿠팡', reviewType: '텍스트리뷰', date: '2026-12-05',
+      reviewDueDate: '2026-12-12', returnDate: '', returnNone: false, refundDate: '',
+      title: '팁토우 위시 터치 아이 팔레트', price: 17900, real: 1730, discount: 4220,
+      status: 'pending', tax: true, reviewDraft: '저장된 초안입니다.', reviewGuide: '가이드', reviewTone: 'emoji',
+      createdAt: now, updatedAt: now },
+    { id: 'a2', platform: '솔리샵', mall: '올리브영', reviewType: '포토리뷰', date: '2026-12-04',
+      reviewDueDate: '2026-12-20', returnDate: '', returnNone: false, refundDate: '',
+      title: '[총 4개 득템] 헤드앤숄더 샴푸 2입기획 2세트 + 카밍 린스 1개 증정 총 6개 대용량 구성 후기 아주 긴 상품명 테스트',
+      price: 23100, real: 1730, discount: 0, status: 'pending', tax: true,
+      createdAt: now, updatedAt: now }
+  ];
+  localStorage.setItem('nayul_exp_unlocked_v1', '1');
+  localStorage.setItem('nayul_exp_tracker_v1', JSON.stringify(items));
+} catch (e) {}
+</script>
+<div class="row">
+  <iframe id="m" width="390" height="844" src="index.html"></iframe>
+  <iframe id="d" width="1080" height="900" src="index.html"></iframe>
+</div>
+</body>
+</html>
