@@ -2457,6 +2457,7 @@
   // ── 여러 기기 동기화(항목별 병합)용 메타데이터 ──
   // deleted*: 삭제 표식(다른 기기와 합칠 때 지운 항목이 되살아나지 않게), 30일 뒤 자동 정리
   // monthlyGoalTimes: 달별 목표액을 마지막으로 바꾼 시각 (같은 달을 양쪽에서 바꿨을 때 최신 쪽 채택)
+  const DELETED_TTL_MS = 30 * 24 * 60 * 60 * 1000;   // 삭제 표식 보관 기간(30일) — 반드시 pruneTombstones 호출보다 먼저
   let deletedItems = pruneTombstones(loadJsonMap('nayul_exp_deleted_items_v1'));
   let deletedPlatforms = pruneTombstones(loadJsonMap('nayul_exp_deleted_platforms_v1'));
   let deletedMalls = pruneTombstones(loadJsonMap('nayul_exp_deleted_malls_v1'));
@@ -2822,8 +2823,6 @@
    *  · platforms/malls : 양쪽 합집합(중복 제거), 명시적으로 지운 이름은 제외
    *  · monthlyGoals    : 달(YYYY-MM)별 합집합, 같은 달은 마지막으로 바꾼 시각이 큰 쪽
    */
-  const DELETED_TTL_MS = 30 * 24 * 60 * 60 * 1000;   // 삭제 표식 보관 기간(30일)
-
   function loadJsonMap(key) {
     let v = null;
     try { v = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { v = null; }
