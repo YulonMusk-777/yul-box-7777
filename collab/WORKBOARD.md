@@ -11,7 +11,7 @@
 |---|---|
 | 라이브 주소 | <https://yulonmusk-777.github.io/yul-box-7777/> |
 | 라이브 버전 | `sw.js` `VERSION = 'v1.7.7'` |
-| `main` 최신 커밋 | `0392cde` (2026-12-06, 최종 검증 하네스 제거) |
+| 앱 코드 기준 커밋 | `0392cde` (2026-12-06, 최종 검증 하네스 제거) — 이후 `collab/` 문서 커밋만 추가됨 |
 | `gh-pages` 최신 커밋 | `9f8ac53` (앱 파일은 `main`과 동일) |
 | GitHub Pages | `gh-pages` 브랜치 루트 · legacy · `built` ✅ (2026-12-06 확인) |
 | 다음 배포 시 | `sw.js` `VERSION`을 `v1.7.8`로 올린다 |
