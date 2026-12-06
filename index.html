@@ -399,6 +399,16 @@
       color: var(--text);
       box-shadow: var(--shadow-sm);
       outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .search-input::-webkit-search-decoration,
+    .search-input::-webkit-search-cancel-button,
+    .search-input::-webkit-search-results-button,
+    .search-input::-webkit-search-results-decoration {
+      -webkit-appearance: none;
+      appearance: none;
+      display: none;
     }
     .search-input::placeholder { color: var(--muted); }
     .search-icon {
@@ -2058,7 +2068,7 @@
   <!-- 상품명 검색 -->
   <div class="search-wrap">
     <span class="search-icon">🔍</span>
-    <input type="text" class="search-input" id="searchInput" autocomplete="off" placeholder="상품명 검색..." oninput="onSearchInput()" />
+    <input type="search" class="search-input" id="searchInput" name="camp_filter_q" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly placeholder="상품명 검색..." onpointerdown="unlockSearchInput(this)" onfocus="unlockSearchInput(this)" onblur="lockSearchInputIfEmpty(this)" oninput="onSearchInput()" />
     <button type="button" class="search-clear" id="searchClear" onclick="clearSearch()">✕</button>
   </div>
 
@@ -2475,6 +2485,7 @@
   let filterPlat = '전체';
   let filterStatus = 'pending';
   let searchQuery = '';
+  let searchUserEdited = false;
 
   let formPlat = platforms[0] || '솔리샵';
   let formMall = malls[0] || '쿠팡';
@@ -3783,15 +3794,46 @@
     document.getElementById('heroTag').textContent = showAllMonths ? '전체 최종 실구매 지출' : `${m}월 최종 실구매 지출`;
   }
 
+  function unlockSearchInput(el) {
+    const input = el || document.getElementById('searchInput');
+    if (input && input.hasAttribute('readonly')) {
+      input.removeAttribute('readonly');
+    }
+  }
+
+  function lockSearchInputIfEmpty(el) {
+    const input = el || document.getElementById('searchInput');
+    if (input && !input.value) {
+      input.setAttribute('readonly', '');
+    }
+  }
+
+  function resetSearchState() {
+    const input = document.getElementById('searchInput');
+    if (!input) return;
+    if (document.activeElement === input || searchUserEdited) return;
+    input.value = '';
+    input.setAttribute('readonly', '');
+    searchQuery = '';
+    const clearBtn = document.getElementById('searchClear');
+    if (clearBtn) clearBtn.classList.remove('show');
+    renderList();
+  }
+
   function onSearchInput() {
     const input = document.getElementById('searchInput');
+    if (document.activeElement === input) searchUserEdited = true;
     searchQuery = input.value.trim().toLowerCase();
     document.getElementById('searchClear').classList.toggle('show', searchQuery.length > 0);
     renderList();
   }
 
   function clearSearch() {
-    document.getElementById('searchInput').value = '';
+    const input = document.getElementById('searchInput');
+    if (input) {
+      input.value = '';
+      if (document.activeElement !== input) input.setAttribute('readonly', '');
+    }
     searchQuery = '';
     document.getElementById('searchClear').classList.remove('show');
     renderList();
@@ -4493,6 +4535,9 @@
   renderMonthBar();
   renderChips();
   renderList();
+  resetSearchState();
+  setTimeout(resetSearchState, 150);
+  setTimeout(resetSearchState, 500);
 </script>
 <script>
 /* ================= 🤖 AI 리뷰 초안 =================
