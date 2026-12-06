@@ -25,7 +25,7 @@
 
 ## 2026-12-06 · SETUP-001 · 안티그래비티 협업·인수인계 세팅
 - 담당: 커비
-- 커밋: main `TBD`
+- 커밋: main `04e684e`
 - 변경 파일: `GEMINI.md`, `collab/WORKBOARD.md`, `collab/HANDOFF.md`, `collab/LOG.md` (앱 코드 변경 없음)
 - 바뀐 내용:
   - 안티그래비티가 저장소를 열면 읽는 작업 규칙서 `GEMINI.md`를 만들었다.
