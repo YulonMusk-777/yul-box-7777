@@ -711,27 +711,48 @@
     .cs-btn.active[data-st="done"] { color: #3d7a52; }
 
     .item-nums {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      display: block;
       font-size: 12.5px;
       color: var(--sub);
-      padding-top: 11px;
-      border-top: 1px solid rgba(140, 122, 107, 0.14);
-      gap: 8px;
+      margin-bottom: 10px;
     }
-    .num-group {
+    .num-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2px;
+      padding: 9px 10px;
+      border-radius: 13px;
+      background: rgba(140, 122, 107, 0.07);
+    }
+    .num-cell {
       display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      line-height: 1.45;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      padding: 3px 4px;
     }
-    .num-group span strong {
+    .num-cell .nc-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: -0.1px;
+      white-space: nowrap;
+    }
+    .num-cell .nc-value {
+      font-size: 13px;
+      font-weight: 800;
       color: var(--text);
-      font-weight: 700;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .num-group .tax-txt strong { color: #b94a55; }
-    .item-nums { cursor: pointer; margin-bottom: 6px; }
+    .num-cell.tax .nc-value { color: #b94a55; }
+    .num-cell.net { grid-column: span 2; }
+    .num-cell.net .nc-value { color: #b04e36; }
+    .num-cell.net .nc-value.plus { color: #2d7a52; }
+    .num-cell .nc-value.zero { color: var(--muted); font-weight: 700; }
+    .item-nums { cursor: pointer; }
 
     /* 카드 맨 아래 · AI 리뷰 초안 열기 버튼 */
     .review-open-btn {
@@ -811,6 +832,58 @@
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+    }
+
+    /* 상태 변경 되돌리기 토스트 바 */
+    .undo-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 98px;
+      transform: translateX(-50%) translateY(16px);
+      width: calc(100% - 32px);
+      max-width: 430px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(44, 39, 36, 0.94);
+      color: #fff;
+      box-shadow: 0 10px 26px rgba(40, 32, 26, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 90;
+    }
+    .undo-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+    .undo-toast-msg {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: -0.2px;
+    }
+    .undo-toast-btn {
+      flex: 0 0 auto;
+      height: 32px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 9px;
+      background: #FDECE6;
+      color: #C2593F;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .undo-toast-btn:active { background: #FBE1D8; }
+    @media (min-width: 821px) {
+      .undo-toast { bottom: 110px; }
     }
 
     /* 모달 */
@@ -2076,6 +2149,11 @@
 
 <div class="toast" id="toast">복사되었어요!</div>
 
+<div class="undo-toast" id="undoToast" role="status">
+  <span class="undo-toast-msg" id="undoToastMsg"></span>
+  <button type="button" class="undo-toast-btn" id="undoToastBtn">되돌리기</button>
+</div>
+
 <div class="app-dialog-backdrop" id="appDialogBackdrop" onclick="if(event.target===this) resolveAppDialog(false)">
   <div class="app-dialog">
     <div class="app-dialog-msg" id="appDialogMsg"></div>
@@ -2386,6 +2464,37 @@
   let formStatus = 'pending';
   let formReturnNone = false;
   let toastTimer = null;
+  let undoToastTimer = null;
+  let lastStatusUndo = null;
+
+  function hideUndoToast() {
+    const el = document.getElementById('undoToast');
+    if (el) el.classList.remove('show');
+    clearTimeout(undoToastTimer);
+    undoToastTimer = null;
+    lastStatusUndo = null;
+  }
+
+  function showUndoToast(msg, undoFn, ms = 4000) {
+    const el = document.getElementById('undoToast');
+    const msgEl = document.getElementById('undoToastMsg');
+    const btn = document.getElementById('undoToastBtn');
+    if (!el || !msgEl || !btn) return;
+    clearTimeout(undoToastTimer);
+    msgEl.textContent = msg;
+    lastStatusUndo = undoFn;
+    btn.onclick = () => {
+      const fn = lastStatusUndo;
+      hideUndoToast();
+      if (fn) fn();
+    };
+    el.classList.add('show');
+    undoToastTimer = setTimeout(() => {
+      el.classList.remove('show');
+      lastStatusUndo = null;
+      undoToastTimer = null;
+    }, ms);
+  }
 
   function persist(skipCloud = false) {
     localStorage.setItem('nayul_exp_tracker_v1', JSON.stringify(items));
@@ -2440,6 +2549,7 @@
   }
 
   function showToast(msg) {
+    hideUndoToast();
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.add('show');
@@ -4056,6 +4166,11 @@
       ).join('');
 
       const taxAmt = calcTax33(it.price, it.real, it.tax);
+      const discAmt = getItemDiscount(it);
+      const netAmt = calcEffectiveReal(it);
+      const realAmt = Number(it.real) || 0;
+      const minusWon = (n) => (n > 0 ? '-' + won(n) : '0원');
+      const plusMinusWon = (n) => (n > 0 ? '-' + won(n) : (n < 0 ? '+' + won(-n) : '0원'));
 
       // 선택한 달이 아닌 지난 달에서 넘어온 미완료 건
       const itYm = monthOfItem(it);
@@ -4082,11 +4197,12 @@
           ${titleBlock}
           ${pillsBlock}
           <div class="item-nums" onclick="editItem('${it.id}')" title="눌러서 금액 수정">
-            <div class="num-group">
-              <span>상품가 <strong>${won(it.price)}</strong></span>
-              <span>실구매 <strong>${won(calcEffectiveReal(it))}</strong></span>
-              ${getItemDiscount(it) ? `<span>할인 <strong>${won(getItemDiscount(it))}</strong></span>` : ''}
-              ${it.tax ? `<span class="tax-txt">3.3% <strong>-${won(taxAmt)}</strong></span>` : ''}
+            <div class="num-grid">
+              <div class="num-cell"><span class="nc-label">상품가</span><strong class="nc-value">${won(it.price)}</strong></div>
+              <div class="num-cell"><span class="nc-label">실구매</span><strong class="nc-value ${realAmt ? '' : 'zero'}">${minusWon(realAmt)}</strong></div>
+              <div class="num-cell"><span class="nc-label">할인</span><strong class="nc-value ${discAmt ? '' : 'zero'}">${won(discAmt)}</strong></div>
+              <div class="num-cell tax"><span class="nc-label">3.3%</span><strong class="nc-value ${taxAmt ? '' : 'zero'}">${minusWon(taxAmt)}</strong></div>
+              <div class="num-cell net"><span class="nc-label">최종지출</span><strong class="nc-value ${netAmt < 0 ? 'plus' : (netAmt ? '' : 'zero')}">${plusMinusWon(netAmt)}</strong></div>
             </div>
           </div>
           <div class="card-status-bar">${statusBar}</div>
@@ -4132,10 +4248,24 @@
   function setItemStatus(id, newStatus) {
     const idx = items.findIndex(x => x.id === id);
     if (idx === -1) return;
+    const prevStatus = items[idx].status;
+    if (prevStatus === newStatus) return;   // 같은 상태를 다시 누르면 아무 일도 없음
+    const prevScrollY = window.scrollY;
     items[idx].status = newStatus;
     items[idx].updatedAt = Date.now();   // 병합용 최종 수정 시각
     persist();
     renderList();
+    const label = (STATUS_LIST.find(s => s.key === newStatus) || {}).label || newStatus;
+    showUndoToast(`'${label}'로 바꿨어요`, () => {
+      const cur = items.find(x => x.id === id);
+      if (!cur) return;
+      cur.status = prevStatus;
+      cur.updatedAt = Date.now();
+      persist();
+      renderList();
+      window.scrollTo({ top: prevScrollY, behavior: 'auto' });
+      showToast('되돌렸어요');
+    });
   }
 
   // 삭제 표식 기록 (다른 기기와 합칠 때 이 항목이 되살아나지 않게)
