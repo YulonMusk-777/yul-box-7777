@@ -164,16 +164,22 @@
 # 1) main에 반영
 git add -A && git commit -m "체험단앱: ..." && git push origin main
 
-# 2) gh-pages에도 같은 내용
-git checkout gh-pages && git merge main --no-edit && git push origin gh-pages && git checkout main
+# 2) gh-pages에 같은 앱 파일 반영 (브랜치 이력이 달라 merge 대신 파일만 가져온다)
+git checkout gh-pages
+git checkout main -- index.html sw.js manifest.webmanifest \
+  icon-192.png icon-512.png icon-512-maskable.png apple-touch-icon.png
+git commit -m "체험단앱: ... (main 반영)" && git push origin gh-pages
+git checkout main
 
 # 3) 빌드 확인 (status 가 built 여야 함)
 gh api repos/YulonMusk-777/yul-box-7777/pages --jq '.status'
 ```
 
 - Pages 소스는 `gh-pages` 루트다. `main`만 올리면 라이브는 그대로다.
-- `sw.js`의 `VERSION`을 올리지 않으면 폰에 옛 화면이 남는다(GitHub Pages 캐시 10분 + 서비스워커).
+- `main`과 `gh-pages`는 이력이 갈라져 있어 `git merge`는 충돌·불필요한 병합 커밋이 생긴다.
+  **파일만 골라 가져오는 방식**을 쓴다(위 2번).
 - `collab/` 문서는 `main`에만 있어도 된다(라이브 화면과 무관).
+- `sw.js`의 `VERSION`을 올리지 않으면 폰에 옛 화면이 남는다(GitHub Pages 캐시 10분 + 서비스워커).
 - APK는 웹과 별개 파일이다. 웹만 고쳐도 앱 안의 화면은 네트워크에서 새로 받아 최신으로 뜬다.
 
 ## 10. 자주 나는 실수 (미리 피하기)
