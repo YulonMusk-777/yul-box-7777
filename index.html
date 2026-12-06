@@ -500,6 +500,10 @@
       gap: 15px;
     }
     .item-card {
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      overflow: hidden;
       background: rgba(255, 255, 255, 0.92);
       transform: translateZ(0);
       will-change: transform;
@@ -528,12 +532,14 @@
       align-items: center;
       margin-bottom: 8px;
       gap: 6px;
+      min-width: 0;
     }
     .badge-row {
       display: flex;
       align-items: center;
       gap: 5px;
       flex-wrap: wrap;
+      min-width: 0;
     }
 
     .brand-logo {
@@ -618,22 +624,28 @@
 
     /* 고정 높이 1줄 제목 (리뷰완료 눌러도 높이 변동 없음 + 터치 시 복사) */
     .item-title-row {
-      height: 30px;
+      min-height: 30px;
       display: flex;
       align-items: center;
       gap: 8px;
       margin: 4px 0 11px;
       cursor: pointer;
       overflow: hidden;
+      min-width: 0;
     }
     .item-title-main {
       font-size: 17.5px;
       font-weight: 800;
       letter-spacing: -0.4px;
       color: var(--text);
-      white-space: nowrap;
+      line-height: 1.32;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
       overflow: hidden;
-      text-overflow: ellipsis;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      min-width: 0;
     }
     .item-title-main.is-reviewed {
       color: #4f6d9a;
@@ -650,7 +662,8 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      flex: 1;
+      flex: 1 1 0;
+      min-width: 0;
     }
     .copy-hint {
       font-size: 11px;
@@ -683,13 +696,15 @@
     /* 바깥 원터치 3단계 상태 버튼 바 */
     .card-status-bar {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
       padding: 4px;
       border-radius: 13px;
       background: rgba(140, 122, 107, 0.08);
       margin-bottom: 12px;
+      min-width: 0;
     }
+    .cs-btn { min-width: 0; }
     .cs-btn {
       border: none;
       background: transparent;
@@ -711,27 +726,75 @@
     .cs-btn.active[data-st="done"] { color: #3d7a52; }
 
     .item-nums {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      display: block;
       font-size: 12.5px;
       color: var(--sub);
-      padding-top: 11px;
-      border-top: 1px solid rgba(140, 122, 107, 0.14);
-      gap: 8px;
+      margin-bottom: 10px;
+      min-width: 0;
     }
-    .num-group {
+    .num-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2px;
+      min-width: 0;
+      padding: 9px 10px;
+      border-radius: 13px;
+      background: rgba(140, 122, 107, 0.07);
+    }
+    .num-cell {
       display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      line-height: 1.45;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      padding: 3px 4px;
     }
-    .num-group span strong {
+    .num-cell .nc-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: -0.1px;
+      white-space: nowrap;
+    }
+    .num-cell .nc-value {
+      font-size: 13px;
+      font-weight: 800;
       color: var(--text);
-      font-weight: 700;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .num-group .tax-txt strong { color: #b94a55; }
+    .num-cell.tax .nc-value { color: #b94a55; }
+    .num-cell.net { grid-column: span 2; }
+    .num-cell.net .nc-value { color: #b04e36; }
+    .num-cell.net .nc-value.plus { color: #2d7a52; }
+    .num-cell .nc-value.zero { color: var(--muted); font-weight: 700; }
     .item-nums { cursor: pointer; }
+
+    /* 카드 맨 아래 · AI 리뷰 초안 열기 버튼 */
+    .review-open-btn {
+      display: flex;
+      width: 100%;
+      min-width: 0;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 40px;
+      margin-top: 2px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 11px;
+      background: #FDECE6;
+      color: #C2593F;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .review-open-btn:active { background: #FBE1D8; transform: scale(0.995); }
+    .review-open-btn.has-draft { background: #FDF0EA; color: #B04E36; }
 
     .empty {
       text-align: center;
@@ -787,6 +850,57 @@
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+    }
+
+    /* 상태 변경 되돌리기 토스트 바 */
+    .undo-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 98px;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 430px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(44, 39, 36, 0.94);
+      color: #fff;
+      box-shadow: 0 10px 26px rgba(40, 32, 26, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+      z-index: 90;
+    }
+    .undo-toast.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .undo-toast-msg {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: -0.2px;
+    }
+    .undo-toast-btn {
+      flex: 0 0 auto;
+      height: 32px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 9px;
+      background: #FDECE6;
+      color: #C2593F;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .undo-toast-btn:active { background: #FBE1D8; }
+    @media (min-width: 821px) {
+      .undo-toast { bottom: 110px; }
     }
 
     /* 모달 */
@@ -1706,6 +1820,60 @@
     .ai-draft-status.err { color: #c0503f; }
     .ai-draft-status.busy { color: #6f5bab; }
 
+    /* ===== 전용 리뷰 초안 모달 ===== */
+    .review-item-info {
+      margin: -2px 0 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(253, 240, 234, 0.85);
+      border: 1px solid rgba(194, 89, 63, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .review-item-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.45;
+      letter-spacing: -0.3px;
+      word-break: keep-all;
+    }
+    .review-item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .review-modal .ai-draft-card { background: rgba(255, 255, 255, 0.72); }
+    .review-modal .ai-draft-card input[type="text"] {
+      width: 100%;
+      height: 46px;
+      box-sizing: border-box;
+      padding: 0 14px;
+      border-radius: 13px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(140, 122, 107, 0.18);
+      box-shadow: inset 0 1px 2px rgba(60, 48, 38, 0.03);
+      outline: none;
+    }
+    .review-modal .ai-draft-card input[type="text"]:focus { border-color: rgba(194, 89, 63, 0.45); }
+    .review-modal .modal-btn-row { margin-top: 14px; }
+    .review-modal .modal-btn-row .submit-btn { width: 100%; }
+    .review-move-hint {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 2px 0 14px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: rgba(253, 240, 234, 0.8);
+      border: 1px dashed rgba(194, 89, 63, 0.28);
+      font-size: 12px;
+      font-weight: 700;
+      color: #A65A45;
+      line-height: 1.55;
+    }
+    .review-move-hint b { color: #B04E36; }
+
     /* AI 설정 모달 */
     .ai-modal-desc {
       font-size: 12.5px;
@@ -1998,6 +2166,11 @@
 
 <div class="toast" id="toast">복사되었어요!</div>
 
+<div class="undo-toast" id="undoToast" role="status">
+  <span class="undo-toast-msg" id="undoToastMsg"></span>
+  <button type="button" class="undo-toast-btn" id="undoToastBtn">되돌리기</button>
+</div>
+
 <div class="app-dialog-backdrop" id="appDialogBackdrop" onclick="if(event.target===this) resolveAppDialog(false)">
   <div class="app-dialog">
     <div class="app-dialog-msg" id="appDialogMsg"></div>
@@ -2141,44 +2314,59 @@
         </label>
       </div>
 
-      <div class="form-row" style="margin-bottom:6px;">
-        <label>
-          <span>✍️ 리뷰 초안</span>
-          <span class="hint-tag">AI가 대신 써 줘요</span>
-        </label>
-        <div class="ai-draft-card">
-          <button type="button" class="guide-toggle" id="reviewGuideToggle" onclick="toggleReviewGuide()">
-            <span>📝 상세설명 / 체험단 가이드 <span class="guide-toggle-opt">(선택)</span></span>
-            <span class="guide-toggle-arrow">▾</span>
-          </button>
-          <div class="guide-wrap" id="reviewGuideWrap" style="display:none;">
-            <textarea id="fReviewGuide" class="guide-textarea" rows="5" autocomplete="off" spellcheck="false" placeholder="상품 상세페이지 내용, 꼭 넣어야 하는 키워드, 체험단 가이드를 붙여넣어 주세요. AI가 이 내용까지 반영해서 더 구체적으로 써요."></textarea>
-            <div class="guide-hint" id="reviewGuideHint">붙여넣은 내용은 이 상품 기록에만 저장돼요</div>
-          </div>
-          <div class="photo-row">
-            <button type="button" class="photo-add-btn" id="reviewPhotoAddBtn" onclick="pickReviewPhotos()">📷 제품 사진 첨부 <span class="photo-oneshot">일회성 · 저장 안 됨</span></button>
-            <button type="button" class="photo-clear-btn" id="reviewPhotoClearBtn" onclick="clearReviewPhotos(true)" style="display:none;">비우기</button>
-          </div>
-          <input type="file" id="reviewPhotoInput" accept="image/*" multiple style="display:none;" onchange="onReviewPhotoPick(event)" />
-          <div class="photo-strip" id="reviewPhotoStrip" style="display:none;"></div>
-          <div class="photo-hint" id="reviewPhotoHint" style="display:none;"></div>
-          <input type="text" id="fReviewPoint" autocomplete="off" placeholder="내 한 줄 포인트 (선택) 예: 향이 은은함, 배송 빠름" />
-          <div class="btn-select-group" id="fDraftToneGroup" data-tone="random"></div>
-          <div class="ai-draft-actions">
-            <button type="button" class="ai-write-btn" id="aiWriteBtn" onclick="aiWriteDraft()">✨ AI 초안 쓰기</button>
-            <button type="button" class="sub-action-btn" onclick="copyDraftText()">📋 복사</button>
-          </div>
-          <textarea id="fReviewDraft" class="draft-textarea" rows="6" autocomplete="off" placeholder="AI 초안이 여기에 들어와요. 마음에 안 드는 문장은 직접 고쳐도 돼요."></textarea>
-          <div class="draft-counter" id="aiDraftCounter">공백 포함 0자 · 공백 제외 0자</div>
-          <div class="ai-draft-status" id="aiDraftStatus"></div>
-        </div>
+      <div class="review-move-hint">
+        <span>✍️ 리뷰 초안은 목록 카드 맨 아래 <b>AI에게 리뷰 초안 부탁하기</b> 버튼에서 써요. 금액·상태 수정과 따로 저장돼요.</span>
       </div>
-
       <div class="modal-btn-row">
         <button type="button" class="submit-btn" id="modalDeleteBtn" onclick="deleteFromModal()">삭제</button>
         <button type="submit" class="submit-btn" id="submitBtnText">저장하기</button>
       </div>
     </form>
+  </div>
+</div>
+
+
+<!-- 전용 리뷰 초안 모달 -->
+<div class="modal-backdrop" id="reviewModalBackdrop" onmousedown="backdropPress(event, this)" onclick="backdropTap(event, this, closeReviewModal)">
+  <div class="modal review-modal">
+    <div class="sheet-handle"></div>
+    <div class="modal-head">
+      <h2>✍️ 리뷰 초안</h2>
+      <button type="button" class="close-btn" onclick="closeReviewModal()">✕</button>
+    </div>
+    <div class="review-item-info">
+      <div class="review-item-title" id="reviewItemTitle"></div>
+      <div class="review-item-meta" id="reviewItemMeta"></div>
+    </div>
+    <div class="ai-draft-card">
+      <button type="button" class="guide-toggle" id="reviewGuideToggle" onclick="toggleReviewGuide()">
+        <span>📝 상세설명 / 체험단 가이드 <span class="guide-toggle-opt">(선택)</span></span>
+        <span class="guide-toggle-arrow">▾</span>
+      </button>
+      <div class="guide-wrap" id="reviewGuideWrap" style="display:none;">
+        <textarea id="fReviewGuide" class="guide-textarea" rows="5" autocomplete="off" spellcheck="false" placeholder="상품 상세페이지 내용, 꼭 넣어야 하는 키워드, 체험단 가이드를 붙여넣어 주세요. AI가 이 내용까지 반영해서 더 구체적으로 써요."></textarea>
+        <div class="guide-hint" id="reviewGuideHint">붙여넣은 내용은 이 상품 기록에만 저장돼요</div>
+      </div>
+      <div class="photo-row">
+        <button type="button" class="photo-add-btn" id="reviewPhotoAddBtn" onclick="pickReviewPhotos()">📷 제품 사진 첨부 <span class="photo-oneshot">일회성 · 저장 안 됨</span></button>
+        <button type="button" class="photo-clear-btn" id="reviewPhotoClearBtn" onclick="clearReviewPhotos(true)" style="display:none;">비우기</button>
+      </div>
+      <input type="file" id="reviewPhotoInput" accept="image/*" multiple style="display:none;" onchange="onReviewPhotoPick(event)" />
+      <div class="photo-strip" id="reviewPhotoStrip" style="display:none;"></div>
+      <div class="photo-hint" id="reviewPhotoHint" style="display:none;"></div>
+      <input type="text" id="fReviewPoint" autocomplete="off" placeholder="내 한 줄 포인트 (선택) 예: 향이 은은함, 배송 빠름" />
+      <div class="btn-select-group" id="fDraftToneGroup" data-tone="random"></div>
+      <div class="ai-draft-actions">
+        <button type="button" class="ai-write-btn" id="aiWriteBtn" onclick="aiWriteDraft()">✨ AI 초안 쓰기</button>
+        <button type="button" class="sub-action-btn" onclick="copyDraftText()">📋 복사</button>
+      </div>
+      <textarea id="fReviewDraft" class="draft-textarea" rows="6" autocomplete="off" placeholder="AI 초안이 여기에 들어와요. 마음에 안 드는 문장은 직접 고쳐도 돼요."></textarea>
+      <div class="draft-counter" id="aiDraftCounter">공백 포함 0자 · 공백 제외 0자</div>
+      <div class="ai-draft-status" id="aiDraftStatus"></div>
+    </div>
+    <div class="modal-btn-row">
+      <button type="button" class="submit-btn" onclick="saveReviewAndClose()">저장하기</button>
+    </div>
   </div>
 </div>
 
@@ -2293,6 +2481,37 @@
   let formStatus = 'pending';
   let formReturnNone = false;
   let toastTimer = null;
+  let undoToastTimer = null;
+  let lastStatusUndo = null;
+
+  function hideUndoToast() {
+    const el = document.getElementById('undoToast');
+    if (el) el.classList.remove('show');
+    clearTimeout(undoToastTimer);
+    undoToastTimer = null;
+    lastStatusUndo = null;
+  }
+
+  function showUndoToast(msg, undoFn, ms = 4000) {
+    const el = document.getElementById('undoToast');
+    const msgEl = document.getElementById('undoToastMsg');
+    const btn = document.getElementById('undoToastBtn');
+    if (!el || !msgEl || !btn) return;
+    clearTimeout(undoToastTimer);
+    msgEl.textContent = msg;
+    lastStatusUndo = undoFn;
+    btn.onclick = () => {
+      const fn = lastStatusUndo;
+      hideUndoToast();
+      if (fn) fn();
+    };
+    el.classList.add('show');
+    undoToastTimer = setTimeout(() => {
+      el.classList.remove('show');
+      lastStatusUndo = null;
+      undoToastTimer = null;
+    }, ms);
+  }
 
   function persist(skipCloud = false) {
     localStorage.setItem('nayul_exp_tracker_v1', JSON.stringify(items));
@@ -2347,6 +2566,7 @@
   }
 
   function showToast(msg) {
+    hideUndoToast();
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.add('show');
@@ -2931,6 +3151,7 @@
   })();
 
   let itemInitialSnap = '';
+  let reviewItemId = null;          // 전용 리뷰 초안 모달에서 열린 상품
   function getItemFormSnap() {
     return JSON.stringify({
       plat: formPlat, mall: formMall, rev: formReview, st: formStatus, rn: formReturnNone,
@@ -2942,11 +3163,7 @@
       p: document.getElementById('fPrice')?.value || '',
       r: document.getElementById('fReal')?.value || '',
       disc: document.getElementById('fDiscount')?.value || '',
-      tax: !!document.getElementById('fTax')?.checked,
-      draft: document.getElementById('fReviewDraft')?.value || '',
-      pt: document.getElementById('fReviewPoint')?.value || '',
-      guide: document.getElementById('fReviewGuide')?.value || '',
-      tone: document.getElementById('fDraftToneGroup')?.dataset.tone || 'random'
+      tax: !!document.getElementById('fTax')?.checked
     });
   }
 
@@ -2992,7 +3209,13 @@
         return;
       }
     }
-    ['modalBackdrop', 'noticeModalBackdrop', 'syncModalBackdrop', 'goalModalBackdrop', 'aiModalBackdrop'].forEach(id => {
+    // 리뷰 초안 모달은 닫을 때도 그때까지 쓴 내용을 해당 상품에 저장하고 닫는다
+    const reviewModal = document.getElementById('reviewModalBackdrop');
+    if (reviewModal && reviewModal.classList.contains('open')) {
+      try { saveReviewDraftNow(false); } catch (e) {}
+      reviewItemId = null;
+    }
+    ['modalBackdrop', 'noticeModalBackdrop', 'syncModalBackdrop', 'goalModalBackdrop', 'reviewModalBackdrop', 'aiModalBackdrop'].forEach(id => {
       const el = document.getElementById(id);
       if (el && el.classList.contains('open')) el.classList.remove('open');
     });
@@ -3016,7 +3239,7 @@
   window.addEventListener('popstate', () => {
     const aiEl = document.getElementById('aiModalBackdrop');
     if (aiEl && aiEl.classList.contains('open')) { aiEl.classList.remove('open'); return; }
-    const anyOpen = ['modalBackdrop', 'noticeModalBackdrop', 'syncModalBackdrop', 'goalModalBackdrop'].some(id => {
+    const anyOpen = ['modalBackdrop', 'noticeModalBackdrop', 'syncModalBackdrop', 'goalModalBackdrop', 'reviewModalBackdrop'].some(id => {
       const el = document.getElementById(id);
       return el && el.classList.contains('open');
     });
@@ -3960,6 +4183,11 @@
       ).join('');
 
       const taxAmt = calcTax33(it.price, it.real, it.tax);
+      const discAmt = getItemDiscount(it);
+      const netAmt = calcEffectiveReal(it);
+      const realAmt = Number(it.real) || 0;
+      const minusWon = (n) => (n > 0 ? '-' + won(n) : '0원');
+      const plusMinusWon = (n) => (n > 0 ? '-' + won(n) : (n < 0 ? '+' + won(-n) : '0원'));
 
       // 선택한 달이 아닌 지난 달에서 넘어온 미완료 건
       const itYm = monthOfItem(it);
@@ -3967,6 +4195,10 @@
       const carriedHtml = carriedMonth
         ? `<span class="carry-badge">${Number(carriedMonth.slice(5, 7))}월 이월</span>`
         : '';
+
+      // 카드 맨 아래 AI 리뷰 초안 버튼 (이미 쓴 초안이 있으면 '보기 · 다시 쓰기')
+      const hasDraft = !!String(it.reviewDraft || '').trim();
+      const reviewBtnLabel = hasDraft ? '✍️ 리뷰 초안 보기 · 다시 쓰기' : '✍️ AI에게 리뷰 초안 부탁하기';
 
       return `
         <div class="item-card ${urgentCls} ${it.status === 'done' ? 'is-done' : ''} ${carriedMonth ? 'is-carry' : ''}">
@@ -3981,15 +4213,17 @@
           </div>
           ${titleBlock}
           ${pillsBlock}
-          <div class="card-status-bar">${statusBar}</div>
-          <div class="item-nums" onclick="editItem('${it.id}')" title="눌러서 수정">
-            <div class="num-group">
-              <span>상품가 <strong>${won(it.price)}</strong></span>
-              <span>실구매 <strong>${won(calcEffectiveReal(it))}</strong></span>
-              ${getItemDiscount(it) ? `<span>할인 <strong>${won(getItemDiscount(it))}</strong></span>` : ''}
-              ${it.tax ? `<span class="tax-txt">3.3% <strong>-${won(taxAmt)}</strong></span>` : ''}
+          <div class="item-nums" onclick="editItem('${it.id}')" title="눌러서 금액 수정">
+            <div class="num-grid">
+              <div class="num-cell"><span class="nc-label">상품가</span><strong class="nc-value">${won(it.price)}</strong></div>
+              <div class="num-cell"><span class="nc-label">실구매</span><strong class="nc-value ${realAmt ? '' : 'zero'}">${minusWon(realAmt)}</strong></div>
+              <div class="num-cell"><span class="nc-label">할인</span><strong class="nc-value ${discAmt ? '' : 'zero'}">${won(discAmt)}</strong></div>
+              <div class="num-cell tax"><span class="nc-label">3.3%</span><strong class="nc-value ${taxAmt ? '' : 'zero'}">${minusWon(taxAmt)}</strong></div>
+              <div class="num-cell net"><span class="nc-label">최종지출</span><strong class="nc-value ${netAmt < 0 ? 'plus' : (netAmt ? '' : 'zero')}">${plusMinusWon(netAmt)}</strong></div>
             </div>
           </div>
+          <div class="card-status-bar">${statusBar}</div>
+          <button type="button" class="review-open-btn ${hasDraft ? 'has-draft' : ''}" aria-label="${hasDraft ? '저장된 리뷰 초안 보기' : 'AI에게 리뷰 초안 부탁하기'}" onclick="event.stopPropagation(); openReviewModal('${it.id}')">${reviewBtnLabel}</button>
         </div>
       `;
     }).join('');
@@ -4031,10 +4265,24 @@
   function setItemStatus(id, newStatus) {
     const idx = items.findIndex(x => x.id === id);
     if (idx === -1) return;
+    const prevStatus = items[idx].status;
+    if (prevStatus === newStatus) return;   // 같은 상태를 다시 누르면 아무 일도 없음
+    const prevScrollY = window.scrollY;
     items[idx].status = newStatus;
     items[idx].updatedAt = Date.now();   // 병합용 최종 수정 시각
     persist();
     renderList();
+    const label = (STATUS_LIST.find(s => s.key === newStatus) || {}).label || newStatus;
+    showUndoToast(`'${label}'로 바꿨어요`, () => {
+      const cur = items.find(x => x.id === id);
+      if (!cur) return;
+      cur.status = prevStatus;
+      cur.updatedAt = Date.now();
+      persist();
+      renderList();
+      window.scrollTo({ top: prevScrollY, behavior: 'auto' });
+      showToast('되돌렸어요');
+    });
   }
 
   // 삭제 표식 기록 (다른 기기와 합칠 때 이 항목이 되살아나지 않게)
@@ -4078,8 +4326,6 @@
     document.getElementById('fReal').value = '';
     document.getElementById('fDiscount').value = '';
     document.getElementById('fTax').checked = false;
-    resetDraftUI();
-    clearReviewPhotos(false);
 
     formPlat = '';
     formMall = '';
@@ -4121,8 +4367,6 @@
     document.getElementById('fReal').value = fmtMoneyVal(it.real);
     document.getElementById('fDiscount').value = fmtMoneyVal(getItemDiscount(it));
     document.getElementById('fTax').checked = !!it.tax;
-    fillDraftUI(it);
-    clearReviewPhotos(false);   // 다른 상품을 열면 이전 상품 사진은 남지 않는다
 
     renderModalSelectors();
     pushModalState('item');
@@ -4165,21 +4409,16 @@
       createdAt: Number(prev && prev.createdAt) || now,
       updatedAt: now            // 병합 시 최신 쪽을 가르는 기준
     };
-    // AI 리뷰 초안 (있는 때만 저장 → 지우고 저장하면 항목에서도 사라짐)
-    const _draftText = (document.getElementById('fReviewDraft')?.value || '').trim();
-    if (_draftText) {
-      payload.reviewDraft = _draftText;
-      payload.reviewTone = document.getElementById('fDraftToneGroup')?.dataset.tone || 'random';
-      const _pt = (document.getElementById('fReviewPoint')?.value || '').trim();
-      if (_pt) payload.reviewPoint = _pt;
-    }
-    // 상세설명·체험단 가이드 (비어 있으면 저장하지 않음 → 지우고 저장하면 항목에서도 사라짐)
-    const _guide = (document.getElementById('fReviewGuide')?.value || '').trim();
-    if (_guide) payload.reviewGuide = _guide.slice(0, 3000);
-
     if (editId) {
       const idx = items.findIndex(x => x.id === editId);
-      if (idx !== -1) items[idx] = payload;
+      if (idx !== -1) {
+        // 금액·상태만 고쳐도 카드에서 쓴 리뷰 초안·가이드는 그대로 보존한다
+        const prevItem = items[idx] || {};
+        ['reviewDraft', 'reviewTone', 'reviewPoint', 'reviewGuide'].forEach(k => {
+          if (prevItem[k] !== undefined) payload[k] = prevItem[k];
+        });
+        items[idx] = payload;
+      }
     } else {
       items.push(payload);
     }
@@ -4369,7 +4608,7 @@ function updateAiBtnState() {
 function openAiSettingsModal() {
   aiTemp = { provider: aiCfg.provider, keys: Object.assign({}, aiCfg.keys), models: Object.assign({}, aiCfg.models) };
   renderAiSettings();
-  const itemOpen = document.getElementById('modalBackdrop')?.classList.contains('open');
+  const itemOpen = ['modalBackdrop', 'reviewModalBackdrop'].some(id => document.getElementById(id)?.classList.contains('open'));
   aiOwnHistory = !itemOpen;
   if (aiOwnHistory) pushModalState('ai');
   document.getElementById('aiModalBackdrop').classList.add('open');
@@ -4845,21 +5084,112 @@ function toggleReviewGuide(force) {
   }
 }
 function saveDraftToCurrentItem(text, point, tone) {
-  const editId = (document.getElementById('editId')?.value || '');
-  if (!editId) return;                       // 새 기록은 저장할 때 초안도 함께 저장됨
-  const it = items.find(x => x.id === editId);
+  // 전용 리뷰 모달에서 열었으면 그 상품에, (혹시) 금액 모달에서 열었으면 editId에 저장
+  const targetId = reviewItemId || (document.getElementById('editId')?.value || '');
+  if (!targetId) return;
+  const it = items.find(x => x.id === targetId);
   if (!it) return;
   it.reviewDraft = text;
   if (point) it.reviewPoint = point; else delete it.reviewPoint;
   it.reviewTone = tone;
   it.updatedAt = Date.now();
   persist();                                  // 클라우드 동기화도 자동
-  itemInitialSnap = getItemFormSnap();        // 초안 저장 때문에 닫기 경고가 뜨지 않게
+  if (document.getElementById('modalBackdrop')?.classList.contains('open')) {
+    itemInitialSnap = getItemFormSnap();      // 초안 저장 때문에 닫기 경고가 뜨지 않게
+  }
+}
+
+/* ================= 전용 리뷰 초안 모달 =================
+ * - 카드 맨 아래 버튼으로 열린다. 금액·상태 수정 모달과 분리돼 있다.
+ * - 닫거나 [저장하기]를 누를 때 해당 상품의 reviewGuide·reviewDraft·reviewPoint·reviewTone에 저장한다.
+ */
+function getReviewSnap() {
+  return JSON.stringify({
+    d: document.getElementById('fReviewDraft')?.value || '',
+    p: document.getElementById('fReviewPoint')?.value || '',
+    g: document.getElementById('fReviewGuide')?.value || '',
+    t: document.getElementById('fDraftToneGroup')?.dataset.tone || 'random'
+  });
+}
+
+function renderReviewItemInfo(it) {
+  const title = document.getElementById('reviewItemTitle');
+  if (title) title.textContent = it.title || '(상품명 없음)';
+  const meta = document.getElementById('reviewItemMeta');
+  if (!meta) return;
+  const rm = it.reviewType ? getReviewMeta(it.reviewType) : null;
+  meta.innerHTML =
+    `<span class="plat-badge">${getBrandLogo(it.platform)}${escapeHtml(it.platform || '')}</span>` +
+    (it.mall ? `<span class="mall-badge">${getBrandLogo(it.mall)}${escapeHtml(it.mall)}</span>` : '') +
+    (rm ? `<span class="review-badge ${rm.cls}">${rm.label}</span>` : '') +
+    (it.date ? `<span class="date-text">${escapeHtml(it.date)}</span>` : '');
+}
+
+function openReviewModal(id) {
+  const it = items.find(x => x.id === id);
+  if (!it) return;
+  reviewItemId = id;
+  renderReviewItemInfo(it);
+  fillDraftUI(it);
+  clearReviewPhotos(false);
+  const el = document.getElementById('reviewModalBackdrop');
+  if (!el) return;
+  el.classList.add('open');
+  const ms = el.querySelector('.modal');
+  if (ms) { ms.scrollTop = 0; requestAnimationFrame(() => { ms.scrollTop = 0; }); }
+  pushModalState('review');
+}
+
+function saveReviewDraftNow(notify) {
+  const it = reviewItemId ? items.find(x => x.id === reviewItemId) : null;
+  if (!it) return false;
+  const draft = (document.getElementById('fReviewDraft')?.value || '').trim();
+  const point = (document.getElementById('fReviewPoint')?.value || '').trim();
+  const guide = (document.getElementById('fReviewGuide')?.value || '').trim().slice(0, 3000);
+  const tone = document.getElementById('fDraftToneGroup')?.dataset.tone || 'random';
+  const before = JSON.stringify({ d: it.reviewDraft || '', p: it.reviewPoint || '', g: it.reviewGuide || '', t: it.reviewTone || 'random' });
+  const after = JSON.stringify({ d: draft, p: point, g: guide, t: tone });
+  if (before === after) return false;
+  if (draft) {
+    it.reviewDraft = draft;
+    it.reviewTone = tone;
+    if (point) it.reviewPoint = point; else delete it.reviewPoint;
+  } else {
+    delete it.reviewDraft;
+    delete it.reviewTone;
+    delete it.reviewPoint;
+  }
+  if (guide) it.reviewGuide = guide; else delete it.reviewGuide;
+  it.updatedAt = Date.now();
+  persist();                                  // 클라우드 동기화도 자동
+  if (notify) showToast('✍️ 리뷰 초안을 저장했어요');
+  return true;
+}
+
+function closeReviewModal() {
+  try { saveReviewDraftNow(false); } catch (e) {}
+  const el = document.getElementById('reviewModalBackdrop');
+  if (el) el.classList.remove('open');
+  reviewItemId = null;
+  clearReviewPhotos(false);
+  if (history.state && history.state.modal === 'review') { try { history.back(); } catch (e) {} }
+  renderList();
+}
+
+function saveReviewAndClose() {
+  saveReviewDraftNow(true);
+  const el = document.getElementById('reviewModalBackdrop');
+  if (el) el.classList.remove('open');
+  reviewItemId = null;
+  clearReviewPhotos(false);
+  if (history.state && history.state.modal === 'review') { try { history.back(); } catch (e) {} }
+  renderList();
 }
 async function aiWriteDraft() {
   if (aiGenerating) return;
   const ta = document.getElementById('fReviewDraft');
-  const title = (document.getElementById('fTitle')?.value || '').trim();
+  const rvItem = reviewItemId ? items.find(x => x.id === reviewItemId) : null;
+  const title = (rvItem ? (rvItem.title || '') : (document.getElementById('fTitle')?.value || '')).trim();
   if (!title) { appAlert('상품명을 먼저 적어 주세요!'); document.getElementById('fTitle')?.focus(); return; }
   const key = (aiCfg.keys[aiCfg.provider] || '').trim();
   if (!key) {
@@ -4872,7 +5202,9 @@ async function aiWriteDraft() {
   const guide = (document.getElementById('fReviewGuide')?.value || '').trim();
   // 일회성 사진: 이 순간 API 요청에만 실리고 어디에도 저장하지 않는다.
   const images = reviewPhotos.map(p => ({ mime: p.mime || 'image/jpeg', base64: p.base64 }));
-  const prompt = buildReviewPrompt({ mall: formMall || '', title, reviewType: formReview || '', point, tone, guide, photoCount: images.length });
+  const mall = rvItem ? (rvItem.mall || '') : (formMall || '');
+  const reviewType = rvItem ? (rvItem.reviewType || '') : (formReview || '');
+  const prompt = buildReviewPrompt({ mall, title, reviewType, point, tone, guide, photoCount: images.length });
   aiGenerating = true;
   const btn = document.getElementById('aiWriteBtn');
   btn.disabled = true;
