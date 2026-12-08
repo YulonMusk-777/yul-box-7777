@@ -3963,6 +3963,19 @@
     return diff <= 2;
   }
 
+  function isWaitSoon(it) {
+    if (!it || it.status !== 'reviewed') return false;
+    let waitDate = '';
+    if (it.platform === '퍼그샵' && !it.returnNone && it.returnDate) waitDate = it.returnDate;
+    else if (it.platform === '챌린저스' && it.refundDate) waitDate = it.refundDate;
+    else waitDate = (!it.returnNone && it.returnDate) || it.refundDate || '';
+    if (!waitDate) return false;
+    const today = new Date(todayStr() + 'T00:00:00');
+    const target = new Date(waitDate + 'T00:00:00');
+    const diff = Math.round((target - today) / (1000 * 60 * 60 * 24));
+    return diff >= 0 && diff <= 2;
+  }
+
   function getDueBadge(dueDate, status) {
     if (!dueDate) return '';
     const shortDate = dueDate.slice(5).replace('-', '/');
@@ -4204,7 +4217,7 @@
       const returnHtml = getReturnBadge(it);
       const refundHtml = getRefundBadge(it);
       const pillsBlock = (dueHtml || returnHtml || refundHtml) ? `<div class="date-pills">${dueHtml}${returnHtml}${refundHtml}</div>` : '';
-      const urgentCls = isDueSoon(it.reviewDueDate, it.status) ? 'due-soon' : '';
+      const urgentCls = (isDueSoon(it.reviewDueDate, it.status) || isWaitSoon(it)) ? 'due-soon' : '';
 
       // 고정 1줄 높이 제목: 리뷰완료·적립완료면 상태가 크게, 상품명은 옆에 작게
       const isStatusTitle = it.status === 'reviewed' || it.status === 'done';
