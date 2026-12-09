@@ -4135,12 +4135,14 @@
       return pool.concat(carried);
     };
     const matchSearch = (it) => !searchQuery || (it.title || '').toLowerCase().includes(searchQuery);
+    const searchBase = items.filter(it => filterPlat === '전체' || it.platform === filterPlat);
 
     // 상태 탭별 갯수 업데이트 (지금 그 탭에서 실제로 보이는 개수와 일치)
     const tabLabels = { pending: '진행 중', reviewed: '리뷰 완료', done: '적립 완료' };
     const tabCounts = {};
     Object.keys(tabLabels).forEach(st => {
-      tabCounts[st] = statusPool(st).filter(matchSearch).length;
+      const pool = searchQuery ? searchBase.filter(it => it.status === st) : statusPool(st);
+      tabCounts[st] = pool.filter(matchSearch).length;
     });
     document.querySelectorAll('#statusTabs .status-tab').forEach(tab => {
       const st = tab.dataset.st;
@@ -4156,13 +4158,13 @@
       return (!it.returnNone && it.returnDate) || it.refundDate || '';
     };
 
-    // 검색어가 있으면 선택된 월 범위 안의 모든 상태에서 찾고, 없으면 현재 탭의 항목만
+    // 검색어가 있으면 월 선택과 무관하게 전체 기간의 모든 상태에서 찾고, 없으면 현재 탭의 항목만
     let listItems;
     if (searchQuery) {
       const seen = new Set();
       listItems = [];
       ['pending', 'reviewed', 'done'].forEach(st => {
-        statusPool(st).filter(matchSearch).forEach(it => {
+        searchBase.filter(it => it.status === st).filter(matchSearch).forEach(it => {
           if (seen.has(it.id)) return;
           seen.add(it.id);
           listItems.push(it);
@@ -4243,11 +4245,11 @@
       const minusWon = (n) => (n > 0 ? '-' + won(n) : '0원');
       const plusMinusWon = (n) => (n > 0 ? '-' + won(n) : (n < 0 ? '+' + won(-n) : '0원'));
 
-      // 선택한 달이 아닌 지난 달에서 넘어온 미완료 건
+      // 선택한 달이 아닌 지난 달에서 넘어온 미완료 건 (검색 중에는 'N월', 평소에는 'N월 이월')
       const itYm = monthOfItem(it);
       const carriedMonth = (!showAllMonths && itYm && itYm !== filterMonth) ? itYm : '';
       const carriedHtml = carriedMonth
-        ? `<span class="carry-badge">${Number(carriedMonth.slice(5, 7))}월 이월</span>`
+        ? `<span class="carry-badge">${Number(carriedMonth.slice(5, 7))}월${searchQuery ? '' : ' 이월'}</span>`
         : '';
 
       // 카드 맨 아래 AI 리뷰 초안 버튼 (이미 쓴 초안이 있으면 '보기 · 다시 쓰기')
