@@ -1055,8 +1055,8 @@
 
     .tax-toggle {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 10px;
       background: rgba(255, 255, 255, 0.82);
       border: 1px solid rgba(140, 122, 107, 0.15);
       padding: 12px 14px;
@@ -1065,6 +1065,21 @@
       font-size: 13px;
       font-weight: 600;
     }
+    .tax-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .tax-rate-row {
+      display: none;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(140, 122, 107, 0.22);
+    }
+    .tax-rate-row.show { display: grid; }
+    .tax-rate-row .sel-btn { text-align: center; padding: 8px 4px; font-size: 12px; }
     .ios-switch { position: relative; display: inline-block; width: 48px; height: 27px; flex-shrink: 0; }
     .ios-switch input { opacity: 0; width: 0; height: 0; }
     .slider {
@@ -2060,7 +2075,7 @@
       <div class="sum-val" id="sumDiscount">0원</div>
     </div>
     <div class="sum-card c-rose">
-      <div class="sum-label">3.3% 떼인 금액</div>
+      <div class="sum-label">원천징수 금액</div>
       <div class="sum-val" id="sumTax">0원</div>
     </div>
   </div>
@@ -2317,11 +2332,17 @@
       </div>
 
       <div class="tax-toggle">
-        <span>3.3% 원천징수 적용 (소수점 올림)</span>
-        <label class="ios-switch">
-          <input type="checkbox" id="fTax" />
-          <span class="slider"></span>
-        </label>
+        <div class="tax-toggle-row">
+          <span>원천징수 적용 (소수점 올림)</span>
+          <label class="ios-switch">
+            <input type="checkbox" id="fTax" onchange="renderTaxRateRow()" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="tax-rate-row" id="fTaxRateRow">
+          <button type="button" class="sel-btn" data-rate="3.3" onclick="selectFormTaxRate(3.3)">3.3%</button>
+          <button type="button" class="sel-btn" data-rate="2.2" onclick="selectFormTaxRate(2.2)">2.2%</button>
+        </div>
       </div>
 
       <div class="review-move-hint">
@@ -2492,6 +2513,7 @@
   let formReview = REVIEW_TYPES[0];
   let formStatus = 'pending';
   let formReturnNone = false;
+  let formTaxRate = 3.3;
   let toastTimer = null;
   let undoToastTimer = null;
   let lastStatusUndo = null;
@@ -2560,13 +2582,20 @@
     const r = Number(it.routeDiscount) || 0;
     return (c || r) ? (c + r) : (Number(it.discount) || 0);
   }
-  function calcEffectiveReal(it) {
-    return (Number(it.real) || 0) - getItemDiscount(it) + calcTax33(it.price, it.real, it.tax);
+  function getTaxRate(rate) {
+    return Number(rate) === 2.2 ? 2.2 : 3.3;
   }
-  function calcTax33(price, real, isTax) {
+  function defaultTaxRate() {
+    return todayStr() >= '2027-01-01' ? 2.2 : 3.3;
+  }
+  function calcEffectiveReal(it) {
+    return (Number(it.real) || 0) - getItemDiscount(it) + calcTax33(it.price, it.real, it.tax, it.taxRate);
+  }
+  function calcTax33(price, real, isTax, taxRate) {
     if (!isTax) return 0;
     const base = Math.max(0, (Number(price) || 0) - (Number(real) || 0));
-    return Math.ceil(base * 0.033);
+    const rate = getTaxRate(taxRate) === 2.2 ? 0.022 : 0.033;
+    return Math.ceil(base * rate);
   }
 
   function todayStr() {
@@ -3173,7 +3202,8 @@
       p: document.getElementById('fPrice')?.value || '',
       r: document.getElementById('fReal')?.value || '',
       disc: document.getElementById('fDiscount')?.value || '',
-      tax: !!document.getElementById('fTax')?.checked
+      tax: !!document.getElementById('fTax')?.checked,
+      taxRate: getTaxRate(formTaxRate)
     });
   }
 
@@ -3918,6 +3948,23 @@
     const noneBtn = document.getElementById('returnNoneBtn');
     rInput.disabled = formReturnNone;
     noneBtn.classList.toggle('active', formReturnNone);
+
+    renderTaxRateRow();
+  }
+
+  function renderTaxRateRow() {
+    const row = document.getElementById('fTaxRateRow');
+    if (!row) return;
+    const isTax = !!document.getElementById('fTax')?.checked;
+    row.classList.toggle('show', isTax);
+    const activeRate = getTaxRate(formTaxRate);
+    row.querySelectorAll('.sel-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.rate) === activeRate);
+    });
+  }
+  function selectFormTaxRate(rate) {
+    formTaxRate = getTaxRate(rate);
+    renderTaxRateRow();
   }
 
   const TAX_AUTO_PLATS = new Set(['솔리샵', '퍼그샵', '투잡커넥트', '리워딩스', '스타일씨']);
@@ -4103,7 +4150,7 @@
       const price = Number(it.price) || 0;
       const real = Number(it.real) || 0;
       const disc = getItemDiscount(it);
-      const tax = calcTax33(price, real, it.tax);
+      const tax = calcTax33(price, real, it.tax, it.taxRate);
       const effReal = real - disc + tax;
       sumValue += price;
       sumRawReal += real;
@@ -4238,7 +4285,8 @@
         `<button type="button" class="cs-btn ${it.status === s.key ? 'active' : ''}" data-st="${s.key}" onclick="setItemStatus('${it.id}', '${s.key}')">${s.label}</button>`
       ).join('');
 
-      const taxAmt = calcTax33(it.price, it.real, it.tax);
+      const taxRate = getTaxRate(it.taxRate);
+      const taxAmt = calcTax33(it.price, it.real, it.tax, taxRate);
       const discAmt = getItemDiscount(it);
       const netAmt = calcEffectiveReal(it);
       const realAmt = Number(it.real) || 0;
@@ -4274,7 +4322,7 @@
               <div class="num-cell"><span class="nc-label">상품가</span><strong class="nc-value">${won(it.price)}</strong></div>
               <div class="num-cell"><span class="nc-label">실구매</span><strong class="nc-value ${realAmt ? '' : 'zero'}">${minusWon(realAmt)}</strong></div>
               <div class="num-cell"><span class="nc-label">할인</span><strong class="nc-value ${discAmt ? '' : 'zero'}">${won(discAmt)}</strong></div>
-              <div class="num-cell tax"><span class="nc-label">3.3%</span><strong class="nc-value ${taxAmt ? '' : 'zero'}">${minusWon(taxAmt)}</strong></div>
+              <div class="num-cell tax"><span class="nc-label">${taxRate}%</span><strong class="nc-value ${taxAmt ? '' : 'zero'}">${minusWon(taxAmt)}</strong></div>
               <div class="num-cell net"><span class="nc-label">최종지출</span><strong class="nc-value ${netAmt < 0 ? 'plus' : (netAmt ? '' : 'zero')}">${plusMinusWon(netAmt)}</strong></div>
             </div>
           </div>
@@ -4388,6 +4436,7 @@
     formReview = '';
     formStatus = 'pending';
     formReturnNone = false;
+    formTaxRate = defaultTaxRate();
     renderModalSelectors();
     pushModalState('item');
     const _mb = document.getElementById('modalBackdrop');
@@ -4423,6 +4472,7 @@
     document.getElementById('fReal').value = fmtMoneyVal(it.real);
     document.getElementById('fDiscount').value = fmtMoneyVal(getItemDiscount(it));
     document.getElementById('fTax').checked = !!it.tax;
+    formTaxRate = getTaxRate(it.taxRate);
 
     renderModalSelectors();
     pushModalState('item');
@@ -4462,6 +4512,7 @@
       discount: parseMoney(document.getElementById('fDiscount').value),
       status: formStatus,
       tax: document.getElementById('fTax').checked,
+      taxRate: getTaxRate(formTaxRate),
       createdAt: Number(prev && prev.createdAt) || now,
       updatedAt: now            // 병합 시 최신 쪽을 가르는 기준
     };
