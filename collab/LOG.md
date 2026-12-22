@@ -23,6 +23,24 @@
 
 ---
 
+## 2026-12-22 · EXP-20261222-1 · 원천징수세율 3.3% → 2.2% 개정 대응
+- 담당: 안티그래비티
+- 커밋: main `6ecce7e` / gh-pages `43696cc`
+- 변경 파일: `index.html`, `sw.js`, `collab/WORKBOARD.md`, `collab/LOG.md`
+- 바뀐 내용:
+  - 기존 `tax` (boolean) 필드는 그대로 유지하고 선택 필드 `taxRate`(`3.3` 또는 `2.2`)를 추가했다. `taxRate`가 없거나 비어 있는 기존 2026년 기록은 무조건 `3.3`으로 계산·표시되어 과거 금액이 바뀌지 않는다.
+  - `getTaxRate`, `defaultTaxRate`, `calcTax33(price, real, isTax, taxRate)`, `calcEffectiveReal(it)`, 상단 합계(`sumTax`), 카드별 세액(`taxAmt`)이 모두 `taxRate`를 반영하도록 수정했다.
+  - 입력/수정 모달의 토글 문구를 `원천징수 적용 (소수점 올림)`으로 바꾸고, 토글이 켜졌을 때만 아래에 `3.3%` / `2.2%` 선택 칩 2개를 표시한다. 새 기록 기본값은 오늘이 `2027-01-01` 이후면 `2.2`, 이전이면 `3.3`이며 수동 전환 및 dirty check 스냅샷(`getItemFormSnap`)을 지원한다.
+  - 상단 요약 라벨을 `3.3% 떼인 금액` → `원천징수 금액`으로, 카드 숫자 칸 라벨을 고정 `3.3%` → `${taxRate}%`로 바꿨고 `sw.js` 버전을 `v1.7.12`로 올렸다.
+- 테스트:
+  - Node.js 구문 검사: `index.html` 인라인 `<script>` 3개 및 `sw.js`(`v1.7.12`) 문법 정상 확인.
+  - Node.js 단위 테스트: `getTaxRate` 하위 호환(`undefined`/`null`/`''`/`0`/`5.0` → `3.3`, `2.2`/`'2.2'` → `2.2`), `defaultTaxRate` 날짜 경계(`2026-12-31` → `3.3`, `2027-01-01` → `2.2`), `calcTax33` 소수점 올림(`10001` × 3.3% = `331`, × 2.2% = `221`), `calcEffectiveReal` 및 `sumTax` 합산 통과.
+  - `main`/`gh-pages` 간 `index.html`·`sw.js` diff 0건 확인.
+  - 브라우저 UI 실화면 확인(모바일 390px/PC 1280px·실기기 캐시 갱신): **미확인**.
+  - GitHub Pages 빌드 완료(`built`) 상태: 배포 직후 `building` 확인(완료 여부 아래 재확인).
+- 검수: 검수 대기
+- 메모: 사용자 직접 요청으로 진행함. `hero-tag-hint` 문구는 요청 범위에 없어 기존대로 유지함.
+
 ## 2026-12-16 · EXP-20261216-1 · 리뷰 완료 카드 지난 날짜도 빨간 강조
 - 담당: 커비
 - 커밋: main `81d2b8a` / gh-pages `c3837c5`
