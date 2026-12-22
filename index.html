@@ -2281,7 +2281,7 @@
       <div class="form-grid">
         <div class="form-row">
           <label>진행 날짜</label>
-          <input type="date" id="fDate" required />
+          <input type="date" id="fDate" required onchange="onFormDateChange()" />
         </div>
         <div class="form-row">
           <label>리뷰 마감일</label>
@@ -2585,8 +2585,9 @@
   function getTaxRate(rate) {
     return Number(rate) === 2.2 ? 2.2 : 3.3;
   }
-  function defaultTaxRate() {
-    return todayStr() >= '2027-01-01' ? 2.2 : 3.3;
+  function defaultTaxRate(dateStr) {
+    const d = dateStr || todayStr();
+    return d >= '2027-01-01' ? 2.2 : 3.3;
   }
   function calcEffectiveReal(it) {
     return (Number(it.real) || 0) - getItemDiscount(it) + calcTax33(it.price, it.real, it.tax, it.taxRate);
@@ -3964,6 +3965,13 @@
   }
   function selectFormTaxRate(rate) {
     formTaxRate = getTaxRate(rate);
+    renderTaxRateRow();
+  }
+  function onFormDateChange() {
+    if (document.getElementById('editId').value) return;
+    const d = document.getElementById('fDate').value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+    formTaxRate = defaultTaxRate(d);
     renderTaxRateRow();
   }
 
